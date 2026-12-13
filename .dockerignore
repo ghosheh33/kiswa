@@ -1,0 +1,10 @@
+bin/
+obj/
+out/
+*.db
+*.db-shm
+*.db-wal
+App_Data/
+.git/
+tests/
+*.zip
