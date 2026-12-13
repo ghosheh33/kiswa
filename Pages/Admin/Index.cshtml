@@ -1,0 +1,97 @@
+@page
+@model Kiswa.Pages.AdminArea.IndexModel
+@{ ViewData["Title"] = L.T("لوحة الإدارة", "Admin dashboard"); }
+
+<div class="section-title">
+    <h1 class="h3 mb-0">@L.T("لوحة إدارة المنصة", "Platform admin dashboard")</h1>
+    <span class="chip chip-winter"><span class="ms">visibility</span> @L.T("للاطلاع فقط", "Read only")</span>
+</div>
+<p class="text-muted small">@L.T("نظرة واحدة على كل الجمعيات والمتاجر والمساهمات. الجمعيات تفحص القطع وتعتمدها من لوحاتها.",
+    "One view of every charity, store and pledge. Charities check and accept pieces from their own dashboards.")</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="metric"><div class="num ok" dir="ltr">@Model.Complete / @Model.Kids</div><div class="lbl">@L.T("طفل اكتملت كسوته", "children fully clothed")</div></div></div>
+    <div class="col-6 col-md-3"><div class="metric"><div class="num" dir="ltr">@Model.Accepted / @Model.Pieces</div><div class="lbl">@L.T("قطعة وصلت وفُحصت", "pieces received and checked")</div></div></div>
+    <div class="col-6 col-md-3"><div class="metric"><div class="num warm">@Model.ActivePledges</div><div class="lbl">@L.T("مساهمة قائمة", "active pledges")</div></div></div>
+    <div class="col-6 col-md-3"><div class="metric"><div class="num wait">@Model.Overdue</div><div class="lbl">@L.T("مساهمة تنتهي مهلتها خلال يومين", "pledges ending within two days")</div></div></div>
+</div>
+
+<div class="card p-3 mb-4">
+    <h2 class="h6">@L.T("حالة كل القطع", "Every piece by status")</h2>
+    <div class="d-flex flex-wrap gap-2">
+        @foreach (var kv in Model.ByStatus)
+        {
+            <span class="badge @Labels.StatusClass(kv.Key)"><span class="ms">@Labels.StatusIcon(kv.Key)</span> @L.Status(kv.Key) <span class="mono">@kv.Value</span></span>
+        }
+    </div>
+    <div class="muted-meta mt-2">@L.T($"تبرعات مالية: {L.Money(Model.MoneyReceived)} استُلمت، و{L.Money(Model.MoneyPromised)} بانتظار الاستلام.",
+        $"Money pledges: {L.Money(Model.MoneyReceived)} received, {L.Money(Model.MoneyPromised)} still to collect.")</div>
+</div>
+
+<div class="section-title"><h2>@L.T("الجمعيات", "Charities")</h2></div>
+<div class="card mb-4"><div class="table-responsive">
+<table class="table">
+    <thead><tr>
+        <th>@L.T("الجمعية", "Charity")</th><th>@L.T("الأطفال", "Children")</th><th>@L.T("اكتملوا", "Complete")</th>
+        <th>@L.T("قطع بلا متبرع", "Pieces with no donor")</th><th>@L.T("في الطريق", "On the way")</th><th>@L.T("وصلت", "Received")</th><th>@L.T("مساهمات", "Pledges")</th>
+    </tr></thead>
+    <tbody>
+    @foreach (var r in Model.Charities)
+    {
+        <tr>
+            <td><span class="mono text-primary">@r.Charity.Code</span> @L.Name(r.Charity)<div class="muted-meta">@L.Content(r.Charity.Area)</div></td>
+            <td class="mono">@r.Kids</td><td class="mono text-success">@r.Complete</td><td class="mono">@r.Open</td>
+            <td class="mono">@r.OnTheWay</td><td class="mono">@r.Accepted</td><td class="mono">@r.ActivePledges</td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div></div>
+
+<div class="section-title"><h2>@L.T("المتاجر المشاركة", "Partner stores")</h2></div>
+<div class="card mb-4"><div class="table-responsive">
+<table class="table">
+    <thead><tr>
+        <th>@L.T("المتجر", "Store")</th><th>@L.T("الطلبات", "Orders")</th><th>@L.T("بانتظار الإرسال", "To send")</th><th>@L.T("أُرسلت للفحص", "Sent for checking")</th><th>@L.T("قُبلت", "Accepted")</th>
+    </tr></thead>
+    <tbody>
+    @foreach (var r in Model.Stores)
+    {
+        <tr>
+            <td><span class="mono text-primary">@r.Store.Code</span> @L.Name(r.Store)<div class="muted-meta">@L.Content(r.Store.Area)</div></td>
+            <td class="mono">@r.Orders</td><td class="mono">@r.Waiting</td><td class="mono">@r.Sent</td><td class="mono text-success">@r.Accepted</td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div></div>
+
+<div class="section-title"><h2>@L.T("أحدث المساهمات", "Latest pledges")</h2></div>
+<div class="card"><div class="table-responsive">
+<table class="table">
+    <thead><tr>
+        <th>@L.T("الرمز", "Code")</th><th>@L.T("الطفل", "Child")</th><th>@L.T("الطريقة", "Method")</th><th>@L.T("القطع", "Pieces")</th><th>@L.T("الحالة", "Status")</th>
+    </tr></thead>
+    <tbody>
+    @foreach (var p in Model.Recent)
+    {
+        <tr>
+            <td class="mono">@p.Code<div class="muted-meta">@L.Content(p.DonorName)</div></td>
+            <td><span class="mono">@p.Child.Code</span><div class="muted-meta">@L.Name(p.Child.Charity)</div></td>
+            <td>@L.Method(p.Method)@if (p.Store is not null) {<div class="muted-meta">@L.Name(p.Store)</div>}</td>
+            <td>@string.Join(L.T("، ", ", "), p.Items.Select(i => L.Type(i.Type)))<div class="muted-meta">@L.Money(p.Total)</div></td>
+            <td>
+                @if (p.CancelledAt is not null) { <span class="badge st st-rejected">@L.T("أُلغيت", "Cancelled")</span> }
+                else
+                {
+                    foreach (var g in p.Items.GroupBy(i => i.Status))
+                    {
+                        <span class="badge @Labels.StatusClass(g.Key)">@L.Status(g.Key) <span class="mono">@g.Count()</span></span>
+                    }
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div></div>

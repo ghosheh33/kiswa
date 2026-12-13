@@ -41,8 +41,9 @@ Sign in at `/Login` with password `kiswa2026`:
 | S1 | Al-Anaqa Kids Wear (Marka), sells clothes |
 | S2 | Al-Khutwa Shoes (Tabarbour), sells shoes and socks |
 | S3 | Beit Al-Tifl (Zarqa), sells everything |
+| ADMIN | Platform admin: one read-only view of every charity, store and pledge |
 
-Outside Development the demo password comes from the `DemoPassword` setting. Change it before any real use.
+Outside Development the demo password comes from the `DemoPassword` setting, and the admin password from `AdminPassword` (it falls back to `DemoPassword`). Change it before any real use.
 
 ## How it works
 

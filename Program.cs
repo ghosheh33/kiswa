@@ -31,12 +31,14 @@ builder.Services.AddAuthorization(o =>
 {
     o.AddPolicy(Accounts.Charity, p => p.RequireRole(Accounts.Charity));
     o.AddPolicy(Accounts.Store, p => p.RequireRole(Accounts.Store));
+    o.AddPolicy(Accounts.Admin, p => p.RequireRole(Accounts.Admin));
 });
 
 builder.Services.AddRazorPages(o =>
 {
     o.Conventions.AuthorizeFolder("/Charity", Accounts.Charity);
     o.Conventions.AuthorizeFolder("/Store", Accounts.Store);
+    o.Conventions.AuthorizeFolder("/Admin", Accounts.Admin);
 })
 // Required-field messages are written by each page in the reader's language.
 .AddMvcOptions(o => o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);

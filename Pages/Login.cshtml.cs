@@ -9,8 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Kiswa.Pages;
 
-/// <summary>Charities and stores sign in with their account code (C1, S1 ...) and password.</summary>
-public class LoginModel(AppDb db) : PageModel
+/// <summary>Charities and stores sign in with their account code (C1, S1 ...) and password; the platform admin with ADMIN.</summary>
+public class LoginModel(AppDb db, IConfiguration config) : PageModel
 {
     public bool Error { get; set; }
     public string? ReturnUrl { get; set; }
@@ -24,7 +24,12 @@ public class LoginModel(AppDb db) : PageModel
         password ??= "";
         string? role = null, name = null, nameEn = null; int id = 0;
 
-        var charity = await db.Charities.FirstOrDefaultAsync(c => c.Code == code);
+        // The admin password comes from AdminPassword, or the demo password when that isn't set.
+        var adminPw = config["AdminPassword"] ?? config["DemoPassword"];
+        if (code == Accounts.AdminCode && !string.IsNullOrEmpty(adminPw) && FixedEquals(password, adminPw))
+            (role, id, name, nameEn) = (Accounts.Admin, 0, "إدارة المنصة", "Platform admin");
+
+        var charity = role is not null ? null : await db.Charities.FirstOrDefaultAsync(c => c.Code == code);
         if (charity is not null && Security.VerifyPin(password, charity.PasswordHash)) (role, id, name, nameEn) = (Accounts.Charity, charity.Id, charity.Name, charity.NameEn);
         var store = role is null ? await db.Stores.FirstOrDefaultAsync(s => s.Code == code) : null;
         if (store is not null && Security.VerifyPin(password, store.PasswordHash)) (role, id, name, nameEn) = (Accounts.Store, store.Id, store.Name, store.NameEn);
@@ -41,8 +46,11 @@ public class LoginModel(AppDb db) : PageModel
         }, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
-        return RedirectToPage(role == Accounts.Charity ? "/Charity/Index" : "/Store/Index");
+        return RedirectToPage(role switch { Accounts.Charity => "/Charity/Index", Accounts.Admin => "/Admin/Index", _ => "/Store/Index" });
     }
+
+    static bool FixedEquals(string a, string b) =>
+        System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(System.Text.Encoding.UTF8.GetBytes(a), System.Text.Encoding.UTF8.GetBytes(b));
 
     public async Task<IActionResult> OnPostLogoutAsync()
     {

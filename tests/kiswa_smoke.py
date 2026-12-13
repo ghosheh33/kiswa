@@ -189,4 +189,14 @@ for p in ["/Store/Index", f"/Store/Order/{oid}"]:
     check(f"no Arabic interface left on {p}", not left)
     if left: print("   ", left[:5])
 s, _, h = e.get("/Impact"); check("impact counts completed children", re.search(r'>\s*2\s*<', h) is not None)
+# ---------- Platform admin ----------
+s, u, _ = Client().get("/Admin/Index"); check("anonymous sent to login from admin", "/Login" in u)
+s, u, _ = Client().login("ADMIN", "wrong"); check("wrong admin password refused", "/Admin" not in u)
+cc = Client(); cc.login("C1"); s, u, _ = cc.get("/Admin/Index"); check("charity can't open admin", "/Admin/Index" not in u or s != 200)
+ad = Client(); s, u, h = ad.login("admin")
+check("admin lands on the admin dashboard", "/Admin" in u and "C1" in h and "C2" in h and "S3" in h and "K-0006" in h)
+ad.get("/lang/en?back=/"); s, _, h = ad.get("/Admin/Index")
+left = [x for x in arabic_left(h) if "متبرع" not in x and "مجموعة" not in x]
+check("no Arabic interface left on /Admin/Index", s == 200 and not left)
+if left: print("   ", left[:5])
 print("FAILS", fails)
