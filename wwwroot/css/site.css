@@ -58,7 +58,7 @@ a:hover { color: var(--primary-container); }
 
 /* Bottom navigation (mobile) */
 .bottom-nav { position: fixed; bottom: 0; inset-inline: 0; z-index: 1030; background: var(--lowest); border-top: 1px solid var(--outline-variant);
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
 .bottom-nav a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border-radius: var(--r-md); color: var(--on-surface-variant); font-size: .72rem; font-weight: 500; }
 .bottom-nav a .ms { font-size: 1.45rem; }
 .bottom-nav a.active { background: var(--primary-tint); color: var(--primary); }

@@ -26,7 +26,7 @@ public class StoresModel(AppDb db, Lang L) : PageModel
     public async Task<IActionResult> OnPostAsync()
     {
         Errors = Orgs.Check(L, Name, Area, Password);
-        var sells = Sells.Where(k => Labels.Type(k) is not null).Distinct().ToList();
+        var sells = Sells.Where(k => Labels.Category(k) is not null).Distinct().ToList();
         if (!sells.Any()) Errors.Add(L.T("اختر ما يبيعه المتجر.", "Pick what the store sells."));
         if (Errors.Any()) { await OnGetAsync(null); return Page(); }
         var code = Orgs.NextCode("S", await db.Stores.Select(s => s.Code).ToListAsync());

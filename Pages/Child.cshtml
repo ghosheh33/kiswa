@@ -23,12 +23,7 @@
                 </div>
                 @if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت الكسوة", "Fully clothed")</span> }
             </div>
-            <div class="d-flex flex-wrap gap-2 my-3">
-                @if (k.ShirtSize is not null) { <span class="size-chip">@L.T("ملابس علوية", "Tops"): <b dir="ltr">@L.Content(k.ShirtSize)</b></span> }
-                @if (k.PantsSize is not null) { <span class="size-chip">@L.T("بنطال", "Trousers"): <b>@L.Content(k.PantsSize)</b></span> }
-                @if (k.ShoeSize is not null) { <span class="size-chip">@L.T("حذاء", "Shoes"): <b dir="ltr">@k.ShoeSize</b></span> }
-            </div>
-            <div class="progress mb-1"><div class="progress-bar" style="width:@k.Percent%"></div></div>
+            <div class="progress mt-3 mb-1"><div class="progress-bar" style="width:@k.Percent%"></div></div>
             <div class="muted-meta">@L.T($"اكتملت {k.Percent}٪ من الكسوة", $"{k.Percent}% clothed")</div>
         </div>
 
@@ -106,7 +101,7 @@
                     <option value="">@L.T("اختر متجراً", "Choose a store")</option>
                     @foreach (var s in Model.Stores)
                     {
-                        <option value="@s.Id" selected="@(Model.StoreId == s.Id)">@L.Name(s) · @L.Content(s.Area) · @string.Join(L.T("، ", ", "), s.Sells.Split(',').Select(L.Type))</option>
+                        <option value="@s.Id" selected="@(Model.StoreId == s.Id)">@L.Name(s) · @L.Content(s.Area) · @L.Categories(s.Sells)</option>
                     }
                 </select>
                 <span class="text-danger small" asp-validation-for="StoreId"></span>

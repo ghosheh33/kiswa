@@ -36,6 +36,7 @@ public class Store
     public string? NameEn { get; set; }
     public string Area { get; set; } = "";
     /// <summary>What the store sells, as item type keys separated by commas, e.g. "shirt,trousers".</summary>
+    /// <summary>Comma list of store categories, see Labels.StoreCategories (men, women, boys, girls, shoes).</summary>
     public string Sells { get; set; } = "";
     public string PasswordHash { get; set; } = "";
 }

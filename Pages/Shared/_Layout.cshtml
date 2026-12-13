@@ -22,7 +22,6 @@
         <nav class="top-nav d-none d-md-flex align-items-center gap-1" aria-label="@L.T("التنقل", "Navigation")">
             <a class="top-link @Here("/Child")" asp-page="/Children">@L.T("اكسُ طفلاً", "Clothe a child")</a>
             <a class="top-link @Here("/Stores")" asp-page="/Stores">@L.T("المتاجر المشاركة", "Partner stores")</a>
-            <a class="top-link @Here("/Impact")" asp-page="/Impact">@L.T("الأثر", "Impact")</a>
         </nav>
         <div class="d-flex align-items-center gap-2">
             <a class="lang-switch" href="@langHref" lang="@(L.En ? "ar" : "en")">@(L.En ? "العربية" : "English")</a>
@@ -51,7 +50,6 @@
     <a class="@Here("/")" asp-page="/Index"><span class="ms" aria-hidden="true">home</span><span>@L.T("الرئيسية", "Home")</span></a>
     <a class="@Here("/Child")" asp-page="/Children"><span class="ms" aria-hidden="true">volunteer_activism</span><span>@L.T("المتبرع", "Donate")</span></a>
     <a class="@Here("/Stores")" asp-page="/Stores"><span class="ms" aria-hidden="true">storefront</span><span>@L.T("المتاجر", "Stores")</span></a>
-    <a class="@Here("/Impact")" asp-page="/Impact"><span class="ms" aria-hidden="true">monitoring</span><span>@L.T("الأثر", "Impact")</span></a>
 </nav>
 <div class="kiswa-toast no-print" id="kiswa-toast" role="status" aria-live="polite" hidden>
     <button type="button" class="btn-close" id="kiswa-toast-close" aria-label="@L.T("إغلاق", "Close")"></button>

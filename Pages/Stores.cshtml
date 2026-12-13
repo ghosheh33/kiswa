@@ -3,7 +3,6 @@
 @{
     ViewData["Title"] = L.T("المتاجر المشاركة", "Partner stores");
     var stores = Db.Stores.OrderBy(s => s.Code).ToList();
-    var sent = Db.Pledges.Where(p => p.StoreId != null && p.StoreSentAt != null).GroupBy(p => p.StoreId).Select(g => new { g.Key, N = g.Count() }).ToDictionary(x => x.Key!.Value, x => x.N);
 }
 <h1 class="h3 fw-bold">@L.T("المتاجر المشاركة", "Partner stores")</h1>
 <p class="text-muted">@L.T("متاجر ملابس تجهّز القطع بالمقاسات المطلوبة وترسلها للجمعية مع الفاتورة، فلا يحمل المتبرع شيئاً.",
@@ -13,9 +12,8 @@
 {
     <div class="col-md-4"><div class="card p-3 h-100">
         <h2 class="h6 fw-bold">@L.Name(s)</h2>
-        <div class="muted-meta mb-2">📍 @L.Content(s.Area)</div>
-        <div class="d-flex flex-wrap gap-1 mb-2">@foreach (var t in s.Sells.Split(',')) { <span class="size-chip">@L.Type(t)</span> }</div>
-        <div class="muted-meta">@L.T($"طلبات أرسلها للجمعيات: {sent.GetValueOrDefault(s.Id)}", $"Orders sent to charities: {sent.GetValueOrDefault(s.Id)}")</div>
+        <div class="muted-meta mb-2"><span class="ms" aria-hidden="true">location_on</span> @L.Content(s.Area)</div>
+        <div class="d-flex flex-wrap gap-1">@foreach (var t in s.Sells.Split(',', StringSplitOptions.RemoveEmptyEntries)) { <span class="size-chip">@L.Category(t)</span> }</div>
     </div></div>
 }
 </div>

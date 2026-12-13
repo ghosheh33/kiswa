@@ -9,7 +9,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
     <div>
         <h1 class="h4 fw-bold mb-0">@k.Code</h1>
-        <div class="muted-meta">@L.Gender(k.Gender) · @k.AgeBand · @L.Campaign(k.Campaign) · @L.T("مقاسات", "sizes"): <span dir="ltr">@L.Content(k.ShirtSize) / @L.Content(k.PantsSize) / @k.ShoeSize</span></div>
+        <div class="muted-meta">@L.Gender(k.Gender) · @k.AgeBand · @L.Campaign(k.Campaign)</div>
         @if (k.PrivateNote is not null) { <div class="small">🔒 @L.Content(k.PrivateNote)</div> }
     </div>
     <a class="btn btn-outline-brand btn-sm" asp-page="/Child" asp-route-code="@k.Code" target="_blank">@L.T("كما يراه المتبرع", "As donors see it")</a>
@@ -49,13 +49,12 @@
 @{
     var f = HttpContext.Request.HasFormContentType ? HttpContext.Request.Form : null;
     var postedType = f?["type"].ToString();
-    var sizeOf = new Dictionary<string, string?> { ["shirt"] = k.ShirtSize, ["pants"] = k.PantsSize, ["shoe"] = k.ShoeSize };
 }
 <form method="post" asp-page-handler="AddItem" class="card p-3 row g-2 flex-row align-items-end" id="add-piece">
     <h2 class="h6 fw-bold">@L.T("أضف قطعة", "Add a piece")</h2>
     @if (Model.Error is not null) { <div class="alert alert-danger py-2 small mb-1">@Model.Error</div> }
     <div class="col-md-3"><label class="small" for="piece-type">@L.T("النوع", "Type")</label>
-        <select class="form-select" name="type" id="piece-type">@foreach (var t in Labels.ItemTypes) { <option value="@t.Key" data-size="@sizeOf[t.SizeFrom]" selected="@(postedType == t.Key)">@L.Type(t.Key)</option> }</select></div>
+        <select class="form-select" name="type" id="piece-type">@foreach (var t in Labels.ItemTypes) { <option value="@t.Key" selected="@(postedType == t.Key)">@L.Type(t.Key)</option> }</select></div>
     <div class="col-md-2 @(postedType == Labels.Other ? "" : "d-none")" id="other-name-col"><label class="small" for="other-name">@L.T("اسم القطعة", "Piece name")</label>
         <input class="form-control" name="customName" id="other-name" maxlength="40" value="@f?["customName"]" placeholder="@L.T("مثل: قبعة صوف", "e.g. wool hat")" /></div>
     <div class="col-md-2"><label class="small" for="piece-size">@L.T("المقاس (إلزامي)", "Size (required)")</label>
@@ -70,15 +69,12 @@
 (() => {
     const type = document.getElementById('piece-type'), size = document.getElementById('piece-size');
     const otherCol = document.getElementById('other-name-col'), other = document.getElementById('other-name');
-    const sync = (fill) => {
+    const sync = () => {
         const isOther = type.value === 'other';
         otherCol.classList.toggle('d-none', !isOther); other.required = isOther;
-        const s = type.selectedOptions[0].dataset.size;
-        if (fill && s && !size.dataset.typed) size.value = s;
     };
-    size.addEventListener('input', () => size.dataset.typed = size.value ? '1' : '');
-    type.addEventListener('change', () => sync(true));
-    sync(!size.value);
+    type.addEventListener('change', sync);
+    sync();
 })();
 </script>
 }

@@ -24,10 +24,10 @@ public static class Seed
         db.Charities.AddRange(amal, basma);
 
         var anaqa = new Store { Code = "S1", Name = "متجر الأناقة لملابس الأطفال", NameEn = "Al-Anaqa Kids Wear", Area = "ماركا",
-            Sells = "shirt,trousers,dress,jacket,sweater,pyjamas,uniform,socks,underwear", PasswordHash = hash };
-        var khutwa = new Store { Code = "S2", Name = "أحذية الخطوة", NameEn = "Al-Khutwa Shoes", Area = "طبربور", Sells = "shoes,socks", PasswordHash = hash };
+            Sells = "boys,girls", PasswordHash = hash };
+        var khutwa = new Store { Code = "S2", Name = "أحذية الخطوة", NameEn = "Al-Khutwa Shoes", Area = "طبربور", Sells = "shoes", PasswordHash = hash };
         var beit = new Store { Code = "S3", Name = "بيت الطفل", NameEn = "Beit Al-Tifl", Area = "الزرقاء",
-            Sells = "shirt,trousers,dress,jacket,sweater,pyjamas,uniform,shoes,socks,underwear", PasswordHash = hash };
+            Sells = "men,women,boys,girls,shoes", PasswordHash = hash };
         db.Stores.AddRange(anaqa, khutwa, beit);
         db.SaveChanges();
 
@@ -38,7 +38,7 @@ public static class Seed
             var child = new Child
             {
                 CharityId = c.Id, Code = $"K-{n:D4}", Gender = g, AgeBand = age, Campaign = camp,
-                ShirtSize = shirt, PantsSize = pants, ShoeSize = shoe, CreatedAt = DateTime.UtcNow.AddDays(-12),
+                CreatedAt = DateTime.UtcNow.AddDays(-12),
                 PrivateNote = "الوصي والهاتف في ملف الجمعية"
             };
             foreach (var (type, notes) in items)

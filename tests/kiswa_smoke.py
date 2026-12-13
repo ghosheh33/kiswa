@@ -161,7 +161,7 @@ s, _, h = d1.get("/Child/K-0007"); check("released piece open again", k7[0] in i
 ck = Client(); ck.login("C1")
 s, _, h = ck.post("/Charity/Kids?handler=Add", {"gender": "Girl", "age": "", "campaign": "Winter"}, page="/Charity/Kids")
 check("register needs age and pieces", "اختر الفئة العمرية" in h)
-reg = {"gender": "Girl", "age": "8-10", "campaign": "Winter", "shirt": "9Y", "pants": "9Y", "shoe": "EU 32", "note": "File 77"}
+reg = {"gender": "Girl", "age": "8-10", "campaign": "Winter", "note": "File 77"}
 s, u, h = ck.post("/Charity/Kids?handler=Add", {**reg, "types": ["jacket", "shoes"], "sizes[jacket]": "9Y"}, page="/Charity/Kids")
 check("register needs a size for every piece", "اكتب مقاس كل قطعة" in h and "حذاء" in h and "/Charity/Kid/" not in u)
 s, u, h = ck.post("/Charity/Kids?handler=Add", {**reg, "types": ["jacket", "other"], "sizes[jacket]": "9Y", "sizes[other]": "M"}, page="/Charity/Kids")
@@ -180,6 +180,7 @@ s, _, h = ck.post(f"/Charity/Kid/{kid}?handler=AddItem", {"type": "other", "cust
 check("added Other shows its name", "حقيبة مدرسية" in h)
 s, _, h = anon.get("/Child/K-0009"); check("donors see the new child without the private note", "K-0009" in h and "File 77" not in h and len(items_of(h)) == 5 and "قبعة صوف" in h and "حقيبة مدرسية" in h)
 s, _, h = c.get(f"/Charity/Kid/{kid}"); check("other charity can't open the child", s == 404)
+s, _, h = ck.get("/Charity/Kids"); check("register form has no child size fields", 'name="shirt"' not in h and 'name="pants"' not in h and 'name="shoe"' not in h and 'name="sizes[shirt]"' in h)
 
 # ---------- inventory between store and charity ----------
 s, u, _ = Client().get("/Store/Inventory"); check("anonymous sent to login from inventory", "/Login" in u)
@@ -202,7 +203,7 @@ e = Client()
 s, u, h = e.get("/lang/en?back=/Children"); check("switch returns to same page", u.endswith("/Children"))
 check("English is LTR", 'dir="ltr"' in h and 'lang="en"' in h)
 s, u, _ = e.get("/lang/en?back=https://example.com"); check("switch never leaves the site", u.startswith(B))
-for p in ["/", "/Children", "/Child/K-0002", "/Child/K-0003", "/Impact", "/Stores", "/Login"]:
+for p in ["/", "/Children", "/Child/K-0002", "/Child/K-0003", "/Stores", "/Login"]:
     s, _, h = e.get(p); left = [x for x in arabic_left(h) if "قبعة" not in x and "حقيبة" not in x]  # piece names typed in Arabic are data
     check(f"no Arabic left on {p}", not left)
     if left: print("   ", left[:5])
@@ -218,7 +219,9 @@ for p in ["/Store/Index", f"/Store/Order/{oid}", "/Store/Inventory"]:
     s, _, h = es.get(p); left = [x for x in arabic_left(h) if "متبرع" not in x]  # donor names typed in Arabic are data
     check(f"no Arabic interface left on {p}", not left)
     if left: print("   ", left[:5])
-s, _, h = e.get("/Impact"); check("impact counts completed children", re.search(r'>\s*2\s*<', h) is not None)
+s, _, h = e.get("/"); check("home counts completed children", re.search(r'>\s*2\s*/\s*\d+\s*<', h) is not None)
+s, _, _ = e.get("/Impact"); check("impact page removed", s == 404)
+check("impact link removed", "/Impact" not in h)
 # ---------- Platform admin ----------
 s, u, _ = Client().get("/Admin/Index"); check("anonymous sent to login from admin", "/Login" in u)
 s, u, _ = Client().login("ADMIN", "wrong"); check("wrong admin password refused", "/Admin" not in u)
@@ -239,7 +242,10 @@ check("short password refused", "C3" not in h and "8" in h)
 s, u, h = ad.post("/Admin/Charities", {"Name": "جمعية تجربة", "NameEn": "Test Society", "Area": "عمّان", "Password": "newpass123"})
 check("admin adds charity C3", "added=C3" in u and "جمعية تجربة" in h)
 nc = Client(); s, u, h = nc.login("C3", "newpass123"); check("new charity can sign in", "/Charity" in u)
-s, u, h = ad.post("/Admin/Stores", {"Name": "متجر تجربة", "Area": "إربد", "Password": "newpass123", "Sells": ["shoes", "socks"]})
+s, _, h = Client().get("/Stores"); check("stores show general categories, no sent count", "ستاتي" in h and "ولادي" in h and "طلبات أرسلها" not in h)
+s, u, h = ad.post("/Admin/Stores", {"Name": "متجر تجربة", "Area": "إربد", "Password": "newpass123", "Sells": ["shirt"]})
+check("store needs a real category", "added=" not in u)
+s, u, h = ad.post("/Admin/Stores", {"Name": "متجر تجربة", "Area": "إربد", "Password": "newpass123", "Sells": ["men", "women"]})
 check("admin adds store S4", "added=S4" in u and "متجر تجربة" in h)
 ns = Client(); s, u, h = ns.login("S4", "newpass123"); check("new store can sign in", "/Store" in u)
 s, _, h = Client().get("/Stores"); check("new store shows to donors", "متجر تجربة" in h)

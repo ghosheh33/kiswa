@@ -15,8 +15,7 @@ public class KidsModel(AppDb db, Lang L) : PageModel
         Kids = await db.Children.Include(c => c.Items).Where(c => c.CharityId == User.Org()).OrderBy(c => c.Code).ToListAsync();
 
     /// <summary>Registers a child by code only, with the pieces needed. Every piece needs its own size, and "other" needs a name.</summary>
-    public async Task<IActionResult> OnPostAddAsync(Gender gender, string? age, Campaign campaign, string? shirt, string? pants, string? shoe,
-        string? note, List<string>? types, Dictionary<string, string?>? sizes, string? otherName)
+    public async Task<IActionResult> OnPostAddAsync(Gender gender, string? age, Campaign campaign, string? note, List<string>? types, Dictionary<string, string?>? sizes, string? otherName)
     {
         types = (types ?? new()).Where(t => Labels.Type(t) is not null).Distinct().ToList();
         sizes ??= new();
@@ -37,7 +36,7 @@ public class KidsModel(AppDb db, Lang L) : PageModel
         var child = new Child
         {
             CharityId = User.Org(), Gender = gender, AgeBand = age!, Campaign = campaign,
-            ShirtSize = Clean(shirt, 20), PantsSize = Clean(pants, 20), ShoeSize = Clean(shoe, 20), PrivateNote = Clean(note, 300),
+            PrivateNote = Clean(note, 300),
             Code = await NextCode()
         };
         foreach (var key in types)

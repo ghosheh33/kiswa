@@ -4,7 +4,7 @@ public record ItemType(string Key, string Ar, string En, int Price, string SizeF
 
 public static class Labels
 {
-    /// <summary>Clothing types. SizeFrom says which of the child's sizes fills in by default.</summary>
+    /// <summary>Clothing types. SizeFrom groups pieces sized alike (tops, trousers, shoes); every piece still gets its own size.</summary>
     public static readonly ItemType[] ItemTypes =
     {
         new("shirt", "قميص أو بلوزة", "Shirt or blouse", 8, "shirt"),
@@ -19,6 +19,32 @@ public static class Labels
         new("underwear", "ملابس داخلية", "Underwear set", 6, "pants"),
         new("other", "أخرى", "Other", 10, "shirt"),
     };
+
+    public record StoreCategory(string Key, string Ar, string En);
+
+    /// <summary>What a store sells, kept general: who the clothes are for, plus shoes.</summary>
+    public static readonly StoreCategory[] StoreCategories =
+    {
+        new("men", "رجالي", "Men's"),
+        new("women", "ستاتي", "Women's"),
+        new("boys", "ولادي", "Boys'"),
+        new("girls", "بناتي", "Girls'"),
+        new("shoes", "أحذية", "Shoes"),
+    };
+
+    public static StoreCategory? Category(string key) => StoreCategories.FirstOrDefault(c => c.Key == key);
+    public static string CategoryName(string key, bool en) => Category(key) is { } c ? (en ? c.En : c.Ar) : key;
+
+    /// <summary>
+    /// Whether a store with these categories can supply a child's piece. Shoes need a shoe store; socks come from a shoe store
+    /// or a clothes store for the child; every other piece needs a clothes store for the child: boys' or men's for a boy, girls' or women's for a girl.
+    /// </summary>
+    public static bool StoreFits(IEnumerable<string> categories, string type, Gender gender)
+    {
+        var c = categories.ToHashSet();
+        var forChild = gender == Data.Gender.Boy ? c.Contains("boys") || c.Contains("men") : c.Contains("girls") || c.Contains("women");
+        return type switch { "shoes" => c.Contains("shoes"), "socks" => c.Contains("shoes") || forChild, _ => forChild };
+    }
 
     /// <summary>"Other" is a piece the charity names itself, kept in NeedItem.CustomName.</summary>
     public const string Other = "other";
