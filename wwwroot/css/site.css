@@ -221,3 +221,18 @@ hr { border-color: var(--container); opacity: 1; }
   body { background: #fff; padding: 0; }
   .no-print, header, footer, .bottom-nav { display: none !important; }
 }
+
+/* Control panel shell (charities, stores, admin), separate from the public site */
+.dash-body { background: var(--surface); }
+.dash-shell { display: flex; min-height: 100vh; }
+.dash-side { position: sticky; top: 0; height: 100vh; width: 256px; flex: none; flex-direction: column; padding: 20px 16px; background: var(--lowest); border-inline-end: 1px solid var(--container); }
+.dash-org { background: var(--low); border-radius: var(--r-md); padding: 10px 12px; }
+.dash-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-md); color: var(--on-surface-variant); font-size: .88rem; font-weight: 500; text-align: start; transition: background var(--ease-state), color var(--ease-state); }
+.dash-link:hover { background: var(--low); color: var(--on-surface); }
+.dash-link.active { background: var(--primary-tint); color: var(--on-primary-tint); }
+.dash-link.active .ms { font-variation-settings: "FILL" 1; }
+.dash-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dash-top { position: sticky; top: 0; z-index: 1030; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; background: rgba(247,249,251,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--container); }
+.dash-content { padding: 20px; max-width: 1200px; width: 100%; }
+@media (min-width: 992px) { .dash-content { padding: 28px 32px; } }
+@media (max-width: 991.98px) { .dash-body { padding-bottom: 76px; } }

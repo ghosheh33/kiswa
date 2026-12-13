@@ -4,10 +4,9 @@
 
 <div class="section-title">
     <h1 class="h3 mb-0">@L.T("لوحة إدارة المنصة", "Platform admin dashboard")</h1>
-    <span class="chip chip-winter"><span class="ms">visibility</span> @L.T("للاطلاع فقط", "Read only")</span>
-</div>
-<p class="text-muted small">@L.T("نظرة واحدة على كل الجمعيات والمتاجر والمساهمات. الجمعيات تفحص القطع وتعتمدها من لوحاتها.",
-    "One view of every charity, store and pledge. Charities check and accept pieces from their own dashboards.")</p>
+    </div>
+<p class="text-muted small">@L.T("نظرة واحدة على كل الجمعيات والمتاجر والمساهمات. أضف الجمعيات والمتاجر من هنا، وكل جمعية تفحص القطع وتعتمدها من لوحتها.",
+    "One view of every charity, store and pledge. Add charities and stores from here; each charity checks and accepts pieces from its own panel.")</p>
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3"><div class="metric"><div class="num ok" dir="ltr">@Model.Complete / @Model.Kids</div><div class="lbl">@L.T("طفل اكتملت كسوته", "children fully clothed")</div></div></div>
@@ -28,7 +27,7 @@
         $"Money pledges: {L.Money(Model.MoneyReceived)} received, {L.Money(Model.MoneyPromised)} still to collect.")</div>
 </div>
 
-<div class="section-title"><h2>@L.T("الجمعيات", "Charities")</h2></div>
+<div class="section-title"><h2>@L.T("الجمعيات", "Charities")</h2><a class="btn btn-outline-brand btn-sm" asp-page="/Admin/Charities"><span class="ms">add</span>@L.T("إضافة جمعية", "Add a charity")</a></div>
 <div class="card mb-4"><div class="table-responsive">
 <table class="table">
     <thead><tr>
@@ -48,7 +47,7 @@
 </table>
 </div></div>
 
-<div class="section-title"><h2>@L.T("المتاجر المشاركة", "Partner stores")</h2></div>
+<div class="section-title"><h2>@L.T("المتاجر المشاركة", "Partner stores")</h2><a class="btn btn-outline-brand btn-sm" asp-page="/Admin/Stores"><span class="ms">add</span>@L.T("إضافة متجر", "Add a store")</a></div>
 <div class="card mb-4"><div class="table-responsive">
 <table class="table">
     <thead><tr>

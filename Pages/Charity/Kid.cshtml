@@ -1,7 +1,6 @@
 @page "{id:int}"
 @model Kiswa.Pages.CharityArea.KidModel
 @{ ViewData["Title"] = Model.Kid?.Code ?? ""; }
-<partial name="_Nav" />
 
 @if (Model.Kid is null) { <div class="alert alert-warning">@L.T("لا يوجد طفل بهذا الرقم في جمعيتك.", "No child with this number in your charity.")</div> return; }
 @{ var k = Model.Kid; }

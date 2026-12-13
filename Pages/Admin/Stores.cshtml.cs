@@ -1,0 +1,37 @@
+using Kiswa.Data;
+using Kiswa.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+
+namespace Kiswa.Pages.AdminArea;
+
+public class StoresModel(AppDb db, Lang L) : PageModel
+{
+    public List<Kiswa.Data.Store> Rows { get; set; } = new();
+    public List<string> Errors { get; set; } = new();
+    public string? Added { get; set; }
+    [BindProperty] public string? Name { get; set; }
+    [BindProperty] public string? NameEn { get; set; }
+    [BindProperty] public string? Area { get; set; }
+    [BindProperty] public string? Password { get; set; }
+    [BindProperty] public List<string> Sells { get; set; } = new();
+
+    public async Task OnGetAsync(string? added)
+    {
+        Added = added;
+        Rows = await db.Stores.OrderBy(s => s.Id).ToListAsync();
+    }
+
+    public async Task<IActionResult> OnPostAsync()
+    {
+        Errors = Orgs.Check(L, Name, Area, Password);
+        var sells = Sells.Where(k => Labels.Type(k) is not null).Distinct().ToList();
+        if (!sells.Any()) Errors.Add(L.T("اختر ما يبيعه المتجر.", "Pick what the store sells."));
+        if (Errors.Any()) { await OnGetAsync(null); return Page(); }
+        var code = Orgs.NextCode("S", await db.Stores.Select(s => s.Code).ToListAsync());
+        db.Stores.Add(new Kiswa.Data.Store { Code = code, Name = Name!.Trim(), NameEn = string.IsNullOrWhiteSpace(NameEn) ? null : NameEn.Trim(), Area = Area!.Trim(), Sells = string.Join(",", sells), PasswordHash = Security.HashPin(Password!) });
+        await db.SaveChangesAsync();
+        return RedirectToPage(new { added = code });
+    }
+}

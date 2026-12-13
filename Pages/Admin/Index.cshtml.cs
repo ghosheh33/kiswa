@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Kiswa.Pages.AdminArea;
 
-/// <summary>Read-only view of the whole platform for the admin: every charity, store and pledge.</summary>
+/// <summary>The admin overview of the whole platform: every charity, store and pledge.</summary>
 public class IndexModel(AppDb db) : PageModel
 {
     public record CharityRow(Kiswa.Data.Charity Charity, int Kids, int Complete, int Open, int OnTheWay, int Accepted, int ActivePledges);

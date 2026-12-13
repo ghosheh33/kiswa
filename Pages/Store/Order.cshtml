@@ -1,7 +1,6 @@
 @page "{id:int}"
 @model Kiswa.Pages.StoreArea.OrderModel
 @{ ViewData["Title"] = Model.Pledge?.Code ?? ""; var p = Model.Pledge!; }
-<partial name="_Nav" />
 @if (Model.Message is not null) { <div class="alert alert-success">@Model.Message</div> }
 @if (Model.Error is not null) { <div class="alert alert-danger">@Model.Error</div> }
 

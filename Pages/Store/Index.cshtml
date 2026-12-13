@@ -1,7 +1,6 @@
 @page
 @model Kiswa.Pages.StoreArea.IndexModel
 @{ ViewData["Title"] = L.T("طلبات المتجر", "Store orders"); }
-<partial name="_Nav" />
 <form method="post" asp-page-handler="Find" class="d-flex gap-2 mb-3" style="max-width:26rem">
     <input class="form-control" name="code" placeholder="@L.T("رمز المساهمة، مثل KS-AB12C", "Pledge code, like KS-AB12C")" dir="ltr" required />
     <button class="btn btn-brand text-nowrap">@L.T("ابحث", "Find")</button>

@@ -1,0 +1,44 @@
+@page
+@model Kiswa.Pages.AdminArea.CharitiesModel
+@{ ViewData["Title"] = L.T("الجمعيات", "Charities"); }
+
+<h1 class="h3 mb-1">@L.T("الجمعيات", "Charities")</h1>
+<p class="text-muted small mb-3">@L.T("كل جمعية تدخل برمزها وكلمة مرورها، وترى أطفالها ومساهماتهم فقط.", "Each charity signs in with its code and password, and sees only its own children and pledges.")</p>
+
+@if (Model.Added is not null)
+{
+    <div class="alert alert-success d-flex gap-2 align-items-center"><span class="ms ms-fill">check_circle</span>
+        <span>@L.T("أُضيفت الجمعية. رمز دخولها", "Charity added. Its sign-in code is") <b class="mono">@Model.Added</b>@L.T("، مع كلمة المرور التي كتبتها.", ", with the password you typed.")</span></div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card"><div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>@L.T("الرمز", "Code")</th><th>@L.T("الجمعية", "Charity")</th><th>@L.T("المنطقة", "Area")</th><th>@L.T("الأطفال", "Children")</th></tr></thead>
+                <tbody>
+                @foreach (var (c, kids) in Model.Rows)
+                {
+                    <tr><td class="mono text-primary">@c.Code</td><td>@L.Name(c)</td><td>@L.Content(c.Area)</td><td class="mono">@kids</td></tr>
+                }
+                </tbody>
+            </table>
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <form method="post" class="card p-3">
+            <h2 class="h6 d-flex align-items-center gap-2"><span class="ms text-primary">add_business</span>@L.T("إضافة جمعية", "Add a charity")</h2>
+            @foreach (var e in Model.Errors) { <div class="alert alert-danger py-2 small mb-2">@e</div> }
+            <label class="form-label" for="Name">@L.T("الاسم بالعربية", "Name in Arabic")</label>
+            <input class="form-control mb-2" asp-for="Name" dir="rtl" required />
+            <label class="form-label" for="NameEn">@L.T("الاسم بالإنجليزية (اختياري)", "Name in English (optional)")</label>
+            <input class="form-control mb-2" asp-for="NameEn" dir="ltr" />
+            <label class="form-label" for="Area">@L.T("المنطقة", "Area")</label>
+            <input class="form-control mb-2" asp-for="Area" required />
+            <label class="form-label" for="Password">@L.T("كلمة مرور أولية", "First password")</label>
+            <input class="form-control mb-1" asp-for="Password" type="password" autocomplete="new-password" minlength="8" required />
+            <div class="muted-meta mb-3">@L.T("٨ أحرف على الأقل. أعطها للجمعية مع رمزها.", "At least 8 characters. Give it to the charity with its code.")</div>
+            <button class="btn btn-brand"><span class="ms">add</span>@L.T("أضف الجمعية", "Add the charity")</button>
+        </form>
+    </div>
+</div>

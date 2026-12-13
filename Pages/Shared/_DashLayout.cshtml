@@ -1,0 +1,82 @@
+@* The control panel shell for charities, stores and the platform admin, separate from the public site. *@
+@{
+    var path = (Context.Request.Path.Value ?? "/").TrimEnd('/');
+    bool Is(string exact) => path.Equals(exact, StringComparison.OrdinalIgnoreCase) || path.Equals(exact + "/Index", StringComparison.OrdinalIgnoreCase);
+    bool Starts(string prefix) => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+    var langHref = $"/lang/{(L.En ? "ar" : "en")}?back={Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString)}";
+    var orgName = L.T(User.Identity?.Name ?? "", User.FindFirst("name_en")?.Value ?? User.Identity?.Name ?? "");
+    (string Href, string Icon, string Ar, string En, bool Active)[] items =
+        User.IsInRole(Accounts.Admin) ? new[] {
+            ("/Admin", "space_dashboard", "نظرة عامة", "Overview", Is("/Admin")),
+            ("/Admin/Charities", "verified_user", "الجمعيات", "Charities", Starts("/Admin/Charit")),
+            ("/Admin/Stores", "storefront", "المتاجر", "Stores", Starts("/Admin/Store")) }
+        : User.IsInRole(Accounts.Charity) ? new[] {
+            ("/Charity", "space_dashboard", "لوحة الجمعية", "Dashboard", Is("/Charity")),
+            ("/Charity/Kids", "child_care", "الأطفال والاحتياجات", "Children and needs", Starts("/Charity/Kid")),
+            ("/Charity/Pledges", "fact_check", "المساهمات والفحص", "Pledges and checks", Starts("/Charity/Pledge")) }
+        : new[] {
+            ("/Store", "receipt_long", "طلبات المتجر", "Store orders", Starts("/Store")) };
+    var role = User.IsInRole(Accounts.Admin) ? L.T("إدارة المنصة", "Platform admin") : User.IsInRole(Accounts.Charity) ? L.T("حساب جمعية", "Charity account") : L.T("حساب متجر", "Store account");
+}
+<!DOCTYPE html>
+<html lang="@L.Code" dir="@L.Dir">
+<head>
+    <partial name="_Head" />
+</head>
+<body class="dash-body">
+<div class="dash-shell">
+    <aside class="dash-side d-none d-lg-flex no-print">
+        <a class="brand mb-4" href="@items[0].Href">
+            <span class="brand-tile"><span class="ms" aria-hidden="true">checkroom</span></span>
+            <span class="d-flex flex-column">
+                <span class="brand-name">@L.T("كِسوة", "Kiswa")</span>
+                <span class="brand-sub">@L.T("لوحة التحكم", "Control panel")</span>
+            </span>
+        </a>
+        <div class="dash-org mb-3">
+            <div class="muted-meta">@role</div>
+            <div class="fw-semibold">@orgName</div>
+        </div>
+        <nav class="d-flex flex-column gap-1" aria-label="@L.T("لوحة التحكم", "Control panel")">
+            @foreach (var i in items)
+            {
+                <a class="dash-link @(i.Active ? "active" : "")" href="@i.Href"><span class="ms" aria-hidden="true">@i.Icon</span>@L.T(i.Ar, i.En)</a>
+            }
+        </nav>
+        <div class="mt-auto d-flex flex-column gap-1 pt-3">
+            <a class="dash-link" href="@langHref" lang="@(L.En ? "ar" : "en")"><span class="ms" aria-hidden="true">translate</span>@(L.En ? "العربية" : "English")</a>
+            <a class="dash-link" href="/" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">public</span>@L.T("الموقع العام", "Public site")</a>
+            <form method="post" asp-page="/Login" asp-page-handler="Logout"><button class="dash-link btn-plain w-100"><span class="ms" aria-hidden="true">logout</span>@L.T("خروج", "Sign out")</button></form>
+        </div>
+    </aside>
+    <div class="dash-main">
+        <header class="dash-top d-lg-none no-print">
+            <a class="brand" href="@items[0].Href">
+                <span class="brand-tile"><span class="ms" aria-hidden="true">checkroom</span></span>
+                <span class="d-flex flex-column">
+                    <span class="brand-name">@L.T("كِسوة", "Kiswa")</span>
+                    <span class="brand-sub">@orgName</span>
+                </span>
+            </a>
+            <div class="d-flex gap-2 align-items-center">
+                <a class="lang-switch" href="@langHref" lang="@(L.En ? "ar" : "en")">@(L.En ? "العربية" : "English")</a>
+                <form method="post" asp-page="/Login" asp-page-handler="Logout"><button class="icon-btn" aria-label="@L.T("خروج", "Sign out")"><span class="ms" aria-hidden="true">logout</span></button></form>
+            </div>
+        </header>
+        <main class="dash-content">
+            @RenderBody()
+        </main>
+    </div>
+</div>
+@if (items.Length > 1)
+{
+    <nav class="bottom-nav d-lg-none no-print" style="grid-template-columns:repeat(@items.Length,1fr)" aria-label="@L.T("لوحة التحكم", "Control panel")">
+        @foreach (var i in items)
+        {
+            <a class="@(i.Active ? "active" : "")" href="@i.Href"><span class="ms" aria-hidden="true">@i.Icon</span><span>@L.T(i.Ar, i.En)</span></a>
+        }
+    </nav>
+}
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
