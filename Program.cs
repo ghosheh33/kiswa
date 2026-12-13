@@ -80,4 +80,39 @@ app.MapGet("/lang/{code}", (string code, string? back, HttpContext ctx) =>
     return Results.LocalRedirect(target);
 });
 
+// Warm reminders for a donor's own pledge. The token in the link is the donor's key, as on /p/{token}.
+static Task<Pledge?> LoadPledge(AppDb db, string token) => db.Pledges
+    .Include(p => p.Items).Include(p => p.Child)
+    .FirstOrDefaultAsync(p => p.Token == token);
+
+static string PledgeLink(HttpRequest r, string token) => $"{r.Scheme}://{r.Host}/p/{token}";
+
+app.MapGet("/p/{token}/reminder.ics", async (string token, AppDb db, Lang L, HttpContext ctx) =>
+{
+    await Pledges.ReleaseExpiredAsync(db);
+    var p = await LoadPledge(db, token);
+    if (p is null || !Reminders.Due(p)) return Results.NotFound();
+    var ics = Reminders.Calendar(p, L.En, PledgeLink(ctx.Request, token), L.Content(p.DonorName));
+    return Results.File(System.Text.Encoding.UTF8.GetBytes(ics), "text/calendar; charset=utf-8", $"kiswa-{p.Code}.ics");
+});
+
+app.MapGet("/p/{token}/reminder", async (string token, AppDb db, Lang L, HttpContext ctx) =>
+{
+    await Pledges.ReleaseExpiredAsync(db);
+    var p = await LoadPledge(db, token);
+    if (p is null) return Results.NotFound();
+    var due = Reminders.Due(p);
+    return Results.Json(new
+    {
+        due,
+        urgent = due && Reminders.Urgent(p),
+        code = p.Code,
+        child = p.Child.Code,
+        title = due ? Reminders.Headline(p, L.En) : null,
+        body = due ? Reminders.Message(p, L.En, null, L.Content(p.DonorName)) : null,
+        url = $"/p/{token}",
+        expiresAt = DateTime.SpecifyKind(p.ExpiresAt, DateTimeKind.Utc).ToString("o")
+    });
+});
+
 app.Run();

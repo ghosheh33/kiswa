@@ -61,10 +61,67 @@
 <main class="container py-4">
     @RenderBody()
 </main>
-<footer class="container pb-4 text-muted small no-print">
+<footer class="site-footer text-muted small no-print"><div class="container py-3">🧥 <strong>@L.T("كسوة", "Kiswa")</strong> · 
     @L.T("كسوة لا تعرض اسم أي طفل أو صورته أو عنوانه. يظهر للمتبرعين والمتاجر رمز الطفل ومقاساته فقط.",
         "Kiswa never shows a child's name, photo or address. Donors and stores see only the child's code and sizes.")
-</footer>
+</div></footer>
+<div class="kiswa-toast no-print" id="kiswa-toast" role="status" aria-live="polite" hidden>
+    <button type="button" class="btn-close" id="kiswa-toast-close" aria-label="@L.T("إغلاق", "Close")"></button>
+    <div class="d-flex gap-2 align-items-start">
+        <div class="reminder-heart small-heart" aria-hidden="true">🤍</div>
+        <div>
+            <div class="fw-bold" id="kiswa-toast-title"></div>
+            <div class="small mt-1" id="kiswa-toast-body"></div>
+            <a class="btn btn-brand btn-sm mt-2" id="kiswa-toast-link" href="#">@L.T("أكمل خطوتك", "Take your next step")</a>
+        </div>
+    </div>
+</div>
+<script>
+// Kiswa remembers the donor's own pledge links on this device only, and gently reminds them while pieces wait.
+window.Kiswa = (function () {
+    var KEY = 'kiswa.pledges', today = new Date().toISOString().slice(0, 10);
+    var read = function () { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+    var write = function (list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(-10))); } catch (e) { } };
+    var remember = function (token, active) {
+        var list = read().filter(function (t) { return t !== token; });
+        if (active) list.push(token);
+        write(list);
+    };
+    var notify = function (r, token, force) {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        var k = 'kiswa.notified.' + token;
+        if (!force && localStorage.getItem(k) === today) return;
+        localStorage.setItem(k, today);
+        var n = new Notification(r.title, { body: r.body, tag: 'kiswa-' + token, lang: document.documentElement.lang, dir: document.documentElement.dir });
+        n.onclick = function () { window.focus(); location.href = r.url; };
+    };
+    var toast = function (r, token) {
+        if (localStorage.getItem('kiswa.dismissed.' + token) === today) return;
+        if (location.pathname === r.url) return;
+        var el = document.getElementById('kiswa-toast');
+        document.getElementById('kiswa-toast-title').textContent = r.title;
+        document.getElementById('kiswa-toast-body').textContent = r.body;
+        document.getElementById('kiswa-toast-link').href = r.url;
+        el.classList.toggle('urgent', !!r.urgent);
+        el.hidden = false;
+        document.getElementById('kiswa-toast-close').onclick = function () { el.hidden = true; localStorage.setItem('kiswa.dismissed.' + token, today); };
+    };
+    var check = function (force) {
+        read().forEach(function (token) {
+            fetch('/p/' + encodeURIComponent(token) + '/reminder', { headers: { 'Accept': 'application/json' } })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (r) {
+                    if (!r || !r.due) { remember(token, false); return; }
+                    toast(r, token);
+                    notify(r, token, force);
+                }).catch(function () { });
+        });
+    };
+    return { remember: remember, check: check };
+})();
+document.addEventListener('DOMContentLoaded', function () { Kiswa.check(false); });
+if (document.readyState !== 'loading') Kiswa.check(false);
+</script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

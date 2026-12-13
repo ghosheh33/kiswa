@@ -43,6 +43,32 @@ else
             : L.T($"اكتملت {k.Percent}٪ من كسوة الطفل", $"The child is {k.Percent}% clothed"))</div>
     </div>
 
+    @if (Reminders.Due(p))
+    {
+        var girl = k.Gender == Gender.Girl;
+        <div class="card reminder-card p-4 mb-3 @(Reminders.Urgent(p) ? "urgent" : "")" id="reminder">
+            <div class="d-flex gap-3 align-items-start">
+                <div class="reminder-heart" aria-hidden="true">🤍</div>
+                <div class="flex-grow-1">
+                    <h2 class="h5 fw-bold mb-1">@Reminders.Headline(p, L.En)</h2>
+                    <p class="mb-2">@(girl
+                        ? L.T("تخيّلها صباح يومها الأول وهي تلبس ما اخترته لها. فرحتها تبدأ بخطوتك.", "Picture her first morning in what you chose for her. Her smile starts with you.")
+                        : L.T("تخيّله صباح يومه الأول وهو يلبس ما اخترته له. فرحته تبدأ بخطوتك.", "Picture his first morning in what you chose for him. His smile starts with you."))</p>
+                    <div class="countdown mb-3" data-until="@DateTime.SpecifyKind(p.ExpiresAt, DateTimeKind.Utc).ToString("o")"
+                         data-label-ar="بقي على انتهاء الحجز" data-label-en="Your hold ends in">
+                        <span class="countdown-label">@L.T("بقي على انتهاء الحجز", "Your hold ends in")</span>
+                        <strong class="countdown-value">@Reminders.Left(p, L.En)</strong>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-brand btn-sm" href="/p/@p.Token/reminder.ics">📅 @L.T("ذكّرني في تقويمي", "Remind me in my calendar")</a>
+                        <button type="button" class="btn btn-outline-brand btn-sm" id="notify-btn" hidden>🔔 @L.T("نبّهني على هذا الجهاز", "Notify me on this device")</button>
+                        <span class="small text-success align-self-center" id="notify-on" hidden>🔔 @L.T("التنبيهات مفعّلة على هذا الجهاز", "Notifications are on for this device")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
     <div class="card p-0 mb-3">
         <table class="table mb-0">
             <thead><tr><th>@L.T("قطعتك", "Your piece")</th><th>@L.T("المقاس", "Size")</th><th>@L.T("الحالة", "Status")</th></tr></thead>
@@ -128,3 +154,34 @@ else
     }
 }
 </div></div>
+
+@section Scripts {
+@if (Model.Pledge is not null)
+{
+<script>
+(function () {
+    var token = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Pledge.Token));
+    var active = @(Reminders.Due(Model.Pledge) ? "true" : "false");
+    window.Kiswa && Kiswa.remember(token, active);
+
+    var cd = document.querySelector('.countdown');
+    if (cd) {
+        var until = new Date(cd.dataset.until).getTime(), out = cd.querySelector('.countdown-value');
+        var en = document.documentElement.lang === 'en';
+        var tick = function () {
+            var ms = Math.max(0, until - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+            out.textContent = en ? (d ? d + 'd ' : '') + h + 'h ' + m + 'm' : (d ? d + ' يوم و' : '') + h + ' ساعة و' + m + ' دقيقة';
+        };
+        tick(); setInterval(tick, 30000);
+    }
+
+    var btn = document.getElementById('notify-btn'), on = document.getElementById('notify-on');
+    if (btn && 'Notification' in window) {
+        var show = function () { var g = Notification.permission === 'granted'; btn.hidden = g || Notification.permission === 'denied'; on.hidden = !g; };
+        show();
+        btn.addEventListener('click', function () { Notification.requestPermission().then(function () { show(); window.Kiswa && Kiswa.check(true); }); });
+    }
+})();
+</script>
+}
+}

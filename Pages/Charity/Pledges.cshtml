@@ -1,12 +1,14 @@
 @page
+@using Microsoft.EntityFrameworkCore
 @inject AppDb Db
 @{
     ViewData["Title"] = L.T("المساهمات والفحص", "Pledges and checks");
     var org = User.Org();
     var all = Request.Query["all"] == "true";
-    var pledges = Db.Pledges.Where(p => p.Child.CharityId == org)
-        .Select(p => new { p, p.Child.Code, Items = p.Items.ToList(), Store = p.Store })
+    var pledges = Db.Pledges.Include(p => p.Child).Include(p => p.Items).Include(p => p.Store)
+        .Where(p => p.Child.CharityId == org)
         .ToList()
+        .Select(p => new { p, p.Child.Code, Items = p.Items.ToList(), Store = p.Store })
         .Where(x => all || (x.p.CancelledAt == null && x.Items.Any(i => i.Status != ItemStatus.Accepted)))
         .OrderByDescending(x => x.p.CreatedAt).ToList();
 }
@@ -17,7 +19,7 @@
 </div>
 <div class="card p-0">
 <table class="table mb-0">
-    <thead><tr><th>@L.T("الرمز", "Code")</th><th>@L.T("الطفل", "Child")</th><th>@L.T("المتبرع", "Donor")</th><th>@L.T("الطريقة", "Method")</th><th>@L.T("القطع", "Pieces")</th></tr></thead>
+    <thead><tr><th>@L.T("الرمز", "Code")</th><th>@L.T("الطفل", "Child")</th><th>@L.T("المتبرع", "Donor")</th><th>@L.T("الطريقة", "Method")</th><th>@L.T("القطع", "Pieces")</th><th class="no-print"></th></tr></thead>
     <tbody>
     @foreach (var x in pledges)
     {
@@ -27,9 +29,37 @@
             <td>@L.Content(x.p.DonorName)<div class="small" dir="ltr">@x.p.DonorPhone</div></td>
             <td>@L.Method(x.p.Method)@if (x.Store is not null) { <div class="muted-meta">@L.Name(x.Store)</div> }</td>
             <td>@foreach (var i in x.Items) { <span class="badge @Labels.StatusClass(i.Status) me-1" title="@L.Status(i.Status)">@L.Type(i.Type)</span> }</td>
+            <td class="no-print text-end">
+                @if (Reminders.Due(x.p))
+                {
+                    <button type="button" class="btn btn-sm btn-outline-brand rounded-pill" onclick="var r=document.getElementById('rem-@x.p.Id');r.hidden=!r.hidden">🤍 @L.T("تذكير", "Remind")</button>
+                }
+            </td>
         </tr>
+        @if (Reminders.Due(x.p))
+        {
+            var msg = Reminders.Message(x.p, L.En, $"{ViewContext.HttpContext.Request.Scheme}://{ViewContext.HttpContext.Request.Host}/p/{x.p.Token}", L.Content(x.p.DonorName));
+            var wa = Reminders.WhatsApp(x.p.DonorPhone, msg);
+            <tr id="rem-@x.p.Id" hidden class="reminder-row">
+                <td colspan="6">
+                    <div class="small text-muted mb-1">@L.T("رسالة تذكير دافئة للمتبرع. انسخها أو أرسلها عبر واتساب من هاتف الجمعية.", "A warm reminder for the donor. Copy it, or send it on WhatsApp from the charity's phone.")</div>
+                    <textarea class="form-control mb-2" rows="3" readonly id="rem-text-@x.p.Id">@msg</textarea>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-brand" onclick="var t=document.getElementById('rem-text-@x.p.Id');navigator.clipboard.writeText(t.value).then(()=>{this.textContent='@L.T("نُسخت ✓", "Copied ✓")'})">@L.T("انسخ الرسالة", "Copy message")</button>
+                        @if (wa is not null)
+                        {
+                            <a class="btn btn-sm btn-success" href="@wa" target="_blank" rel="noopener">@L.T("أرسل عبر واتساب", "Send on WhatsApp")</a>
+                        }
+                        else
+                        {
+                            <span class="small text-muted align-self-center">@L.T("رقم المتبرع غير مكتمل، فالنسخ هو الطريق هنا.", "The donor's number isn't complete, so copy the message instead.")</span>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
     }
-    @if (!pledges.Any()) { <tr><td colspan="5" class="text-muted">@L.T("لا توجد مساهمات.", "No pledges.")</td></tr> }
+    @if (!pledges.Any()) { <tr><td colspan="6" class="text-muted">@L.T("لا توجد مساهمات.", "No pledges.")</td></tr> }
     </tbody>
 </table>
 </div>

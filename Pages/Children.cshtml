@@ -46,9 +46,12 @@
     <div class="col-md-6 col-lg-4">
         <div class="card child-card p-3 h-100">
             <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="code">@k.Code</div>
-                    <div class="meta">@L.Gender(k.Gender) · @k.AgeBand @L.T("سنوات", "years") · @L.Campaign(k.Campaign)</div>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="avatar @(k.Gender == Gender.Girl ? "girl" : "boy")" aria-hidden="true">@(k.Gender == Gender.Girl ? "👧" : "👦")</span>
+                    <div>
+                        <div class="code">@k.Code</div>
+                        <div class="meta">@L.Gender(k.Gender) · @k.AgeBand @L.T("سنوات", "years") · <span class="chip chip-@k.Campaign.ToString().ToLowerInvariant()">@L.Campaign(k.Campaign)</span></div>
+                    </div>
                 </div>
                 @if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت الكسوة", "Fully clothed")</span> }
             </div>
