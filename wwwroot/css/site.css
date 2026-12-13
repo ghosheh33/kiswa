@@ -75,6 +75,14 @@ h1, h2, h3, .navbar-brand { letter-spacing: -.01em; }
 .chip-winter { background: #e3f1ff; color: #1d5c9b; }
 .chip-school { background: #e3f7ea; color: #1f7a43; }
 .badge { border-radius: 2rem; font-weight: 600; }
+/* Status colours (Bootstrap 5.1 has no text-bg-* helpers). */
+.text-bg-primary { background: #e9e1f7 !important; color: #4a3177 !important; }
+.text-bg-warning { background: #fff1cf !important; color: #8a5a00 !important; }
+.text-bg-info { background: #dff2fb !important; color: #145c7a !important; }
+.text-bg-success { background: #ddf4e6 !important; color: #17663a !important; }
+.text-bg-danger { background: #fde2e2 !important; color: #9b1c1c !important; }
+.text-bg-secondary { background: #e9e9ef !important; color: #4b4b5c !important; }
+.text-bg-light { background: #f6f2fb !important; color: #4a3177 !important; }
 
 /* Progress */
 .progress { height: .65rem; border-radius: 2rem; background: #efeaf6; }
