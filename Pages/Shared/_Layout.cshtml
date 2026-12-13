@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0037B0" />
     <title>@ViewData["Title"] · @L.T("كسوة", "Kiswa")</title>
     @if (L.En)
     {
@@ -12,63 +13,94 @@
     {
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
     }
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Readex+Pro:wght@600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
 @{
     var isCharity = User.IsInRole(Accounts.Charity);
     var isStore = User.IsInRole(Accounts.Store);
+    var path = Context.Request.Path.Value ?? "/";
+    string Here(string prefix) => (prefix == "/" ? path == "/" || path.Equals("/Index", StringComparison.OrdinalIgnoreCase) : path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+    var langHref = $"/lang/{(L.En ? "ar" : "en")}?back={Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString)}";
 }
-<header class="no-print">
-    <nav class="navbar navbar-expand-md navbar-dark brand-bar">
-        <div class="container">
-            <a class="navbar-brand fw-bold" asp-page="/Index">🧥 @L.T("كسوة", "Kiswa")</a>
-            <button class="navbar-toggler" type="button" onclick="document.getElementById('nav').classList.toggle('show')" aria-label="@L.T("القائمة", "Menu")">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="nav">
-                <ul class="navbar-nav ms-auto align-items-md-center">
-                    <li class="nav-item"><a class="nav-link" asp-page="/Children">@L.T("اكسُ طفلاً", "Clothe a child")</a></li>
-                    <li class="nav-item"><a class="nav-link" asp-page="/Stores">@L.T("المتاجر المشاركة", "Partner stores")</a></li>
-                    <li class="nav-item"><a class="nav-link" asp-page="/Impact">@L.T("الأثر", "Impact")</a></li>
-                    @if (isCharity)
-                    {
-                        <li class="nav-item"><a class="nav-link fw-bold" asp-page="/Charity/Index">@L.T("لوحة الجمعية", "Charity dashboard")</a></li>
-                    }
-                    else if (isStore)
-                    {
-                        <li class="nav-item"><a class="nav-link fw-bold" asp-page="/Store/Index">@L.T("لوحة المتجر", "Store orders")</a></li>
-                    }
-                    @if (isCharity || isStore)
-                    {
-                        <li class="nav-item">
-                            <form method="post" asp-page="/Login" asp-page-handler="Logout" class="d-inline"><button class="btn btn-link nav-link">@L.T("خروج", "Sign out")</button></form>
-                        </li>
-                    }
-                    else
-                    {
-                        <li class="nav-item"><a class="nav-link" asp-page="/Login">@L.T("دخول الجمعيات والمتاجر", "Charity and store sign-in")</a></li>
-                    }
-                    <li class="nav-item">
-                        <a class="nav-link lang-switch" href="/lang/@(L.En ? "ar" : "en")?back=@Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString)"
-                           lang="@(L.En ? "ar" : "en")">@(L.En ? "العربية" : "English")</a>
-                    </li>
-                </ul>
-            </div>
+<header class="app-header no-print">
+    <div class="container d-flex align-items-center justify-content-between gap-2">
+        <a class="brand" asp-page="/Index">
+            <span class="brand-tile"><span class="ms" aria-hidden="true">checkroom</span></span>
+            <span class="d-flex flex-column">
+                <span class="brand-name">@L.T("كِسوة", "Kiswa")</span>
+                <span class="brand-sub">Kiswa Platform</span>
+            </span>
+        </a>
+        <nav class="top-nav d-none d-md-flex align-items-center gap-1" aria-label="@L.T("التنقل", "Navigation")">
+            <a class="top-link @Here("/Child")" asp-page="/Children">@L.T("اكسُ طفلاً", "Clothe a child")</a>
+            <a class="top-link @Here("/Stores")" asp-page="/Stores">@L.T("المتاجر المشاركة", "Partner stores")</a>
+            <a class="top-link @Here("/Impact")" asp-page="/Impact">@L.T("الأثر", "Impact")</a>
+            @if (isCharity)
+            {
+                <a class="top-link fw-semibold @Here("/Charity")" asp-page="/Charity/Index">@L.T("لوحة الجمعية", "Charity dashboard")</a>
+            }
+            else if (isStore)
+            {
+                <a class="top-link fw-semibold @Here("/Store/")" asp-page="/Store/Index">@L.T("لوحة المتجر", "Store orders")</a>
+            }
+            @if (isCharity || isStore)
+            {
+                <form method="post" asp-page="/Login" asp-page-handler="Logout" class="d-inline"><button class="top-link btn-plain">@L.T("خروج", "Sign out")</button></form>
+            }
+            else
+            {
+                <a class="top-link @Here("/Login")" asp-page="/Login">@L.T("دخول الجمعيات والمتاجر", "Charity and store sign-in")</a>
+            }
+        </nav>
+        <div class="d-flex align-items-center gap-2">
+            <span class="event-badge d-none d-sm-inline-flex"><span class="ms" aria-hidden="true">emoji_events</span>BuildGood 2026</span>
+            <a class="lang-switch" href="@langHref" lang="@(L.En ? "ar" : "en")">@(L.En ? "العربية" : "English")</a>
+            @if (isCharity || isStore)
+            {
+                <form method="post" asp-page="/Login" asp-page-handler="Logout" class="d-md-none"><button class="icon-btn" aria-label="@L.T("خروج", "Sign out")"><span class="ms" aria-hidden="true">logout</span></button></form>
+            }
         </div>
-    </nav>
+    </div>
 </header>
-<main class="container py-4">
+<main class="container py-3 py-md-4 app-main">
     @RenderBody()
 </main>
-<footer class="site-footer text-muted small no-print"><div class="container py-3">🧥 <strong>@L.T("كسوة", "Kiswa")</strong> · 
-    @L.T("كسوة لا تعرض اسم أي طفل أو صورته أو عنوانه. يظهر للمتبرعين والمتاجر رمز الطفل ومقاساته فقط.",
-        "Kiswa never shows a child's name, photo or address. Donors and stores see only the child's code and sizes.")
-</div></footer>
+<footer class="site-footer no-print">
+    <div class="container py-3 d-flex gap-2 align-items-start">
+        <span class="ms text-primary" aria-hidden="true">shield_person</span>
+        <span>@L.T("كسوة لا تعرض اسم أي طفل أو صورته أو عنوانه. يظهر للمتبرعين والمتاجر رمز الطفل ومقاساته فقط.",
+            "Kiswa never shows a child's name, photo or address. Donors and stores see only the child's code and sizes.")</span>
+    </div>
+</footer>
+<nav class="bottom-nav d-md-none no-print" aria-label="@L.T("التنقل الرئيسي", "Main navigation")">
+    <a class="@Here("/")" asp-page="/Index"><span class="ms" aria-hidden="true">home</span><span>@L.T("الرئيسية", "Home")</span></a>
+    <a class="@Here("/Child")" asp-page="/Children"><span class="ms" aria-hidden="true">volunteer_activism</span><span>@L.T("المتبرع", "Donate")</span></a>
+    @if (isCharity)
+    {
+        <a class="@Here("/Charity")" asp-page="/Charity/Index"><span class="ms" aria-hidden="true">verified_user</span><span>@L.T("الجمعية", "Charity")</span></a>
+    }
+    else
+    {
+        <a class="@Here("/Login")" asp-page="/Login"><span class="ms" aria-hidden="true">verified_user</span><span>@L.T("الجمعية", "Charity")</span></a>
+    }
+    @if (isStore)
+    {
+        <a class="@Here("/Store/")" asp-page="/Store/Index"><span class="ms" aria-hidden="true">storefront</span><span>@L.T("المتاجر", "Stores")</span></a>
+    }
+    else
+    {
+        <a class="@Here("/Stores")" asp-page="/Stores"><span class="ms" aria-hidden="true">storefront</span><span>@L.T("المتاجر", "Stores")</span></a>
+    }
+</nav>
 <div class="kiswa-toast no-print" id="kiswa-toast" role="status" aria-live="polite" hidden>
     <button type="button" class="btn-close" id="kiswa-toast-close" aria-label="@L.T("إغلاق", "Close")"></button>
     <div class="d-flex gap-2 align-items-start">
-        <div class="reminder-heart small-heart" aria-hidden="true">🤍</div>
+        <span class="ms ms-fill reminder-icon" aria-hidden="true">favorite</span>
         <div>
             <div class="fw-bold" id="kiswa-toast-title"></div>
             <div class="small mt-1" id="kiswa-toast-body"></div>

@@ -19,7 +19,7 @@
                 <div>
                     <div class="pledge-code">@k.Code</div>
                     <div class="muted-meta">@L.Gender(k.Gender) · @k.AgeBand @L.T("سنوات", "years") · @L.Campaign(k.Campaign)</div>
-                    <div class="muted-meta">🏠 @L.Name(k.Charity) · @L.Content(k.Charity.Area)</div>
+                    <div class="muted-meta"><span class="ms" aria-hidden="true">home_work</span> @L.Name(k.Charity) · @L.Content(k.Charity.Area)</div>
                 </div>
                 @if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت الكسوة", "Fully clothed")</span> }
             </div>

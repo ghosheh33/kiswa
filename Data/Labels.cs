@@ -47,12 +47,33 @@ public static class Labels
 
     public static string StatusClass(ItemStatus s) => s switch
     {
-        ItemStatus.Available => "text-bg-primary",
-        ItemStatus.Reserved => "text-bg-warning",
-        ItemStatus.Funded or ItemStatus.Sent => "text-bg-info",
-        ItemStatus.Accepted => "text-bg-success",
-        ItemStatus.Rejected => "text-bg-danger",
-        _ => "text-bg-light"
+        ItemStatus.Available => "st st-available",
+        ItemStatus.Reserved => "st st-reserved",
+        ItemStatus.Funded or ItemStatus.Sent => "st st-pending",
+        ItemStatus.Accepted => "st st-accepted",
+        ItemStatus.Rejected => "st st-rejected",
+        _ => "st"
+    };
+
+    /// <summary>Material Symbols icon for each status.</summary>
+    public static string StatusIcon(ItemStatus s) => s switch
+    {
+        ItemStatus.Available => "add_circle",
+        ItemStatus.Reserved => "bookmark_added",
+        ItemStatus.Funded or ItemStatus.Sent => "pending_actions",
+        ItemStatus.Accepted => "check_circle",
+        ItemStatus.Rejected => "report",
+        _ => "help"
+    };
+
+    /// <summary>Material Symbols icon for each clothing type.</summary>
+    public static string TypeIcon(string key) => key switch
+    {
+        "shoes" or "socks" => "steps",
+        "jacket" or "sweater" => "checkroom",
+        "uniform" => "school",
+        "pyjamas" => "bedtime",
+        _ => "apparel"
     };
 
     public static string Method(Method m, bool en) => m switch

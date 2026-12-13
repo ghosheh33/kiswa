@@ -32,7 +32,7 @@
             <td class="no-print text-end">
                 @if (Reminders.Due(x.p))
                 {
-                    <button type="button" class="btn btn-sm btn-outline-brand rounded-pill" onclick="var r=document.getElementById('rem-@x.p.Id');r.hidden=!r.hidden">🤍 @L.T("تذكير", "Remind")</button>
+                    <button type="button" class="btn btn-sm btn-outline-brand " onclick="var r=document.getElementById('rem-@x.p.Id');r.hidden=!r.hidden"><span class="ms">favorite</span> @L.T("تذكير", "Remind")</button>
                 }
             </td>
         </tr>

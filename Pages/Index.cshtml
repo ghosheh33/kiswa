@@ -3,40 +3,67 @@
 @{ ViewData["Title"] = L.T("الرئيسية", "Home"); }
 
 <section class="hero mb-4">
-    <span class="hero-badge">🌙 @L.T("رمضان والعيد والشتاء والمدرسة", "Ramadan, Eid, winter and school")</span>
-    <h1 class="fw-bold mb-2">@L.T("كسوة", "Kiswa") <span class="accent">@L.T("لكل يتيم كسوته كاملة", "every orphan, fully clothed")</span></h1>
-    <p class="lead mb-3">@L.T(
-        "الجمعية تسجّل مقاسات كل طفل واحتياجه برمز بدل اسمه. أنت تتكفّل بكسوته كاملة أو بقطعة واحدة، بالمال أو من متجر مشارك أو بشرائها بنفسك، والجمعية تفحص كل قطعة قبل أن تُحسب.",
-        "The charity lists each child's sizes and needs under a code, never a name. You clothe a whole child or give a single piece, by money, through a partner store or by buying it yourself, and the charity checks every piece before it counts.")</p>
-    <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-light fw-bold" asp-page="/Children">@L.T("اختر طفلاً واكسُه", "Choose a child to clothe")</a>
-        <a class="btn btn-outline-light" asp-page="/Impact">@L.T("شاهد الأثر", "See the impact")</a>
+    <div>
+        <span class="chip chip-eid mb-2"><span class="ms">calendar_month</span> @L.T("رمضان والعيد والشتاء والمدرسة", "Ramadan, Eid, winter and school")</span>
+        <h1>@L.T("اكسُ يتيماً بكرامة", "Clothe an orphan, with dignity") <span class="accent">@L.T("كسوة كاملة، قطعة بقطعة", "a full outfit, piece by piece")</span></h1>
+        <p class="lead mb-3">@L.T(
+            "الجمعية تسجّل مقاسات كل طفل واحتياجه برمز بدل اسمه. أنت تتكفّل بكسوته كاملة أو بقطعة واحدة، بالمال أو من متجر مشارك أو بشرائها بنفسك، والجمعية تفحص كل قطعة قبل أن تُحسب.",
+            "The charity lists each child's sizes and needs under a code, never a name. You clothe a whole child or give a single piece, by money, through a partner store or by buying it yourself, and the charity checks every piece before it counts.")</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-brand" asp-page="/Children"><span class="ms">volunteer_activism</span> @L.T("اختر طفلاً واكسُه", "Choose a child to clothe")</a>
+            <a class="btn btn-outline-brand" asp-page="/Impact"><span class="ms">monitoring</span> @L.T("شاهد الأثر", "See the impact")</a>
+        </div>
     </div>
+    <div class="hero-img"><img src="~/img/hero.webp" width="960" height="536" alt="@L.T("ملابس شتوية جديدة للأطفال", "New winter clothes for children")" /></div>
 </section>
 
-<div class="row g-3 mb-4 text-center">
-    <div class="col-6 col-md-3"><div class="card stat-card card-lift p-3 h-100"><div class="stat-icon">🧒</div><div class="stat">@Model.Complete / @Model.Children</div><div>@L.T("طفل اكتملت كسوته", "children fully clothed")</div></div></div>
-    <div class="col-6 col-md-3"><div class="card stat-card card-lift p-3 h-100"><div class="stat-icon">✅</div><div class="stat">@Model.ItemsAccepted</div><div>@L.T("قطعة وصلت وفُحصت", "pieces received and checked")</div></div></div>
-    <div class="col-6 col-md-3"><div class="card stat-card card-lift p-3 h-100"><div class="stat-icon">🧺</div><div class="stat">@Model.ItemsNeeded</div><div>@L.T("قطعة ما زالت مطلوبة", "pieces still needed")</div></div></div>
-    <div class="col-6 col-md-3"><div class="card stat-card card-lift p-3 h-100"><div class="stat-icon">🤝</div><div class="stat">@Model.Donors</div><div>@L.T("مساهمة متبرع", "donor pledges")</div></div></div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="metric"><div class="num ok">@Model.Complete / @Model.Children</div><div class="lbl">@L.T("طفل اكتملت كسوته", "children fully clothed")</div></div></div>
+    <div class="col-6 col-md-3"><div class="metric"><div class="num">@Model.ItemsAccepted</div><div class="lbl">@L.T("قطعة وصلت وفُحصت", "pieces received and checked")</div></div></div>
+    <div class="col-6 col-md-3"><div class="metric"><div class="num wait">@Model.ItemsNeeded</div><div class="lbl">@L.T("قطعة ما زالت مطلوبة", "pieces still needed")</div></div></div>
+    <div class="col-6 col-md-3"><div class="metric"><div class="num warm">@Model.Donors</div><div class="lbl">@L.T("مساهمة متبرع", "donor pledges")</div></div></div>
 </div>
 
-<h2 class="h4 fw-bold mb-3">@L.T("كيف تعمل كسوة", "How Kiswa works")</h2>
-<div class="row g-3">
-    <div class="col-md-3"><div class="card step-card card-lift p-3 h-100">
-        <h3 class="h6 fw-bold">@L.T("١. الجمعية تسجّل", "1. The charity lists")</h3>
-        <p class="mb-0 small">@L.T("كل طفل برمز مثل K-0007، مع مقاساته وقائمة القطع التي يحتاجها. لا اسم ولا صورة.", "Each child gets a code like K-0007, with sizes and a list of pieces needed. No name, no photo.")</p>
-    </div></div>
-    <div class="col-md-3"><div class="card step-card card-lift p-3 h-100">
-        <h3 class="h6 fw-bold">@L.T("٢. تختار حجم مساهمتك", "2. You choose how much")</h3>
-        <p class="mb-0 small">@L.T("تتكفّل بالكسوة كاملة أو بقطعة واحدة أو أكثر. القطع التي تختارها تُحجز لك فلا يكررها غيرك.", "Clothe the whole child, or take one piece or more. What you choose is held for you, so nobody duplicates it.")</p>
-    </div></div>
-    <div class="col-md-3"><div class="card step-card card-lift p-3 h-100">
-        <h3 class="h6 fw-bold">@L.T("٣. ثلاث طرق للتوفير", "3. Three ways to provide")</h3>
-        <p class="mb-0 small">@L.T("تبرّع بالمبلغ للجمعية، أو اطلبها من متجر مشارك يرسلها مع الفاتورة، أو اشترها بنفسك وسلّمها.", "Give the money to the charity, order from a partner store that sends it with the invoice, or buy it yourself and hand it in.")</p>
-    </div></div>
-    <div class="col-md-3"><div class="card step-card card-lift p-3 h-100">
-        <h3 class="h6 fw-bold">@L.T("٤. فحص ثم اكتمال", "4. Checked, then complete")</h3>
-        <p class="mb-0 small">@L.T("الجمعية تفحص كل قطعة: جديدة، بالمقاس الصحيح، ومعها فاتورة. عندها فقط تُحسب، وتتابع أنت حالتها.", "The charity checks every piece: new, the right size, with an invoice. Only then does it count, and you can follow it.")</p>
-    </div></div>
+<div class="section-title"><h2>@L.T("ابدأ من مكانك", "Start where you are")</h2></div>
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><a class="portal" asp-page="/Children">
+        <span class="icon-tile blue"><span class="ms">volunteer_activism</span></span>
+        <h3 class="h6 mb-0">@L.T("أنا متبرع", "I'm a donor")</h3>
+        <p>@L.T("تصفّح احتياجات الأطفال بالرموز واختر الكسوة كاملة أو قطعة.", "Browse children's needs by code and pick a full outfit or one piece.")</p>
+        <span class="go small fw-medium">@L.T("تصفّح الاحتياجات", "Browse needs") <span class="ms">@(L.En ? "arrow_forward" : "arrow_back")</span></span>
+    </a></div>
+    <div class="col-md-4"><a class="portal" href="@(User.IsInRole(Accounts.Charity) ? Url.Page("/Charity/Index") : Url.Page("/Login"))">
+        <span class="icon-tile green"><span class="ms">verified_user</span></span>
+        <h3 class="h6 mb-0">@L.T("أنا جمعية", "I'm a charity")</h3>
+        <p>@L.T("سجّل الأطفال بمقاساتهم، وافحص القطع الواصلة، وذكّر المتبرعين بلطف.", "List children with their sizes, check what arrives, and remind donors kindly.")</p>
+        <span class="go small fw-medium">@L.T("لوحة الجمعية", "Charity dashboard") <span class="ms">@(L.En ? "arrow_forward" : "arrow_back")</span></span>
+    </a></div>
+    <div class="col-md-4"><a class="portal" asp-page="/Stores">
+        <span class="icon-tile ochre"><span class="ms">storefront</span></span>
+        <h3 class="h6 mb-0">@L.T("أنا متجر", "I'm a store")</h3>
+        <p>@L.T("استلم طلبات المتبرعين وأرسل القطع للجمعية مع الفاتورة.", "Receive donor orders and send the pieces to the charity with the invoice.")</p>
+        <span class="go small fw-medium">@L.T("المتاجر المشاركة", "Partner stores") <span class="ms">@(L.En ? "arrow_forward" : "arrow_back")</span></span>
+    </a></div>
 </div>
+
+<section class="how">
+    <div class="section-title"><h2>@L.T("كيف تعمل كسوة", "How Kiswa works")</h2></div>
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-3"><div class="how-item"><span class="ms">lock</span><div>
+            <h3>@L.T("١. الجمعية تسجّل", "1. The charity lists")</h3>
+            <p>@L.T("كل طفل برمز مثل K-0007، مع مقاساته وقائمة القطع التي يحتاجها. لا اسم ولا صورة.", "Each child gets a code like K-0007, with sizes and a list of pieces needed. No name, no photo.")</p>
+        </div></div></div>
+        <div class="col-md-6 col-lg-3"><div class="how-item"><span class="ms">bookmark_added</span><div>
+            <h3>@L.T("٢. تختار حجم مساهمتك", "2. You choose how much")</h3>
+            <p>@L.T("تتكفّل بالكسوة كاملة أو بقطعة واحدة أو أكثر. القطع التي تختارها تُحجز لك فلا يكررها غيرك.", "Clothe the whole child, or take one piece or more. What you choose is held for you, so nobody duplicates it.")</p>
+        </div></div></div>
+        <div class="col-md-6 col-lg-3"><div class="how-item"><span class="ms">local_shipping</span><div>
+            <h3>@L.T("٣. ثلاث طرق للتوفير", "3. Three ways to provide")</h3>
+            <p>@L.T("تبرّع بالمبلغ للجمعية، أو اطلبها من متجر مشارك يرسلها مع الفاتورة، أو اشترها بنفسك وسلّمها.", "Give the money to the charity, order from a partner store that sends it with the invoice, or buy it yourself and hand it in.")</p>
+        </div></div></div>
+        <div class="col-md-6 col-lg-3"><div class="how-item"><span class="ms">fact_check</span><div>
+            <h3>@L.T("٤. فحص ثم اكتمال", "4. Checked, then complete")</h3>
+            <p>@L.T("الجمعية تفحص كل قطعة: جديدة، بالمقاس الصحيح، ومعها فاتورة. عندها فقط تُحسب، وتتابع أنت حالتها.", "The charity checks every piece: new, the right size, with an invoice. Only then does it count, and you can follow it.")</p>
+        </div></div></div>
+    </div>
+</section>

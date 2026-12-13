@@ -3,8 +3,8 @@
 @{ ViewData["Title"] = L.T("اكسُ طفلاً", "Clothe a child"); }
 
 <h1 class="h3 fw-bold">@L.T("اختر طفلاً واكسُه", "Choose a child to clothe")</h1>
-<p class="text-muted">@L.T("يظهر رمز الطفل وعمره التقريبي ومقاساته فقط. الأطفال الأبعد عن اكتمال كسوتهم يظهرون أولاً.",
-    "You see only the child's code, age range and sizes. Children furthest from being fully clothed come first.")</p>
+<div class="privacy-note mb-3"><span class="ms">shield_person</span><span>@L.T("يظهر رمز الطفل وعمره التقريبي ومقاساته فقط. الأطفال الأبعد عن اكتمال كسوتهم يظهرون أولاً.",
+    "You see only the child's code, age range and sizes. Children furthest from being fully clothed come first.")</span></div>
 
 <form method="get" class="row g-2 mb-3">
     <div class="col-6 col-md-3">
@@ -43,35 +43,49 @@
 <div class="row g-3">
 @foreach (var k in Model.Kids)
 {
+    var girl = k.Gender == Gender.Girl;
     <div class="col-md-6 col-lg-4">
-        <div class="card child-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-start">
-                <div class="d-flex gap-2 align-items-center">
-                    <span class="avatar @(k.Gender == Gender.Girl ? "girl" : "boy")" aria-hidden="true">@(k.Gender == Gender.Girl ? "👧" : "👦")</span>
-                    <div>
-                        <div class="code">@k.Code</div>
-                        <div class="meta">@L.Gender(k.Gender) · @k.AgeBand @L.T("سنوات", "years") · <span class="chip chip-@k.Campaign.ToString().ToLowerInvariant()">@L.Campaign(k.Campaign)</span></div>
-                    </div>
+        <div class="card child-card h-100 @(k.Complete ? "complete" : "")">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="who">@(girl ? L.T("طفلة", "Child") : L.T("طفل", "Child")) <span class="code">@k.Code</span></div>
+                    <div class="meta">@L.Gender(k.Gender) • @k.AgeBand @L.T("سنوات", "years") • <span class="chip chip-@k.Campaign.ToString().ToLowerInvariant()">@L.Campaign(k.Campaign)</span></div>
+                    <div class="meta"><span class="ms" aria-hidden="true">home_work</span> @L.Name(k.Charity) • @L.Content(k.Charity.Area)</div>
                 </div>
-                @if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت الكسوة", "Fully clothed")</span> }
+                @if (k.Complete) { <span class="done-ribbon"><span class="ms ms-fill">check_circle</span> @L.T("اكتملت", "Complete")</span> }
+                else { <span class="pct">@k.Percent%</span> }
             </div>
-            <div class="meta mt-1">🏠 @L.Name(k.Charity) · @L.Content(k.Charity.Area)</div>
-            <div class="my-2 d-flex flex-wrap gap-1">
+            <div>
+                <div class="progress mb-1" role="progressbar" aria-valuenow="@k.Percent" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:@k.Percent%"></div></div>
+                <div class="meta">@L.T($"{k.AcceptedCount} من {k.Items.Count} قطع وصلت • {k.OpenCount} مطلوبة الآن", $"{k.AcceptedCount} of {k.Items.Count} pieces received • {k.OpenCount} needed now")</div>
+            </div>
+            <div class="item-list">
                 @foreach (var i in k.Items)
                 {
-                    <span class="badge @Labels.StatusClass(i.Status)" title="@L.Status(i.Status)">@L.Type(i.Type)</span>
+                    var rowClass = i.Status switch { ItemStatus.Reserved => "is-reserved", ItemStatus.Funded or ItemStatus.Sent => "is-pending", ItemStatus.Accepted => "is-accepted", ItemStatus.Rejected => "is-rejected", _ => "" };
+                    <div class="item-row @rowClass">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="ms" aria-hidden="true">@Labels.TypeIcon(i.Type)</span>
+                            <div>
+                                <div class="name">@L.Type(i.Type)</div>
+                                <div class="sub"><span class="mono">@i.Size</span> • @L.Status(i.Status)</div>
+                            </div>
+                        </div>
+                        <span class="price">@L.Money(i.Price)</span>
+                    </div>
                 }
             </div>
-            <div class="progress mb-1" role="progressbar" aria-valuenow="@k.Percent" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:@k.Percent%"></div></div>
-            <div class="meta mb-3">@L.T($"{k.AcceptedCount} من {k.Items.Count} قطع وصلت · {k.OpenCount} مطلوبة الآن", $"{k.AcceptedCount} of {k.Items.Count} pieces received · {k.OpenCount} needed now")</div>
+            <div class="d-flex gap-2 mt-auto">
             @if (k.OpenCount > 0)
             {
-                <a class="btn btn-brand mt-auto" asp-page="/Child" asp-route-code="@k.Code">@L.T("اكسُ هذا الطفل", "Clothe this child")</a>
+                <a class="btn btn-brand flex-fill" asp-page="/Child" asp-route-code="@k.Code">@L.T("اكسُ هذا الطفل", "Clothe this child")</a>
+                <a class="btn btn-outline-brand flex-fill" asp-page="/Child" asp-route-code="@k.Code">@L.T("اختر قطعة", "Pick a piece")</a>
             }
             else
             {
-                <a class="btn btn-outline-brand mt-auto" asp-page="/Child" asp-route-code="@k.Code">@L.T("تابع كسوته", "Follow progress")</a>
+                <a class="btn btn-outline-brand flex-fill" asp-page="/Child" asp-route-code="@k.Code">@L.T("تابع كسوته", "Follow progress")</a>
             }
+            </div>
         </div>
     </div>
 }
