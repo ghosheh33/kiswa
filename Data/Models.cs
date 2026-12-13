@@ -71,6 +71,8 @@ public class NeedItem
     public Child Child { get; set; } = null!;
     /// <summary>Item type key, see Labels.ItemTypes.</summary>
     public string Type { get; set; } = "";
+    /// <summary>The name the charity wrote when the type is "other".</summary>
+    public string? CustomName { get; set; }
     public string Size { get; set; } = "";
     public string? Notes { get; set; }
     /// <summary>Estimated price in Jordanian dinars, used for money pledges.</summary>

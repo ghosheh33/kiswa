@@ -27,7 +27,7 @@
             <td>@x.Code</td>
             <td>@L.Content(x.p.DonorName)<div class="small" dir="ltr">@x.p.DonorPhone</div></td>
             <td>@L.Method(x.p.Method)@if (x.Store is not null) { <div class="muted-meta">@L.Name(x.Store)</div> }</td>
-            <td>@foreach (var i in x.Items) { <span class="badge @Labels.StatusClass(i.Status) me-1" title="@L.Status(i.Status)">@L.Type(i.Type)</span> }</td>
+            <td>@foreach (var i in x.Items) { <span class="badge @Labels.StatusClass(i.Status) me-1" title="@L.Status(i.Status)">@L.Item(i)</span> }</td>
             <td class="no-print text-end">
                 @if (Reminders.Due(x.p))
                 {

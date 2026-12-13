@@ -17,7 +17,7 @@
     @foreach (var i in p.Items)
     {
         <li class="list-group-item d-flex justify-content-between">
-            <span>@L.Type(i.Type) · <span dir="ltr">@L.Content(i.Size)</span>@if (i.Notes is not null) { <span class="muted-meta"> · @L.Content(i.Notes)</span> }</span>
+            <span>@L.Item(i) · <span dir="ltr">@L.Content(i.Size)</span>@if (i.Notes is not null) { <span class="muted-meta"> · @L.Content(i.Notes)</span> }</span>
             <span class="badge @Labels.StatusClass(i.Status)">@L.Status(i.Status)</span>
         </li>
     }

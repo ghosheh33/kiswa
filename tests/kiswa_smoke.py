@@ -161,13 +161,41 @@ s, _, h = d1.get("/Child/K-0007"); check("released piece open again", k7[0] in i
 ck = Client(); ck.login("C1")
 s, _, h = ck.post("/Charity/Kids?handler=Add", {"gender": "Girl", "age": "", "campaign": "Winter"}, page="/Charity/Kids")
 check("register needs age and pieces", "اختر الفئة العمرية" in h)
-s, u, h = ck.post("/Charity/Kids?handler=Add", {"gender": "Girl", "age": "8-10", "campaign": "Winter", "shirt": "9Y", "pants": "9Y", "shoe": "EU 32", "note": "File 77", "types": ["jacket", "shoes"]}, page="/Charity/Kids")
+reg = {"gender": "Girl", "age": "8-10", "campaign": "Winter", "shirt": "9Y", "pants": "9Y", "shoe": "EU 32", "note": "File 77"}
+s, u, h = ck.post("/Charity/Kids?handler=Add", {**reg, "types": ["jacket", "shoes"], "sizes[jacket]": "9Y"}, page="/Charity/Kids")
+check("register needs a size for every piece", "اكتب مقاس كل قطعة" in h and "حذاء" in h and "/Charity/Kid/" not in u)
+s, u, h = ck.post("/Charity/Kids?handler=Add", {**reg, "types": ["jacket", "other"], "sizes[jacket]": "9Y", "sizes[other]": "M"}, page="/Charity/Kids")
+check("Other needs the piece's name", "اسم القطعة" in h and "/Charity/Kid/" not in u)
+s, u, h = ck.post("/Charity/Kids?handler=Add", {**reg, "types": ["jacket", "shoes", "other"], "sizes[jacket]": "9Y", "sizes[shoes]": "EU 32", "sizes[other]": "M", "otherName": "قبعة صوف"}, page="/Charity/Kids")
 m = re.search(r'/Charity/Kid/(\d+)', u + h); check("child registered with code K-0009", "K-0009" in h and m is not None)
+check("Other piece saved with its name and size", "قبعة صوف" in h and ">M<" in h)
 kid = m.group(1)
 s, _, h = ck.post(f"/Charity/Kid/{kid}?handler=AddItem", {"type": "socks", "size": "", "notes": "", "price": ""}, page=f"/Charity/Kid/{kid}")
-check("piece added with child's size", h.count("EU 32") >= 2)
-s, _, h = anon.get("/Child/K-0009"); check("donors see the new child without the private note", "K-0009" in h and "File 77" not in h and len(items_of(h)) == 3)
+check("added piece needs a size", "اكتب مقاس القطعة" in h and "جوارب" not in h.split("<form")[0])
+s, _, h = ck.post(f"/Charity/Kid/{kid}?handler=AddItem", {"type": "socks", "size": "EU 32", "notes": "", "price": ""}, page=f"/Charity/Kid/{kid}")
+check("piece added with its size", "جوارب" in h.split('id="add-piece"')[0] and "اكتب مقاس" not in h)
+s, _, h = ck.post(f"/Charity/Kid/{kid}?handler=AddItem", {"type": "other", "customName": "", "size": "S", "notes": "", "price": ""}, page=f"/Charity/Kid/{kid}")
+check("added Other needs a name", "اسم القطعة عند اختيار" in h)
+s, _, h = ck.post(f"/Charity/Kid/{kid}?handler=AddItem", {"type": "other", "customName": "حقيبة مدرسية", "size": "-", "notes": "", "price": "12"}, page=f"/Charity/Kid/{kid}")
+check("added Other shows its name", "حقيبة مدرسية" in h)
+s, _, h = anon.get("/Child/K-0009"); check("donors see the new child without the private note", "K-0009" in h and "File 77" not in h and len(items_of(h)) == 5 and "قبعة صوف" in h and "حقيبة مدرسية" in h)
 s, _, h = c.get(f"/Charity/Kid/{kid}"); check("other charity can't open the child", s == 404)
+
+# ---------- inventory between store and charity ----------
+s, u, _ = Client().get("/Store/Inventory"); check("anonymous sent to login from inventory", "/Login" in u)
+s, _, h = st.get("/Store/Inventory")
+check("store inventory lists the order, child and invoice", s == 200 and store_code in h and "K-0006" in h and "42.75" in h and "inventory_2" in h)
+check("store inventory shows accepted and rejected pieces", "استُلمت وقُبلت" in h and "لم تُقبل" in h)
+s, _, h = s1.get("/Store/Inventory"); check("other store's inventory doesn't show the order", store_code not in h)
+s, _, h = c.get("/Charity/Inventory")
+check("charity inventory lists the same order and store", s == 200 and store_code in h and "بيت الطفل" in h and "42.75" in h)
+sid3 = re.search(r'<option value="(\d+)"[^>]*>S3', h)
+if sid3:
+    s, _, h2 = c.get(f"/Charity/Inventory?with={sid3.group(1)}"); check("charity filters inventory by store", store_code in h2 and "S1 ·" not in h2.split("<table")[-1])
+else:
+    check("charity inventory has the store", "S3" in h)
+s, _, h = other.get("/Charity/Inventory"); check("other charity's inventory doesn't show the order", store_code not in h)
+s, u, _ = c.get("/Store/Inventory"); check("charity can't open store inventory", "/Store/Inventory" not in u or s != 200)
 
 # ---------- English ----------
 e = Client()
@@ -175,16 +203,18 @@ s, u, h = e.get("/lang/en?back=/Children"); check("switch returns to same page",
 check("English is LTR", 'dir="ltr"' in h and 'lang="en"' in h)
 s, u, _ = e.get("/lang/en?back=https://example.com"); check("switch never leaves the site", u.startswith(B))
 for p in ["/", "/Children", "/Child/K-0002", "/Child/K-0003", "/Impact", "/Stores", "/Login"]:
-    s, _, h = e.get(p); left = arabic_left(h); check(f"no Arabic left on {p}", not left)
+    s, _, h = e.get(p); left = [x for x in arabic_left(h) if "قبعة" not in x and "حقيبة" not in x]  # piece names typed in Arabic are data
+    check(f"no Arabic left on {p}", not left)
     if left: print("   ", left[:5])
 s, _, h = e.post("/Child/K-0007", {"Scope": "some", "ItemIds": k7[:1], "Method": "Self", "DonorName": "", "DonorPhone": ""})
 check("English validation", "name" in h.lower() and not arabic_left(h))
 e.login("C1")
-for p in ["/Charity/Index", "/Charity/Kids", "/Charity/Pledges", f"/Charity/Pledge/{mp}"]:
-    s, _, h = e.get(p); left = arabic_left(h); check(f"no Arabic left on {p}", not left)
+for p in ["/Charity/Index", "/Charity/Kids", "/Charity/Pledges", f"/Charity/Pledge/{mp}", "/Charity/Inventory", f"/Charity/Kid/{kid}"]:
+    s, _, h = e.get(p); left = [x for x in arabic_left(h) if "قبعة" not in x and "حقيبة" not in x]  # piece names typed in Arabic are data
+    check(f"no Arabic left on {p}", not left)
     if left: print("   ", left[:5])
 es = Client(); es.get("/lang/en?back=/"); es.login("S3")
-for p in ["/Store/Index", f"/Store/Order/{oid}"]:
+for p in ["/Store/Index", f"/Store/Order/{oid}", "/Store/Inventory"]:
     s, _, h = es.get(p); left = [x for x in arabic_left(h) if "متبرع" not in x]  # donor names typed in Arabic are data
     check(f"no Arabic interface left on {p}", not left)
     if left: print("   ", left[:5])

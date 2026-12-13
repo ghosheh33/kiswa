@@ -13,9 +13,11 @@
         : User.IsInRole(Accounts.Charity) ? new[] {
             ("/Charity", "space_dashboard", "لوحة الجمعية", "Dashboard", Is("/Charity")),
             ("/Charity/Kids", "child_care", "الأطفال والاحتياجات", "Children and needs", Starts("/Charity/Kid")),
-            ("/Charity/Pledges", "fact_check", "المساهمات والفحص", "Pledges and checks", Starts("/Charity/Pledge")) }
+            ("/Charity/Pledges", "fact_check", "المساهمات والفحص", "Pledges and checks", Starts("/Charity/Pledge")),
+            ("/Charity/Inventory", "inventory_2", "الجرد مع المتاجر", "Inventory with stores", Starts("/Charity/Inventory")) }
         : new[] {
-            ("/Store", "receipt_long", "طلبات المتجر", "Store orders", Starts("/Store")) };
+            ("/Store", "receipt_long", "طلبات المتجر", "Store orders", Is("/Store") || Starts("/Store/Order")),
+            ("/Store/Inventory", "inventory_2", "الجرد مع الجمعيات", "Inventory with charities", Starts("/Store/Inventory")) };
     var role = User.IsInRole(Accounts.Admin) ? L.T("إدارة المنصة", "Platform admin") : User.IsInRole(Accounts.Charity) ? L.T("حساب جمعية", "Charity account") : L.T("حساب متجر", "Store account");
 }
 <!DOCTYPE html>

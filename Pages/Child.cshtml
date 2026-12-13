@@ -39,7 +39,7 @@
                 @foreach (var i in k.Items)
                 {
                     <tr>
-                        <td>@L.Type(i.Type)@if (i.Notes is not null) { <div class="muted-meta">@L.Content(i.Notes)</div> }</td>
+                        <td>@L.Item(i)@if (i.Notes is not null) { <div class="muted-meta">@L.Content(i.Notes)</div> }</td>
                         <td dir="ltr" class="text-center">@L.Content(i.Size)</td>
                         <td><span class="badge @Labels.StatusClass(i.Status)">@L.Status(i.Status)</span></td>
                     </tr>
@@ -79,7 +79,7 @@
                 {
                     <label class="form-check">
                         <input class="form-check-input" type="checkbox" name="ItemIds" value="@i.Id" checked="@Model.ItemIds.Contains(i.Id)" />
-                        @L.Type(i.Type) · <span dir="ltr">@L.Content(i.Size)</span> <span class="muted-meta">(@L.T($"نحو {i.Price} دينار", $"about {i.Price} JOD"))</span>
+                        @L.Item(i) · <span dir="ltr">@L.Content(i.Size)</span> <span class="muted-meta">(@L.T($"نحو {i.Price} دينار", $"about {i.Price} JOD"))</span>
                     </label>
                 }
             </div>

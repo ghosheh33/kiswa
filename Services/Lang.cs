@@ -27,6 +27,8 @@ public class Lang(IHttpContextAccessor http)
 
     public string Status(ItemStatus s) => Labels.Status(s, En);
     public string Type(string key) => Labels.TypeName(key, En);
+    /// <summary>A piece's name: the type, or the name the charity wrote for "other".</summary>
+    public string Item(NeedItem i) => i.Type == Labels.Other && !string.IsNullOrWhiteSpace(i.CustomName) ? i.CustomName : Type(i.Type);
     public string Gender(Gender g) => Labels.Gender(g, En);
     public string Campaign(Campaign c) => Labels.Campaign(c, En);
     public string Method(Method m) => Labels.Method(m, En);

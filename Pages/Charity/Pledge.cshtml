@@ -52,7 +52,7 @@
 {
     <div class="card p-3 mb-2">
         <div class="d-flex flex-wrap justify-content-between gap-2">
-            <div><b>@L.Type(i.Type)</b> · <span dir="ltr">@L.Content(i.Size)</span>@if (i.Notes is not null) { <span class="muted-meta"> · @L.Content(i.Notes)</span> }</div>
+            <div><b>@L.Item(i)</b> · <span dir="ltr">@L.Content(i.Size)</span>@if (i.Notes is not null) { <span class="muted-meta"> · @L.Content(i.Notes)</span> }</div>
             <span class="badge @Labels.StatusClass(i.Status) align-self-start">@L.Status(i.Status)</span>
         </div>
         @if (i.RejectReason is not null) { <div class="small text-danger">@L.Content(i.RejectReason)</div> }
@@ -79,7 +79,7 @@
     <ul class="small">
         @foreach (var x in p.Inspections.OrderBy(x => x.At))
         {
-            <li><span dir="ltr">@Labels.Time(x.At)</span> · @L.Type(x.NeedItem.Type): @(x.Accepted ? L.T("قُبلت", "accepted") : L.T("لم تُقبل", "not accepted") + " · " + L.Content(x.Reason))</li>
+            <li><span dir="ltr">@Labels.Time(x.At)</span> · @L.Item(x.NeedItem): @(x.Accepted ? L.T("قُبلت", "accepted") : L.T("لم تُقبل", "not accepted") + " · " + L.Content(x.Reason))</li>
         }
     </ul>
 }

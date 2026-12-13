@@ -22,7 +22,7 @@
     @foreach (var i in k.Items)
     {
         <tr>
-            <td>@L.Type(i.Type)@if (i.Notes is not null) { <div class="muted-meta">@L.Content(i.Notes)</div> }</td>
+            <td>@L.Item(i)@if (i.Notes is not null) { <div class="muted-meta">@L.Content(i.Notes)</div> }</td>
             <td dir="ltr">@L.Content(i.Size)</td>
             <td>@L.Money(i.Price)</td>
             <td><span class="badge @Labels.StatusClass(i.Status)">@L.Status(i.Status)</span>
@@ -46,11 +46,39 @@
 </table>
 </div>
 
-<form method="post" asp-page-handler="AddItem" class="card p-3 row g-2 flex-row align-items-end">
+@{
+    var f = HttpContext.Request.HasFormContentType ? HttpContext.Request.Form : null;
+    var postedType = f?["type"].ToString();
+    var sizeOf = new Dictionary<string, string?> { ["shirt"] = k.ShirtSize, ["pants"] = k.PantsSize, ["shoe"] = k.ShoeSize };
+}
+<form method="post" asp-page-handler="AddItem" class="card p-3 row g-2 flex-row align-items-end" id="add-piece">
     <h2 class="h6 fw-bold">@L.T("أضف قطعة", "Add a piece")</h2>
-    <div class="col-md-3"><label class="small">@L.T("النوع", "Type")</label><select class="form-select" name="type">@foreach (var t in Labels.ItemTypes) { <option value="@t.Key">@L.Type(t.Key)</option> }</select></div>
-    <div class="col-md-2"><label class="small">@L.T("المقاس (فارغ = مقاس الطفل)", "Size (empty = child's size)")</label><input class="form-control" name="size" maxlength="20" dir="ltr" /></div>
-    <div class="col-md-3"><label class="small">@L.T("ملاحظة للمتبرع", "Note for the donor")</label><input class="form-control" name="notes" maxlength="100" /></div>
-    <div class="col-md-2"><label class="small">@L.T("السعر التقريبي", "Est. price")</label><input class="form-control" name="price" type="number" min="1" max="999" dir="ltr" /></div>
+    @if (Model.Error is not null) { <div class="alert alert-danger py-2 small mb-1">@Model.Error</div> }
+    <div class="col-md-3"><label class="small" for="piece-type">@L.T("النوع", "Type")</label>
+        <select class="form-select" name="type" id="piece-type">@foreach (var t in Labels.ItemTypes) { <option value="@t.Key" data-size="@sizeOf[t.SizeFrom]" selected="@(postedType == t.Key)">@L.Type(t.Key)</option> }</select></div>
+    <div class="col-md-2 @(postedType == Labels.Other ? "" : "d-none")" id="other-name-col"><label class="small" for="other-name">@L.T("اسم القطعة", "Piece name")</label>
+        <input class="form-control" name="customName" id="other-name" maxlength="40" value="@f?["customName"]" placeholder="@L.T("مثل: قبعة صوف", "e.g. wool hat")" /></div>
+    <div class="col-md-2"><label class="small" for="piece-size">@L.T("المقاس (إلزامي)", "Size (required)")</label>
+        <input class="form-control" name="size" id="piece-size" maxlength="20" dir="ltr" required value="@f?["size"]" /></div>
+    <div class="col-md-2"><label class="small">@L.T("ملاحظة للمتبرع", "Note for the donor")</label><input class="form-control" name="notes" maxlength="100" value="@f?["notes"]" /></div>
+    <div class="col-md-1"><label class="small">@L.T("السعر", "Price")</label><input class="form-control" name="price" type="number" min="1" max="999" dir="ltr" value="@f?["price"]" /></div>
     <div class="col-md-2"><button class="btn btn-brand w-100">@L.T("أضف", "Add")</button></div>
 </form>
+
+@section Scripts {
+<script>
+(() => {
+    const type = document.getElementById('piece-type'), size = document.getElementById('piece-size');
+    const otherCol = document.getElementById('other-name-col'), other = document.getElementById('other-name');
+    const sync = (fill) => {
+        const isOther = type.value === 'other';
+        otherCol.classList.toggle('d-none', !isOther); other.required = isOther;
+        const s = type.selectedOptions[0].dataset.size;
+        if (fill && s && !size.dataset.typed) size.value = s;
+    };
+    size.addEventListener('input', () => size.dataset.typed = size.value ? '1' : '');
+    type.addEventListener('change', () => sync(true));
+    sync(!size.value);
+})();
+</script>
+}

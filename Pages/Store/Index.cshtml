@@ -18,7 +18,7 @@
                 <div class="muted-meta">@L.T("التسليم إلى", "Deliver to") @L.Name(p.Child.Charity) · @L.Content(p.Child.Charity.Area)</div></div>
             <div class="text-end">@L.Content(p.DonorName)<div class="small" dir="ltr">@p.DonorPhone</div></div>
         </div>
-        <div class="mt-2">@foreach (var i in p.Items.Where(i => i.Status == ItemStatus.Reserved)) { <span class="size-chip me-1">@L.Type(i.Type) · <span dir="ltr">@L.Content(i.Size)</span></span> }</div>
+        <div class="mt-2">@foreach (var i in p.Items.Where(i => i.Status == ItemStatus.Reserved)) { <span class="size-chip me-1">@L.Item(i) · <span dir="ltr">@L.Content(i.Size)</span></span> }</div>
         <div class="muted-meta mt-1">@L.T("محجوز حتى", "Held until") <span dir="ltr">@Labels.Time(p.ExpiresAt)</span></div>
     </div>
 }

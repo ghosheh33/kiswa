@@ -52,7 +52,7 @@ public class ChildModel(AppDb db, Lang L) : PageModel
             else
             {
                 var sells = store.Sells.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                var missing = chosen.Where(i => !sells.Contains(i.Type)).Select(i => L.Type(i.Type)).Distinct().ToList();
+                var missing = chosen.Where(i => !sells.Contains(i.Type)).Select(i => L.Item(i)).Distinct().ToList();
                 if (missing.Count > 0)
                     ModelState.AddModelError(nameof(StoreId), L.T($"هذا المتجر لا يبيع: {string.Join("، ", missing)}. اختر متجراً آخر أو قطعاً أخرى.",
                         $"This store doesn't sell: {string.Join(", ", missing)}. Choose another store or other pieces."));

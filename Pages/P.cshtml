@@ -76,7 +76,7 @@ else
             @foreach (var i in p.Items)
             {
                 <tr>
-                    <td>@L.Type(i.Type)@if (i.Notes is not null) { <div class="muted-meta">@L.Content(i.Notes)</div> }</td>
+                    <td>@L.Item(i)@if (i.Notes is not null) { <div class="muted-meta">@L.Content(i.Notes)</div> }</td>
                     <td dir="ltr" class="text-center">@L.Content(i.Size)</td>
                     <td><span class="badge @Labels.StatusClass(i.Status)">@L.Status(i.Status)</span>
                         @if (i.Status == ItemStatus.Rejected && i.RejectReason is not null)

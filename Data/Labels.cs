@@ -17,7 +17,11 @@ public static class Labels
         new("shoes", "حذاء", "Shoes", 15, "shoe"),
         new("socks", "جوارب (3 أزواج)", "Socks (3 pairs)", 3, "shoe"),
         new("underwear", "ملابس داخلية", "Underwear set", 6, "pants"),
+        new("other", "أخرى", "Other", 10, "shirt"),
     };
+
+    /// <summary>"Other" is a piece the charity names itself, kept in NeedItem.CustomName.</summary>
+    public const string Other = "other";
 
     public static ItemType? Type(string key) => ItemTypes.FirstOrDefault(t => t.Key == key);
     public static string TypeName(string key, bool en) => Type(key) is { } t ? (en ? t.En : t.Ar) : key;

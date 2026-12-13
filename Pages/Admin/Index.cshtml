@@ -78,7 +78,7 @@
             <td class="mono">@p.Code<div class="muted-meta">@L.Content(p.DonorName)</div></td>
             <td><span class="mono">@p.Child.Code</span><div class="muted-meta">@L.Name(p.Child.Charity)</div></td>
             <td>@L.Method(p.Method)@if (p.Store is not null) {<div class="muted-meta">@L.Name(p.Store)</div>}</td>
-            <td>@string.Join(L.T("، ", ", "), p.Items.Select(i => L.Type(i.Type)))<div class="muted-meta">@L.Money(p.Total)</div></td>
+            <td>@string.Join(L.T("، ", ", "), p.Items.Select(i => L.Item(i)))<div class="muted-meta">@L.Money(p.Total)</div></td>
             <td>
                 @if (p.CancelledAt is not null) { <span class="badge st st-rejected">@L.T("أُلغيت", "Cancelled")</span> }
                 else

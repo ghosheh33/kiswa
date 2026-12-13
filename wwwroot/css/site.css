@@ -236,3 +236,20 @@ hr { border-color: var(--container); opacity: 1; }
 .dash-content { padding: 20px; max-width: 1200px; width: 100%; }
 @media (min-width: 992px) { .dash-content { padding: 28px 32px; } }
 @media (max-width: 991.98px) { .dash-body { padding-bottom: 76px; } }
+
+/* Pieces needed on the register form: a row per piece, with its own size */
+.piece-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .5rem; }
+.piece-pick { display: flex; align-items: center; gap: .5rem; padding: .45rem .6rem; border: 1px solid var(--outline-variant, #c4c5d5); border-radius: .75rem; background: var(--lowest); }
+.piece-pick.on { border-color: var(--primary, #0037B0); background: var(--primary-tint); }
+.piece-pick .piece-size { max-width: 6.5rem; }
+.piece-pick [name=otherName] { max-width: 8rem; }
+
+/* Inventory between stores and charities */
+.metric .num.bad { color: var(--error); }
+.inv-chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; padding: 3px 10px; font-size: .78rem; background: var(--surface-container, var(--surface)); color: var(--on-surface-variant); }
+.inv-chip.inv-warm { background: var(--secondary-container); color: var(--on-secondary-container); }
+.inv-chip.inv-wait { background: var(--warning-container); color: var(--on-warning-container); }
+.inv-chip.inv-ok { background: var(--success-container); color: var(--on-success-container); }
+.inv-chip.inv-bad { background: var(--error-container); color: var(--on-error-container); }
+.inventory-table td, .inventory-table th { white-space: nowrap; }
+@media print { .inventory-party { break-inside: avoid; border: 1px solid #ccc; } .dash-main { padding: 0 !important; } }

@@ -26,7 +26,7 @@
         {
             <a class="card p-3 mb-2 text-decoration-none text-body" asp-page="/Charity/Pledge" asp-route-id="@p.Id">
                 <div class="d-flex justify-content-between"><b dir="ltr">@p.Code</b><span class="badge text-bg-light">@L.Method(p.Method)</span></div>
-                <div class="muted-meta">@p.Child.Code · @string.Join(L.T("، ", ", "), p.Items.Select(i => L.Type(i.Type)))@(p.Store is null ? "" : " · " + L.Name(p.Store))</div>
+                <div class="muted-meta">@p.Child.Code · @string.Join(L.T("، ", ", "), p.Items.Select(i => L.Item(i)))@(p.Store is null ? "" : " · " + L.Name(p.Store))</div>
             </a>
         }
     </div>
@@ -46,7 +46,7 @@
             @foreach (var i in Model.Rejected)
             {
                 <a class="card p-3 mb-2 text-decoration-none text-body" asp-page="/Charity/Pledge" asp-route-id="@i.PledgeId">
-                    <b>@i.Child.Code · @L.Type(i.Type)</b> <span class="muted-meta">@L.Content(i.RejectReason)</span>
+                    <b>@i.Child.Code · @L.Item(i)</b> <span class="muted-meta">@L.Content(i.RejectReason)</span>
                 </a>
             }
         }
