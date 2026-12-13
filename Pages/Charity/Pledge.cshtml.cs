@@ -17,10 +17,63 @@ public class PledgeModel(AppDb db, Lang L, Invoices invoices) : PageModel
         .Include(p => p.Child).ThenInclude(c => c.Items)
         .FirstOrDefaultAsync(p => p.Id == id && p.Child.CharityId == User.Org());
 
-    /// <summary>Pieces the charity can check now. Money pledges wait until the money arrives.</summary>
+    /// <summary>
+    /// Pieces the charity can check now. Money pledges wait until the money arrives; store pledges wait until the store sends them.
+    /// </summary>
     public static bool CanInspect(Pledge p, NeedItem i) =>
         p.CancelledAt == null && (i.Status is ItemStatus.Sent or ItemStatus.Funded or ItemStatus.Rejected
-            || (i.Status == ItemStatus.Reserved && p.Method != Method.Money));
+            || (i.Status == ItemStatus.Reserved && p.Method == Method.Self));
+
+    static string Cut(string s) => s.Trim()[..Math.Min(s.Trim().Length, 200)];
+
+    void Record(NeedItem item, bool isNew, bool sizeOk, bool invoiceOk, bool passed, string? reason)
+    {
+        db.Inspections.Add(new Inspection
+        {
+            NeedItemId = item.Id, PledgeId = Pledge!.Id, IsNew = isNew, SizeMatches = sizeOk, HasInvoice = invoiceOk,
+            Accepted = passed, Reason = passed ? null : Cut(reason!)
+        });
+        item.Status = passed ? ItemStatus.Accepted : ItemStatus.Rejected;
+        item.AcceptedAt = passed ? DateTime.UtcNow : null;
+        item.RejectReason = passed ? null : Cut(reason!);
+    }
+
+    string AcceptedMessage(int n) => Pledge!.Child.Complete
+        ? L.T($"سُجّل الاستلام، واكتملت كسوة الطفل {Pledge.Child.Code}.", $"Received. {Pledge.Child.Code} is now fully clothed.")
+        : n > 1 ? L.T($"سُجّل استلام {n} قطع.", $"{n} pieces received.") : L.T("قُبلت القطعة.", "Piece accepted.");
+
+    /// <summary>
+    /// A store order comes new, in the size ordered and with the store's invoice, so the charity only confirms it arrived:
+    /// one piece, or every piece the store sent that is still waiting (a piece with a problem waits for its exchange).
+    /// </summary>
+    public async Task<IActionResult> OnPostReceiveAsync(int id, int? itemId)
+    {
+        Pledge = await Load(id);
+        if (Pledge is null) return NotFound();
+        var items = Pledge.Method == Method.Store
+            ? Pledge.Items.Where(i => CanInspect(Pledge, i) && (itemId is null ? i.Status == ItemStatus.Sent : i.Id == itemId)).ToList() : new();
+        if (items.Count == 0) { Error = L.T("لا توجد قطع أرسلها المتجر لتأكيد استلامها.", "There are no pieces sent by the store to confirm."); return Page(); }
+        foreach (var i in items) Record(i, true, true, true, true, null);
+        await db.SaveChangesAsync();
+        Pledge = await Load(id);
+        Message = AcceptedMessage(items.Count);
+        return Page();
+    }
+
+    /// <summary>When a store piece arrives damaged or wrong, the charity writes what happened, and the donor and the store see it.</summary>
+    public async Task<IActionResult> OnPostProblemAsync(int id, int itemId, string? reason)
+    {
+        Pledge = await Load(id);
+        if (Pledge is null) return NotFound();
+        var item = Pledge.Items.FirstOrDefault(i => i.Id == itemId);
+        if (Pledge.Method != Method.Store || item is null || !CanInspect(Pledge, item)) { Error = L.T("لا يمكن تسجيل مشكلة لهذه القطعة الآن.", "You can't report a problem with this piece now."); return Page(); }
+        if (string.IsNullOrWhiteSpace(reason)) { Error = L.T("اكتب ما المشكلة في القطعة.", "Write what's wrong with the piece."); return Page(); }
+        Record(item, true, true, true, false, reason);
+        await db.SaveChangesAsync();
+        Pledge = await Load(id);
+        Message = L.T("سُجّلت المشكلة، ويراها المتبرع والمتجر.", "Problem recorded. The donor and the store can see it.");
+        return Page();
+    }
 
     public async Task<IActionResult> OnGetAsync(int id) { Pledge = await Load(id); return Pledge is null ? NotFound() : Page(); }
 
@@ -47,7 +100,7 @@ public class PledgeModel(AppDb db, Lang L, Invoices invoices) : PageModel
         Pledge = await Load(id);
         if (Pledge is null) return NotFound();
         var item = Pledge.Items.FirstOrDefault(i => i.Id == itemId);
-        if (item is null || !CanInspect(Pledge, item)) { Error = L.T("لا يمكن فحص هذه القطعة الآن.", "This piece can't be checked right now."); return Page(); }
+        if (item is null || Pledge.Method == Method.Store || !CanInspect(Pledge, item)) { Error = L.T("لا يمكن فحص هذه القطعة الآن.", "This piece can't be checked right now."); return Page(); }
 
         var passed = isNew && sizeOk && invoiceOk;
         if (!passed && string.IsNullOrWhiteSpace(reason))
@@ -58,18 +111,11 @@ public class PledgeModel(AppDb db, Lang L, Invoices invoices) : PageModel
             if (!invoiceOk) missing.Add(L.T("بلا فاتورة", "no invoice"));
             reason = string.Join(L.T("، ", ", "), missing);
         }
-        db.Inspections.Add(new Inspection
-        {
-            NeedItemId = item.Id, PledgeId = Pledge.Id, IsNew = isNew, SizeMatches = sizeOk, HasInvoice = invoiceOk,
-            Accepted = passed, Reason = passed ? null : reason!.Trim()[..Math.Min(reason.Trim().Length, 200)]
-        });
-        item.Status = passed ? ItemStatus.Accepted : ItemStatus.Rejected;
-        item.AcceptedAt = passed ? DateTime.UtcNow : null;
-        item.RejectReason = passed ? null : reason!.Trim()[..Math.Min(reason.Trim().Length, 200)];
+        Record(item, isNew, sizeOk, invoiceOk, passed, reason);
         await db.SaveChangesAsync();
         Pledge = await Load(id);
         Message = passed
-            ? (Pledge!.Child.Complete ? L.T($"قُبلت القطعة، واكتملت كسوة الطفل {Pledge.Child.Code}.", $"Piece accepted. {Pledge.Child.Code} is now fully clothed.") : L.T("قُبلت القطعة.", "Piece accepted."))
+            ? AcceptedMessage(1)
             : L.T("سُجّل أن القطعة لم تجتز الفحص، ويرى المتبرع السبب في صفحته.", "Recorded as not passing. The donor sees the reason on their page.");
         return Page();
     }

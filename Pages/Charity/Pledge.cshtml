@@ -45,9 +45,25 @@
     </div></div>
 </div>
 
-<h2 class="h6 fw-bold">@L.T("استلام القطع وفحصها", "Receive and check the pieces")</h2>
-<p class="small text-muted">@L.T("تُقبل القطعة فقط إن كانت جديدة، بالمقاس المطلوب، ومعها فاتورة. وإلا اكتب السبب ليراه المتبرع.",
-    "A piece is accepted only if it's new, the right size and comes with an invoice. Otherwise, write the reason so the donor sees it.")</p>
+@{ var fromStore = p.Method == Method.Store; var toReceive = p.CancelledAt is null ? p.Items.Count(i => i.Status == ItemStatus.Sent) : 0; }
+@if (fromStore)
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+        <h2 class="h6 fw-bold mb-0">@L.T("استلام طلبية المتجر", "Receive the store order")</h2>
+        @if (toReceive > 1)
+        {
+            <form method="post" asp-page-handler="Receive"><button class="btn btn-brand btn-sm"><span class="ms">inventory</span> @L.T($"استلمنا الطلبية كاملة ({toReceive} قطع)", $"We received the whole order ({toReceive} pieces)")</button></form>
+        }
+    </div>
+    <p class="small text-muted">@L.T("طلبية المتجر تصل جديدة وبالمقاس المطلوب ومعها فاتورة المتجر، فيكفي أن تؤكد استلامها. إن وصلت قطعة تالفة أو خاطئة، سجّل المشكلة.",
+        "A store order arrives new, in the size ordered and with the store's invoice, so you only confirm it arrived. If a piece arrives damaged or wrong, report the problem.")</p>
+}
+else
+{
+    <h2 class="h6 fw-bold">@L.T("استلام القطع وفحصها", "Receive and check the pieces")</h2>
+    <p class="small text-muted">@L.T("تُقبل القطعة فقط إن كانت جديدة، بالمقاس المطلوب، ومعها فاتورة. وإلا اكتب السبب ليراه المتبرع.",
+        "A piece is accepted only if it's new, the right size and comes with an invoice. Otherwise, write the reason so the donor sees it.")</p>
+}
 @foreach (var i in p.Items)
 {
     <div class="card p-3 mb-2">
@@ -56,7 +72,26 @@
             <span class="badge @Labels.StatusClass(i.Status) align-self-start">@L.Status(i.Status)</span>
         </div>
         @if (i.RejectReason is not null) { <div class="small text-danger">@L.Content(i.RejectReason)</div> }
-        @if (Kiswa.Pages.CharityArea.PledgeModel.CanInspect(p, i))
+        @if (fromStore && Kiswa.Pages.CharityArea.PledgeModel.CanInspect(p, i))
+        {
+            <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+                <form method="post" asp-page-handler="Receive"><input type="hidden" name="itemId" value="@i.Id" />
+                    <button class="btn btn-brand btn-sm"><span class="ms">check</span> @L.T("استلمناها", "Received")</button></form>
+                <details class="flex-grow-1">
+                    <summary class="small text-muted">@L.T("وصلت فيها مشكلة؟", "Something wrong with it?")</summary>
+                    <form method="post" asp-page-handler="Problem" class="d-flex gap-2 mt-2">
+                        <input type="hidden" name="itemId" value="@i.Id" />
+                        <input class="form-control form-control-sm" name="reason" maxlength="200" required placeholder="@L.T("مثل: وصلت ممزقة", "e.g. arrived torn")" />
+                        <button class="btn btn-outline-danger btn-sm text-nowrap">@L.T("سجّل المشكلة", "Report it")</button>
+                    </form>
+                </details>
+            </div>
+        }
+        else if (fromStore && i.Status == ItemStatus.Reserved)
+        {
+            <div class="muted-meta">@L.T("بانتظار أن يرسلها المتجر.", "Waiting for the store to send it.")</div>
+        }
+        else if (Kiswa.Pages.CharityArea.PledgeModel.CanInspect(p, i))
         {
             <form method="post" asp-page-handler="Inspect" class="row g-2 align-items-center mt-1">
                 <input type="hidden" name="itemId" value="@i.Id" />

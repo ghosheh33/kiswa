@@ -52,7 +52,7 @@ Outside Development the demo password comes from the `DemoPassword` setting, and
 3. The chosen pieces are **held for 7 days** for that donor so nobody duplicates them. Each piece is reserved in one database statement, so two donors can never take the same piece.
 4. The donor gets a **pledge code and QR** (KS-XXXXX) and a private tracking page.
 5. **Stores** list general categories (men's, women's, boys', girls', shoes). A store can take a piece when it sells for that child: boys' or men's for a boy, girls' or women's for a girl, and shoes for shoes. The store sees its orders with sizes, the donor's contact and where to deliver, then marks the order sent with its invoice.
-6. **Charity** confirms money received when needed, then checks each piece: new, right size, invoice attached. A piece that fails gets a reason the donor can see, and can be exchanged and checked again.
+6. **Charity** confirms a store order arrived (it comes new, in the size ordered and with the store's invoice), or reports a problem with a piece. For money and self pledges it confirms money received when needed, then checks each piece: new, right size, invoice attached. A piece that fails gets a reason the donor can see, and can be exchanged and checked again.
 7. **Inventory**: the store and the charity each have an inventory page listing every piece ordered between them (ordered, sent, accepted, not accepted), with estimated values and invoice totals, filterable and printable. Both sides see the same numbers.
 8. When every piece is accepted, the child shows as **Fully clothed**. The home page counts completed children, checked pieces, pieces still needed and pledges.
 
