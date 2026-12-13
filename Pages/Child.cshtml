@@ -94,7 +94,7 @@
                 <div class="col-sm-6"><label class="method-option d-block">
                     <input class="form-check-input me-1" type="radio" name="Scope" value="all" checked="@(Model.Scope == "all")" onchange="pick()" />
                     <b>@L.T("الكسوة كاملة", "The full outfit")</b>
-                    <div class="muted-meta">@L.T($"كل القطع المتبقية ({open.Count}) · نحو {openTotal} دينار", $"All {open.Count} remaining pieces · about {openTotal} JOD")</div>
+                    <div class="muted-meta">@L.T($"كل القطع المتبقية ({open.Count}) · نحو {openTotal} دولار", $"All {open.Count} remaining pieces · about ${openTotal}")</div>
                 </label></div>
                 <div class="col-sm-6"><label class="method-option d-block">
                     <input class="form-check-input me-1" type="radio" name="Scope" value="some" checked="@(Model.Scope == "some")" onchange="pick()" />
@@ -107,7 +107,7 @@
                 {
                     <label class="form-check">
                         <input class="form-check-input" type="checkbox" name="ItemIds" value="@i.Id" checked="@Model.ItemIds.Contains(i.Id)" />
-                        @L.Item(i) · <span dir="ltr">@L.Content(i.Size)</span> <span class="muted-meta">(@L.T($"نحو {i.Price} دينار", $"about {i.Price} JOD"))</span>
+                        @L.Item(i) · <span dir="ltr">@L.Content(i.Size)</span> <span class="muted-meta">(@L.T($"نحو {i.Price} دولار", $"about ${i.Price}"))</span>
                     </label>
                 }
             </div>

@@ -113,7 +113,7 @@ else
             <h2 class="h6 fw-bold">@L.T("الخطوة التالية", "What happens next")</h2>
             @if (p.Method == Method.Money)
             {
-                <p class="mb-1">@L.T($"المبلغ: نحو {p.Items.Where(i => i.Status != ItemStatus.Accepted).Sum(i => i.Price)} دينار.", $"Amount: about {p.Items.Where(i => i.Status != ItemStatus.Accepted).Sum(i => i.Price)} JOD.")</p>
+                <p class="mb-1">@L.T($"المبلغ: نحو {p.Items.Where(i => i.Status != ItemStatus.Accepted).Sum(i => i.Price)} دولار.", $"Amount: about ${p.Items.Where(i => i.Status != ItemStatus.Accepted).Sum(i => i.Price)}.")</p>
                 @if (p.MoneyReceivedAt is null)
                 {
                     <p class="mb-0">@L.T($"تتواصل معك {L.Name(k.Charity)} على رقمك لاستلام المبلغ نقداً في مقرّها أو بتحويل تعطيك تفاصيله. كسوة لا تستلم أي مبلغ.",
@@ -160,7 +160,7 @@ else
                 }
                 <form method="post" asp-page-handler="Invoice" enctype="multipart/form-data" class="row g-2 align-items-end">
                     <div class="col-sm-6"><label class="form-label small">@L.T("صورة الفاتورة أو PDF", "Invoice photo or PDF")</label><input class="form-control" type="file" name="file" accept=".jpg,.jpeg,.png,.pdf" required /></div>
-                    <div class="col-sm-3"><label class="form-label small">@L.T("المجموع (دينار)", "Total (JOD)")</label><input class="form-control" type="number" step="0.01" min="0" name="total" dir="ltr" /></div>
+                    <div class="col-sm-3"><label class="form-label small">@L.T("المجموع (دولار)", "Total (USD)")</label><input class="form-control" type="number" step="0.01" min="0" name="total" dir="ltr" /></div>
                     <div class="col-sm-3"><button class="btn btn-brand w-100">@L.T("ارفع الفاتورة", "Upload invoice")</button></div>
                 </form>
             }

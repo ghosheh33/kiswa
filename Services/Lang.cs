@@ -42,8 +42,8 @@ public class Lang(IHttpContextAccessor http)
     public string Method(Method m) => Labels.Method(m, En);
     public string Name(Charity c) => En && !string.IsNullOrEmpty(c.NameEn) ? c.NameEn : c.Name;
     public string Name(Store s) => En && !string.IsNullOrEmpty(s.NameEn) ? s.NameEn : s.Name;
-    public string Money(int jod) => En ? $"{jod} JOD" : $"{jod} دينار";
-    public string Money(decimal jod) => En ? $"{jod:0.##} JOD" : $"{jod:0.##} دينار";
+    public string Money(int usd) => En ? $"${usd}" : $"{usd} دولار";
+    public string Money(decimal usd) => En ? $"${usd:0.##}" : $"{usd:0.##} دولار";
     /// <summary>Shows the English for the built-in demo data. Real data is shown as it was written.</summary>
     public string Content(string? text) => text is null ? "" : En && Seed.English.TryGetValue(text, out var e) ? e : text;
 

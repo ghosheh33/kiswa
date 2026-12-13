@@ -37,7 +37,7 @@
     <div class="col-6 col-md"><div class="card p-3"><div class="stat">@Count(ItemStatus.Reserved, ItemStatus.Funded, ItemStatus.Sent)</div><div class="small">@L.T("في الطريق", "on their way")</div></div></div>
     <div class="col-6 col-md"><div class="card p-3"><div class="stat">@Count(ItemStatus.Available)</div><div class="small">@L.T("بلا متبرع", "with no donor")</div></div></div>
     <div class="col-6 col-md"><div class="card p-3"><div class="stat">@Count(ItemStatus.Rejected)</div><div class="small">@L.T("لم تجتز الفحص", "didn't pass the check")</div></div></div>
-    <div class="col-6 col-md"><div class="card p-3"><div class="stat">@items.Where(i => i.Status == ItemStatus.Accepted).Sum(i => i.Price)</div><div class="small">@L.T("دينار قيمة ما استُلم تقريباً", "JOD est. value received")</div></div></div>
+    <div class="col-6 col-md"><div class="card p-3"><div class="stat">@items.Where(i => i.Status == ItemStatus.Accepted).Sum(i => i.Price)</div><div class="small">@L.T("دولار قيمة ما استُلم تقريباً", "USD est. value received")</div></div></div>
 </div>
 
 <h2 class="h6 fw-bold">@L.T("متبرعون لم يكملوا بعد", "Donors not finished yet")</h2>

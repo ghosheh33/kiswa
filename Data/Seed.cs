@@ -6,10 +6,10 @@ public static class Seed
     /// <summary>English for the demo data only, so judges can follow the demo in English.</summary>
     public static readonly Dictionary<string, string> English = new()
     {
-        ["ماركا"] = "Marka", ["الزرقاء"] = "Zarqa", ["طبربور"] = "Tabarbour",
-        ["لون غامق"] = "Dark colour", ["كم طويل"] = "Long sleeves", ["حذاء رياضي"] = "Sports shoes",
+        ["ديربورن، ميشيغان"] = "Dearborn, MI", ["باترسون، نيوجيرسي"] = "Paterson, NJ", ["بروكلين، نيويورك"] = "Brooklyn, NY",
+        ["لون غامق"] = "Dark color", ["كم طويل"] = "Long sleeves", ["حذاء رياضي"] = "Sports shoes",
         ["مقاس الخصر 32"] = "Waist 32", ["المقاس أصغر من المطلوب"] = "Smaller than the size asked for",
-        ["فاعل خير"] = "An anonymous donor", ["عائلة أبو سامي"] = "The Abu Sami family", ["أم يوسف"] = "Umm Yousef",
+        ["فاعل خير"] = "An anonymous donor", ["عائلة جونسون"] = "The Johnson family", ["إميلي"] = "Emily",
         ["مجموعة صديقات"] = "A group of friends", ["متبرع تجريبي"] = "Demo donor",
         ["الوصي والهاتف في ملف الجمعية"] = "Guardian and phone are in the charity's file",
         ["يحب اللون الأزرق"] = "Likes blue", ["قدمها عريضة قليلاً"] = "Slightly wide feet", ["طويل بالنسبة لعمره"] = "Tall for his age",
@@ -20,8 +20,8 @@ public static class Seed
         if (db.Charities.Any()) return;
         var hash = Security.HashPin(demoPassword);
 
-        var amal = new Charity { Code = "C1", Name = "جمعية الأمل لرعاية الأيتام", NameEn = "Al-Amal Orphan Care Society", Area = "ماركا", Phone = "0790000101", PasswordHash = hash };
-        var basma = new Charity { Code = "C2", Name = "جمعية بسمة للأيتام", NameEn = "Basma Orphans Society", Area = "الزرقاء", Phone = "0790000102", PasswordHash = hash };
+        var amal = new Charity { Code = "C1", Name = "جمعية الأمل لرعاية الأيتام", NameEn = "Hope Orphan Care Society", Area = "ديربورن، ميشيغان", Phone = "313-555-0101", PasswordHash = hash };
+        var basma = new Charity { Code = "C2", Name = "جمعية بسمة للأيتام", NameEn = "Smile Orphans Society", Area = "باترسون، نيوجيرسي", Phone = "973-555-0102", PasswordHash = hash };
         db.Charities.AddRange(amal, basma);
         db.SaveChanges();
 
@@ -33,11 +33,11 @@ public static class Seed
         var basmaNow = new Drive { CharityId = basma.Id, Kind = Campaign.School, StartsOn = today.AddDays(-15), EndsOn = today.AddDays(30) };
         db.Drives.AddRange(amalEid, amalNow, amalNext, basmaNow);
 
-        var anaqa = new Store { Code = "S1", Name = "متجر الأناقة لملابس الأطفال", NameEn = "Al-Anaqa Kids Wear", Area = "ماركا",
-            Sells = "boys,girls", Phone = "0790000201", PasswordHash = hash };
-        var khutwa = new Store { Code = "S2", Name = "أحذية الخطوة", NameEn = "Al-Khutwa Shoes", Area = "طبربور", Sells = "shoes", Phone = "0790000202", PasswordHash = hash };
-        var beit = new Store { Code = "S3", Name = "بيت الطفل", NameEn = "Beit Al-Tifl", Area = "الزرقاء",
-            Sells = "men,women,boys,girls,shoes", Phone = "0790000203", PasswordHash = hash };
+        var anaqa = new Store { Code = "S1", Name = "متجر الأناقة لملابس الأطفال", NameEn = "Elegance Kids Wear", Area = "ديربورن، ميشيغان",
+            Sells = "boys,girls", Phone = "313-555-0201", PasswordHash = hash };
+        var khutwa = new Store { Code = "S2", Name = "أحذية الخطوة", NameEn = "First Step Shoes", Area = "بروكلين، نيويورك", Sells = "shoes", Phone = "718-555-0202", PasswordHash = hash };
+        var beit = new Store { Code = "S3", Name = "بيت الطفل", NameEn = "The Kids' House", Area = "باترسون، نيوجيرسي",
+            Sells = "men,women,boys,girls,shoes", Phone = "973-555-0203", PasswordHash = hash };
         db.Stores.AddRange(anaqa, khutwa, beit);
         db.SaveChanges();
 
@@ -80,7 +80,7 @@ public static class Seed
         Pledge P(Child c, Method m, string donor, bool full, int daysAgo, Store? store = null) => new()
         {
             Code = Security.NewPledgeCode(), Token = Security.NewToken(), ChildId = c.Id, Method = m, FullSponsorship = full,
-            DonorName = donor, DonorPhone = "07XXXXXXXX", StoreId = store?.Id,
+            DonorName = donor, DonorPhone = "555-XXX-XXXX", StoreId = store?.Id,
             CreatedAt = DateTime.UtcNow.AddDays(-daysAgo), ExpiresAt = DateTime.UtcNow.AddDays(-daysAgo) + Kiswa.Services.Pledges.HoldFor
         };
         void Link(Pledge p, IEnumerable<NeedItem> items, ItemStatus st)
@@ -93,12 +93,12 @@ public static class Seed
         }
 
         // K-0001: fully sponsored with money, bought by the charity and checked: complete.
-        var p1 = P(k1, Method.Money, "عائلة أبو سامي", true, 9);
+        var p1 = P(k1, Method.Money, "عائلة جونسون", true, 9);
         p1.MoneyReceivedAt = DateTime.UtcNow.AddDays(-8);
         // K-0002: dress bought by the donor, shoes on their way from a partner store.
-        var p2 = P(k2, Method.Self, "أم يوسف", false, 6);
+        var p2 = P(k2, Method.Self, "إميلي", false, 6);
         var p3 = P(k2, Method.Store, "فاعل خير", false, 2, khutwa);
-        p3.StoreSentAt = DateTime.UtcNow.AddHours(-20); p3.InvoiceBy = "store"; p3.InvoiceTotal = 14.5m; p3.InvoiceAt = p3.StoreSentAt;
+        p3.StoreSentAt = DateTime.UtcNow.AddHours(-20); p3.InvoiceBy = "store"; p3.InvoiceTotal = 24.5m; p3.InvoiceAt = p3.StoreSentAt;
         // K-0003: a donor took two pieces; the sweater was the wrong size.
         var p4 = P(k3, Method.Self, "مجموعة صديقات", false, 3);
         // K-0005: money promised, not received yet.

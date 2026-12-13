@@ -80,7 +80,7 @@ public static class Reminders
     {
         var digits = Regex.Replace(phone, @"[^0-9]", "");
         if (digits.StartsWith("00")) digits = digits[2..];
-        else if (digits.StartsWith("0")) digits = "962" + digits[1..]; // Jordanian local numbers
+        else if (digits.Length == 10) digits = "1" + digits; // US numbers without the country code
         if (digits.Length < 10 || digits.Length > 15) return null;
         return $"https://wa.me/{digits}?text={Uri.EscapeDataString(message)}";
     }

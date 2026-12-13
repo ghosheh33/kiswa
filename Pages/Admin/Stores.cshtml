@@ -38,7 +38,7 @@
             <label class="form-label" for="Area">@L.T("المنطقة", "Area")</label>
             <input class="form-control mb-2" asp-for="Area" required />
             <label class="form-label" for="Phone">@L.T("هاتف المتجر", "Store's phone")</label>
-            <input class="form-control mb-2" asp-for="Phone" type="tel" maxlength="20" dir="ltr" required placeholder="07XXXXXXXX" />
+            <input class="form-control mb-2" asp-for="Phone" type="tel" maxlength="20" dir="ltr" required placeholder="(313) 555-0123" />
             <div class="form-label">@L.T("ماذا يبيع؟", "What does it sell?")</div>
             <partial name="_StoreGoods" model="((IEnumerable<string>)Model.Sells, Model.SellsOther)" />
             <label class="form-label" for="Password">@L.T("كلمة مرور أولية", "First password")</label>

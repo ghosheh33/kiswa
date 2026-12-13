@@ -43,15 +43,15 @@ public class Drive
     public int CharityId { get; set; }
     public Charity Charity { get; set; } = null!;
     public Campaign Kind { get; set; }
-    /// <summary>First and last day of the campaign, Amman dates, both included.</summary>
+    /// <summary>First and last day of the campaign, local (US Eastern) dates, both included.</summary>
     public DateOnly StartsOn { get; set; }
     public DateOnly EndsOn { get; set; }
 
     public bool Overlaps(DateOnly from, DateOnly to) => StartsOn <= to && from <= EndsOn;
     public bool IsOpen(DateOnly today) => StartsOn <= today && today <= EndsOn;
     public bool Ended(DateOnly today) => EndsOn < today;
-    /// <summary>The end of the last day (23:59 Amman), in UTC: nothing can be held past this moment.</summary>
-    public DateTime Deadline => Labels.AmmanToUtc(EndsOn.ToDateTime(new TimeOnly(23, 59)));
+    /// <summary>The end of the last day (23:59 local time), in UTC: nothing can be held past this moment.</summary>
+    public DateTime Deadline => Labels.LocalToUtc(EndsOn.ToDateTime(new TimeOnly(23, 59)));
 }
 
 public class Store
@@ -120,7 +120,7 @@ public class NeedItem
     public string? CustomName { get; set; }
     public string Size { get; set; } = "";
     public string? Notes { get; set; }
-    /// <summary>Estimated price in Jordanian dinars, used for money pledges.</summary>
+    /// <summary>Estimated price in US dollars, used for money pledges.</summary>
     public int Price { get; set; }
     public ItemStatus Status { get; set; } = ItemStatus.Available;
     public int? PledgeId { get; set; }

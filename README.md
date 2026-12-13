@@ -43,11 +43,11 @@ Sign in at `/Login` with password `kiswa2026`:
 
 | Code | Account |
 |------|---------|
-| C1 | Al-Amal Orphan Care Society (Marka) |
-| C2 | Basma Orphans Society (Zarqa) |
-| S1 | Al-Anaqa Kids Wear (Marka), sells clothes |
-| S2 | Al-Khutwa Shoes (Tabarbour), sells shoes and socks |
-| S3 | Beit Al-Tifl (Zarqa), sells everything |
+| C1 | Hope Orphan Care Society (Dearborn, MI) |
+| C2 | Smile Orphans Society (Paterson, NJ) |
+| S1 | Elegance Kids Wear (Dearborn, MI), sells clothes |
+| S2 | First Step Shoes (Brooklyn, NY), sells shoes and socks |
+| S3 | The Kids' House (Paterson, NJ), sells everything |
 | ADMIN | Platform admin: overview of every charity, store and pledge; adds charities and stores, edits them, stops or restarts an account, and sets a new password when one is forgotten |
 
 Outside Development the demo password comes from the `DemoPassword` setting, and the admin password from `AdminPassword` (it falls back to `DemoPassword`). Change it before any real use. Charities and stores change their own password from the Password page in their control panel; that signs out their other sessions. A stopped account can't sign in, its open sessions end, and donors don't see it.

@@ -62,7 +62,7 @@
         <form method="post" asp-page-handler="Phone" class="card p-3" id="charity-phone">
             <h2 class="h6 d-flex align-items-center gap-2"><span class="ms text-primary">call</span>@L.T("رقم الجمعية للمتبرعين", "The charity's number for donors")</h2>
             <p class="small text-muted mb-2">@L.T("يظهر للمتبرع في صفحة الطفل وصفحة مساهمته ليتصل بالجمعية أو يراسلها على واتساب.", "Donors see it on the child's page and their pledge page, to call the charity or message it on WhatsApp.")</p>
-            <input class="form-control mb-2" type="tel" name="phone" maxlength="20" dir="ltr" value="@Model.Phone" placeholder="07XXXXXXXX" />
+            <input class="form-control mb-2" type="tel" name="phone" maxlength="20" dir="ltr" value="@Model.Phone" placeholder="(313) 555-0123" />
             <button class="btn btn-outline-brand">@L.T("احفظ الرقم", "Save the number")</button>
         </form>
     </div>

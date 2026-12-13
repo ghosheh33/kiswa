@@ -64,7 +64,7 @@ check("stores listed in form", s3 is not None and s2 is not None)
 
 s, u, h = d1.post("/Child/K-0006", {"Scope": "some", "ItemIds": [ids[0]], "Method": "Self", "DonorName": "", "DonorPhone": "x"})
 check("validation: name and phone", "/Child/" in u and "اسمك" in h and s == 200 and "/p/" not in u)
-s, u, h = d1.post("/Child/K-0006", {"Scope": "some", "ItemIds": [ids[0]], "Method": "Self", "DonorName": "متبرع اختبار", "DonorPhone": "0790000001"})
+s, u, h = d1.post("/Child/K-0006", {"Scope": "some", "ItemIds": [ids[0]], "Method": "Self", "DonorName": "متبرع اختبار", "DonorPhone": "3135550001"})
 self_url = urllib.parse.urlparse(u).path; self_code = pledge_code(h)
 check("self pledge created and tracked", "/p/" in u and self_code is not None)
 check("donor page shows the warm reminder", "reminder-card" in h and "نتظر" in h and "ذكّرني في تقويمي" in h)
@@ -73,11 +73,11 @@ check("reminder JSON is due and gentle", r["due"] and "نتظر" in r["body"] an
 s, _, h = d1.get(self_url + "/reminder.ics")
 check("calendar reminder has alarms", "BEGIN:VCALENDAR" in h and h.count("BEGIN:VALARM") == 2 and self_url in h)
 s, _, h = d1.get("/p/unknown-token/reminder"); check("unknown pledge has no reminder", s == 404)
-s, u, h = d2.post("/Child/K-0006", {"Scope": "some", "ItemIds": [ids[0]], "Method": "Self", "DonorName": "متبرع ثان", "DonorPhone": "0790000002"})
+s, u, h = d2.post("/Child/K-0006", {"Scope": "some", "ItemIds": [ids[0]], "Method": "Self", "DonorName": "متبرع ثان", "DonorPhone": "3135550002"})
 check("no duplicate: same piece can't be reserved twice", "/p/" not in u)
-s, u, h = d2.post("/Child/K-0006", {"Scope": "all", "Method": "Store", "StoreId": s2, "DonorName": "متبرع ثان", "DonorPhone": "0790000002"})
+s, u, h = d2.post("/Child/K-0006", {"Scope": "all", "Method": "Store", "StoreId": s2, "DonorName": "متبرع ثان", "DonorPhone": "3135550002"})
 check("store that doesn't sell the type is refused", "/p/" not in u)
-s, u, h = d2.post("/Child/K-0006", {"Scope": "all", "Method": "Store", "StoreId": s3, "DonorName": "متبرع ثان", "DonorPhone": "0790000002"})
+s, u, h = d2.post("/Child/K-0006", {"Scope": "all", "Method": "Store", "StoreId": s3, "DonorName": "متبرع ثان", "DonorPhone": "3135550002"})
 store_url = urllib.parse.urlparse(u).path; store_code = pledge_code(h)
 check("full sponsorship via store takes the rest", "/p/" in u and store_code is not None)
 s, _, h = d1.get("/Child/K-0006"); check("child now has no open pieces", items_of(h) == [])
@@ -111,7 +111,7 @@ s, u, _ = c.get("/Store/Index"); check("charity can't open store pages", "/Store
 
 # ---------- store side ----------
 st = Client(); s, u, h = st.login("S3"); s, _, h = st.get("/Store/Index")
-check("store sees its order with donor phone", store_code in h and "0790000002" in h)
+check("store sees its order with donor phone", store_code in h and "3135550002" in h)
 oid = re.search(r'href="/Store/Order/(\d+)"[^>]*>' + store_code, h).group(1)
 s1 = Client(); s1.login("S1"); s, _, _ = s1.get(f"/Store/Order/{oid}"); check("other store can't open the order", s == 404)
 s, _, h = st.post(f"/Store/Order/{oid}?handler=Sent", {"total": ""}, page=f"/Store/Order/{oid}", files={"file": ("i.png", PNG)})
@@ -159,7 +159,7 @@ check("money received unlocks checks", "سُجّل استلام المبلغ" in
 
 # ---------- cancel ----------
 s, _, h = d1.get("/Child/K-0007"); k7 = items_of(h)
-s, u, h = d1.post("/Child/K-0007", {"Scope": "some", "ItemIds": k7[:1], "Method": "Self", "DonorName": "Test", "DonorPhone": "0790000003"})
+s, u, h = d1.post("/Child/K-0007", {"Scope": "some", "ItemIds": k7[:1], "Method": "Self", "DonorName": "Test", "DonorPhone": "3135550003"})
 cu = urllib.parse.urlparse(u).path
 s, _, h = d1.post(cu + "?handler=Cancel", {}, page=cu); check("cancel releases the piece", "عادت متاحة" in h)
 s, _, h = d1.get("/Child/K-0007"); check("released piece open again", k7[0] in items_of(h))
@@ -194,7 +194,7 @@ s, _, h = ck.post(f"/Charity/Kid/{kid}?handler=AddItem", {"type": "other", "cust
 check("added Other shows its name", "حقيبة مدرسية" in h)
 s, _, h = anon.get("/Child/K-0009"); check("donors see the new child without the private note", "K-0009" in h and "File 77" not in h and len(items_of(h)) == 5 and "قبعة صوف" in h and "حقيبة مدرسية" in h)
 check("donors see height, weight and notes", "131 cm" in h and "27.5 kg" in h and "تحب الأحمر" in h)
-check("donors see the charity's phone to reach it", 'href="tel:0790000101"' in h and "wa.me/962790000101" in h)
+check("donors see the charity's phone to reach it", 'href="tel:313-555-0101"' in h and "wa.me/13135550101" in h)
 s, _, h = c.get(f"/Charity/Kid/{kid}"); check("other charity can't open the child", s == 404)
 s, _, h = ck.get("/Charity/Kids"); check("register form has no child size fields", 'name="shirt"' not in h and 'name="pants"' not in h and 'name="shoe"' not in h and 'name="sizes[shirt]"' in h)
 
@@ -257,15 +257,15 @@ s, u, h = ad.post("/Admin/Charities", {"Name": "جمعية تجربة", "NameEn"
 check("short password refused", "added=" not in u and "أحرف على الأقل" in h)  # not "C3" in h: the random form token can contain it
 s, u, h = ad.post("/Admin/Charities", {"Name": "جمعية تجربة", "NameEn": "Test Society", "Area": "عمّان", "Password": "newpass123"})
 check("charity needs a phone", "added=" not in u and "هاتف الجمعية" in h)
-s, u, h = ad.post("/Admin/Charities", {"Name": "جمعية تجربة", "NameEn": "Test Society", "Area": "عمّان", "Phone": "0790000199", "Password": "newpass123"})
+s, u, h = ad.post("/Admin/Charities", {"Name": "جمعية تجربة", "NameEn": "Test Society", "Area": "عمّان", "Phone": "3135550199", "Password": "newpass123"})
 check("admin adds charity C3", "added=C3" in u and "جمعية تجربة" in h)
 nc = Client(); s, u, h = nc.login("C3", "newpass123"); check("new charity can sign in", "/Charity" in u)
 s, _, h = Client().get("/Stores"); check("stores show general categories, no sent count", "ستاتي" in h and "ولادي" in h and "طلبات أرسلها" not in h)
-s, u, h = ad.post("/Admin/Stores", {"Name": "متجر تجربة", "Area": "إربد", "Phone": "0790000299", "Password": "newpass123", "Sells": ["shirt"]})
+s, u, h = ad.post("/Admin/Stores", {"Name": "متجر تجربة", "Area": "إربد", "Phone": "3135550299", "Password": "newpass123", "Sells": ["shirt"]})
 check("store needs a real category", "added=" not in u)
 s, u, h = ad.post("/Admin/Stores", {"Name": "متجر تجربة", "Area": "إربد", "Password": "newpass123", "Sells": ["men", "women"]})
 check("store needs a phone", "added=" not in u and "هاتف المتجر" in h)
-s, u, h = ad.post("/Admin/Stores", {"Name": "متجر تجربة", "Area": "إربد", "Phone": "0790000299", "Password": "newpass123", "Sells": ["men", "women"]})
+s, u, h = ad.post("/Admin/Stores", {"Name": "متجر تجربة", "Area": "إربد", "Phone": "3135550299", "Password": "newpass123", "Sells": ["men", "women"]})
 check("admin adds store S4", "added=S4" in u and "متجر تجربة" in h)
 ns = Client(); s, u, h = ns.login("S4", "newpass123"); check("new store can sign in", "/Store" in u)
 s, _, h = Client().get("/Stores"); check("new store shows to donors", "متجر تجربة" in h)
@@ -273,34 +273,35 @@ s, u, h = c.post("/Admin/Charities", {"Name": "x", "Area": "y", "Password": "new
 check("charity can't add charities", "added=" not in u)
 
 # ---------- store sells "other" ----------
-s, u, h = ad.post("/Admin/Stores", {"Name": "مكتبة تجربة", "Area": "إربد", "Phone": "0790000298", "Password": "newpass123", "Sells": ["other"], "SellsOther": ""})
+s, u, h = ad.post("/Admin/Stores", {"Name": "مكتبة تجربة", "Area": "إربد", "Phone": "3135550298", "Password": "newpass123", "Sells": ["other"], "SellsOther": ""})
 check("Other needs the store's words", "added=" not in u and "أخرى" in h)
-s, u, h = ad.post("/Admin/Stores", {"Name": "مكتبة تجربة", "Area": "إربد", "Phone": "0790000298", "Password": "newpass123", "SellsOther": "حقائب مدرسية وقرطاسية"})
+s, u, h = ad.post("/Admin/Stores", {"Name": "مكتبة تجربة", "Area": "إربد", "Phone": "3135550298", "Password": "newpass123", "SellsOther": "حقائب مدرسية وقرطاسية"})
 check("admin adds a store that sells other goods", "added=S5" in u and "حقائب مدرسية وقرطاسية" in h)
 s, _, h = Client().get("/Stores"); check("donors see the store's own words", "حقائب مدرسية وقرطاسية" in h)
 s, _, h = anon.get("/Child/K-0009"); s5 = store_id(h, "مكتبة تجربة")
 bag = re.search(r'name="ItemIds" value="(\d+)"[^>]*/>\s*حقيبة مدرسية', h).group(1)
 jacket = items_of(h)[0]
 dx = Client()
-s, u, h = dx.post("/Child/K-0009", {"Scope": "some", "ItemIds": [jacket], "Method": "Store", "StoreId": s5, "DonorName": "x", "DonorPhone": "0790000009"})
+s, u, h = dx.post("/Child/K-0009", {"Scope": "some", "ItemIds": [jacket], "Method": "Store", "StoreId": s5, "DonorName": "x", "DonorPhone": "3135550009"})
 check("an other-goods store can't take a jacket", "/p/" not in u and "لا يبيع" in h)
-s, u, h = dx.post("/Child/K-0009", {"Scope": "some", "ItemIds": [bag], "Method": "Store", "StoreId": s5, "DonorName": "x", "DonorPhone": "0790000009"})
+s, u, h = dx.post("/Child/K-0009", {"Scope": "some", "ItemIds": [bag], "Method": "Store", "StoreId": s5, "DonorName": "x", "DonorPhone": "3135550009"})
 check("an other-goods store can take an Other piece", "/p/" in u)
 s4 = Client(); s4.login("S4", "newpass123")
 s, _, h = s4.get("/Store/Index"); check("store sees what it sells", 'id="store-goods"' in h and 'value="men" checked' in h)
-s, u, h = s4.post("/Store/Index?handler=Goods", {"Sells": ["other"], "SellsOther": "", "phone": "0790000299"}, page="/Store/Index")
+s, u, h = s4.post("/Store/Index?handler=Goods", {"Sells": ["other"], "SellsOther": "", "phone": "3135550299"}, page="/Store/Index")
 check("store's Other needs words", "اكتب ما يبيعه" in h)
-s, u, h = s4.post("/Store/Index?handler=Goods", {"Sells": ["boys"], "SellsOther": "ألعاب أطفال", "phone": "0790000299"}, page="/Store/Index")
+s, u, h = s4.post("/Store/Index?handler=Goods", {"Sells": ["boys"], "SellsOther": "ألعاب أطفال", "phone": "3135550299"}, page="/Store/Index")
 check("store adds anything it sells", "saved=" in u and 'value="other" checked' in h and "ألعاب أطفال" in h)
 s, _, h = Client().get("/Stores"); check("store's own goods show to donors", "ألعاب أطفال" in h)
 
 # ---------- charity and donor reach each other ----------
 s, _, h = c.get(f"/Charity/Pledge/{mp}"); check("charity can call the donor", 'id="donor-contact"' in h and 'href="tel:' in h)
-s, _, h = d1.get(self_url); check("donor's pledge page shows the charity's phone", 'id="charity-contact"' in h and 'href="tel:07900001' in h)
+s, _, h = d1.get(self_url); check("donor's pledge page shows the charity's phone", 'id="charity-contact"' in h and 'href="tel:973-555-0102' in h)
 
 # ---------- campaigns: dated, never overlapping, holds end with the campaign ----------
 import datetime
-today = (datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=3)).date()
+from zoneinfo import ZoneInfo
+today = datetime.datetime.now(ZoneInfo("America/New_York")).date()
 D = lambda n: (today + datetime.timedelta(days=n)).isoformat()
 cb = Client(); cb.login("C2")
 s, _, h = cb.get("/Charity/Campaigns"); now_id = re.findall(r'id="drive-(\d+)"', h)[0]
@@ -327,22 +328,22 @@ s, u, h = cb.post(f"/Charity/Campaigns?handler=Save&id={now_id}", {"startsOn": D
 check("campaign ends today", "msg=saved" in u)
 s, _, h = Client().get("/Child/K-0005"); open5 = items_of(h)
 check("hold note says the campaign ends today", "الحملة تنتهي في " + D(0) in h)
-s, u, h = Client().post("/Child/K-0005", {"Scope": "some", "ItemIds": open5[:1], "Method": "Self", "DonorName": "y", "DonorPhone": "0790000010"})
-check("hold ends with the campaign's last day", "/p/" in u and D(0) + " 23:59" in h)
+s, u, h = Client().post("/Child/K-0005", {"Scope": "some", "ItemIds": open5[:1], "Method": "Self", "DonorName": "y", "DonorPhone": "3135550010"})
+check("hold ends with the campaign's last day", "/p/" in u and D(0) + " 11:59 PM" in h)
 pid = re.search(r'/Charity/Pledge/(\d+)', cb.get("/Charity/Pledges")[2]).group(1)
-s, _, h = cb.get(f"/Charity/Pledge/{pid}"); check("charity can WhatsApp a donor", "wa.me/96279" in h)
+s, _, h = cb.get(f"/Charity/Pledge/{pid}"); check("charity can WhatsApp a donor", "wa.me/131355" in h)
 
 # ---------- charity dashboard: days left and donors to remind ----------
 s, _, h = cb.get("/Charity/Index")
 check("dashboard says the campaign's last day is today", 'id="campaign-left"' in h and "آخر يوم اليوم" in h)
-check("dashboard lists donors whose deadline is close", 'id="due-soon"' in h and "K-0005" in h.split('id="due-soon"')[1].split("</div>\n}")[0] and "wa.me/96279" in h)
+check("dashboard lists donors whose deadline is close", 'id="due-soon"' in h and "K-0005" in h.split('id="due-soon"')[1].split("</div>\n}")[0] and "wa.me/131355" in h)
 
 # ---------- campaign report ----------
 s, _, h = cb.get(f"/Charity/Report?drive={now_id}")
-check("report shows the campaign's numbers, children and open donors", s == 200 and 'id="report-summary"' in h and "K-0005" in h and 'id="report-open"' in h and "0790000010" in h)
+check("report shows the campaign's numbers, children and open donors", s == 200 and 'id="report-summary"' in h and "K-0005" in h and 'id="report-open"' in h and "3135550010" in h)
 s, _, h = cb.get(f"/Charity/Report?drive={now_id}&handler=Csv")
 check("report downloads for Excel", h.startswith("\ufeff") and "K-0005" in h and "هاتف المتبرع" in h)
-s, _, h = other.get(f"/Charity/Report?drive={now_id}"); check("other charity can't see the report", "K-0005" not in h and "0790000010" not in h)
+s, _, h = other.get(f"/Charity/Report?drive={now_id}"); check("other charity can't see the report", "K-0005" not in h and "3135550010" not in h)
 
 # ---------- children list search ----------
 s, _, h = ck.get("/Charity/Kids?q=9"); body = h.split('id="kids-filter"')[1]
@@ -363,9 +364,9 @@ check("earlier campaign stays as history", 'id="kiswa-history"' in h)
 
 # ---------- admin manages accounts ----------
 s, _, h = ad.get("/Admin/Stores"); s4id = re.search(r'/Admin/EditStore/(\d+)">S4', h).group(1)
-s, u, h = ad.post(f"/Admin/EditStore/{s4id}", {"name": "متجر تجربة", "area": "إربد", "phone": "0790000777", "Sells": ["men"], "SellsOther": ""})
-check("admin edits a store", "msg=saved" in u and 'value="0790000777"' in h)
-s, u, h = ad.post(f"/Admin/EditStore/{s4id}", {"name": "", "area": "إربد", "phone": "0790000777", "Sells": ["men"]})
+s, u, h = ad.post(f"/Admin/EditStore/{s4id}", {"name": "متجر تجربة", "area": "إربد", "phone": "3135550777", "Sells": ["men"], "SellsOther": ""})
+check("admin edits a store", "msg=saved" in u and 'value="3135550777"' in h)
+s, u, h = ad.post(f"/Admin/EditStore/{s4id}", {"name": "", "area": "إربد", "phone": "3135550777", "Sells": ["men"]})
 check("edit checks the name", "msg=saved" not in u and "اكتب الاسم" in h)
 s, u, h = ad.post(f"/Admin/EditStore/{s4id}?handler=Active", {"active": "false"}, page=f"/Admin/EditStore/{s4id}")
 check("admin stops a store", "msg=off" in u)
@@ -436,9 +437,9 @@ if DB:
     def expire(code): db.execute("UPDATE Pledges SET ExpiresAt = '2020-01-01 00:00:00' WHERE Code = ?", (code,)); db.commit()
     # A money pledge whose hold ran out: its pieces go to another donor, and the charity can't take money for it.
     dm = Client(); s, _, h = dm.get("/Child/K-0002"); k2open = items_of(h)
-    s, u, h = dm.post("/Child/K-0002", {"Scope": "some", "ItemIds": k2open[:1], "Method": "Money", "DonorName": "m", "DonorPhone": "0790000020"})
+    s, u, h = dm.post("/Child/K-0002", {"Scope": "some", "ItemIds": k2open[:1], "Method": "Money", "DonorName": "m", "DonorPhone": "3135550020"})
     mcode = pledge_code(h); expire(mcode)
-    s, u, h = Client().post("/Child/K-0002", {"Scope": "some", "ItemIds": k2open[:1], "Method": "Self", "DonorName": "n", "DonorPhone": "0790000021"})
+    s, u, h = Client().post("/Child/K-0002", {"Scope": "some", "ItemIds": k2open[:1], "Method": "Self", "DonorName": "n", "DonorPhone": "3135550021"})
     check("a run-out hold's piece goes to the next donor", "/p/" in u)
     mid = db.execute("SELECT Id FROM Pledges WHERE Code = ?", (mcode,)).fetchone()[0]
     s, _, h = ck.get(f"/Charity/Pledge/{mid}"); check("no money button for a pledge holding nothing", 'id="money-nothing-held"' in h and "handler=Money" not in h)

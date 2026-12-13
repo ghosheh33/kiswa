@@ -7,17 +7,17 @@ public static class Labels
     /// <summary>Clothing types. SizeFrom groups pieces sized alike (tops, trousers, shoes); every piece still gets its own size.</summary>
     public static readonly ItemType[] ItemTypes =
     {
-        new("shirt", "قميص أو بلوزة", "Shirt or blouse", 8, "shirt"),
-        new("trousers", "بنطال", "Trousers", 10, "pants"),
-        new("dress", "فستان", "Dress", 15, "shirt"),
-        new("jacket", "جاكيت شتوي", "Winter jacket", 20, "shirt"),
-        new("sweater", "كنزة صوف", "Wool sweater", 10, "shirt"),
-        new("pyjamas", "بيجامة", "Pyjamas", 8, "shirt"),
-        new("uniform", "زي مدرسي", "School uniform", 15, "shirt"),
-        new("shoes", "حذاء", "Shoes", 15, "shoe"),
-        new("socks", "جوارب (3 أزواج)", "Socks (3 pairs)", 3, "shoe"),
-        new("underwear", "ملابس داخلية", "Underwear set", 6, "pants"),
-        new("other", "أخرى", "Other", 10, "shirt"),
+        new("shirt", "قميص أو بلوزة", "Shirt or blouse", 12, "shirt"),
+        new("trousers", "بنطال", "Pants", 15, "pants"),
+        new("dress", "فستان", "Dress", 20, "shirt"),
+        new("jacket", "جاكيت شتوي", "Winter jacket", 35, "shirt"),
+        new("sweater", "كنزة صوف", "Wool sweater", 15, "shirt"),
+        new("pyjamas", "بيجامة", "Pajamas", 12, "shirt"),
+        new("uniform", "زي مدرسي", "School uniform", 25, "shirt"),
+        new("shoes", "حذاء", "Shoes", 25, "shoe"),
+        new("socks", "جوارب (3 أزواج)", "Socks (3 pairs)", 5, "shoe"),
+        new("underwear", "ملابس داخلية", "Underwear set", 10, "pants"),
+        new("other", "أخرى", "Other", 15, "shirt"),
     };
 
     public record StoreCategory(string Key, string Ar, string En);
@@ -116,15 +116,16 @@ public static class Labels
         _ => m.ToString()
     };
 
-    static readonly TimeZoneInfo? Amman = FindAmman();
-    static TimeZoneInfo? FindAmman() { try { return TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"); } catch { return null; } }
+    /// <summary>The app's local time zone: US Eastern time.</summary>
+    static readonly TimeZoneInfo? Zone = FindZone();
+    static TimeZoneInfo? FindZone() { try { return TimeZoneInfo.FindSystemTimeZoneById("America/New_York"); } catch { return null; } }
 
-    public static DateTime ToAmman(DateTime utc) => Amman is null ? utc.AddHours(3) : TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Amman);
-    public static DateTime AmmanToUtc(DateTime local) => Amman is null ? local.AddHours(-3) : TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), Amman);
-    /// <summary>Today's date in Amman.</summary>
-    public static DateOnly Today() => DateOnly.FromDateTime(ToAmman(DateTime.UtcNow));
+    public static DateTime ToLocal(DateTime utc) => Zone is null ? utc.AddHours(-5) : TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zone);
+    public static DateTime LocalToUtc(DateTime local) => Zone is null ? local.AddHours(5) : TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), Zone);
+    /// <summary>Today's date in US Eastern time.</summary>
+    public static DateOnly Today() => DateOnly.FromDateTime(ToLocal(DateTime.UtcNow));
 
-    /// <summary>Amman time, for display.</summary>
-    public static string Time(DateTime? utc) => utc is null ? "" : ToAmman(utc.Value).ToString("yyyy-MM-dd HH:mm");
+    /// <summary>US Eastern time, for display.</summary>
+    public static string Time(DateTime? utc) => utc is null ? "" : ToLocal(utc.Value).ToString("yyyy-MM-dd h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
     public static string Date(DateOnly d) => d.ToString("yyyy-MM-dd");
 }
