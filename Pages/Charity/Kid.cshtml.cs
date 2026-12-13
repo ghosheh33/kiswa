@@ -24,6 +24,7 @@ public class KidModel(AppDb db, Lang L) : PageModel
 
     public async Task<IActionResult> OnGetAsync(int id, bool added = false, string? msg = null)
     {
+        await Pledges.ReleaseExpiredAsync(db);
         Added = added;
         Message = msg switch
         {
@@ -69,7 +70,7 @@ public class KidModel(AppDb db, Lang L) : PageModel
         Kid.DriveId = drive.Id;
         Kid.Campaign = drive.Kind;
         if (copy)
-            foreach (var i in before.DistinctBy(i => (i.Type, i.CustomName)))
+            foreach (var i in before)
                 Kid.Items.Add(new NeedItem
                 {
                     DriveId = drive.Id, Type = i.Type, CustomName = i.CustomName, Notes = i.Notes, Price = i.Price,

@@ -6,6 +6,7 @@
         <h1 class="h5 fw-bold">@L.T("دخول الجمعيات والمتاجر", "Charity and store sign-in")</h1>
         <p class="small text-muted">@L.T("المتبرعون لا يحتاجون حساباً: يتابعون مساهمتهم من الرابط الخاص الذي يصلهم.", "Donors don't need an account: they follow their pledge from the private link they get.")</p>
         <div class="privacy-note mb-3"><span class="ms">badge</span><span>@L.T("حسابات التجربة: C1 و C2 للجمعيات، S1 و S2 و S3 للمتاجر، ADMIN لإدارة المنصة.", "Demo accounts: C1 and C2 for charities, S1, S2 and S3 for stores, ADMIN for the platform admin.")</span></div>
+        @if (Model.Locked) { <div class="alert alert-warning py-2" id="account-locked">@L.T($"محاولات خاطئة كثيرة لهذا الحساب. حاول بعد {Kiswa.Services.LoginThrottle.LockFor.Minutes} دقيقة.", $"Too many wrong tries for this account. Try again in {Kiswa.Services.LoginThrottle.LockFor.Minutes} minutes.")</div> }
         @if (Model.Stopped) { <div class="alert alert-warning py-2" id="account-stopped">@L.T("أوقفت إدارة المنصة هذا الحساب. تواصل معها لإعادة تفعيله.", "The platform admin has stopped this account. Contact them to turn it back on.")</div> }
         @if (Model.Error) { <div class="alert alert-danger py-2">@L.T("رمز الحساب أو كلمة المرور غير صحيحة.", "The account code or password is wrong.")</div> }
         <form method="post">

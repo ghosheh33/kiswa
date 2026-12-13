@@ -19,16 +19,19 @@ public static class Pledges
     public static bool Open(Child c) => c.Drive is null || c.Drive.IsOpen(Labels.Today());
 
     /// <summary>
-    /// Gives back items that a donor reserved but never moved forward, once the hold has run out.
-    /// Items that were paid for, sent by a store or already inspected are never released here.
+    /// Gives back items that a donor reserved but never moved forward, once the hold has run out, and pieces that failed
+    /// the check and were never exchanged in the fresh hold given at the rejection.
+    /// Items that were paid for, sent by a store or accepted are never released here, nor a rejected piece of a money
+    /// pledge: the charity bought that one with the donor's money and exchanges it itself.
     /// </summary>
     public static async Task<int> ReleaseExpiredAsync(AppDb db)
     {
         var now = DateTime.UtcNow;
         var expired = await db.Items
-            .Where(i => i.Status == ItemStatus.Reserved && i.Pledge != null && i.Pledge.ExpiresAt < now)
+            .Where(i => i.Pledge != null && i.Pledge.ExpiresAt < now
+                && (i.Status == ItemStatus.Reserved || (i.Status == ItemStatus.Rejected && i.Pledge.Method != Method.Money)))
             .ToListAsync();
-        foreach (var i in expired) { i.Status = ItemStatus.Available; i.PledgeId = null; }
+        foreach (var i in expired) { i.Status = ItemStatus.Available; i.PledgeId = null; i.RejectReason = null; }
         if (expired.Count > 0) await db.SaveChangesAsync();
         return expired.Count;
     }

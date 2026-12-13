@@ -78,7 +78,12 @@ public class KidsModel(AppDb db, Lang L) : PageModel
             child.Items.Add(new NeedItem { DriveId = drive.Id, Type = key, CustomName = key == Labels.Other ? Clean(otherName, 40) : null, Size = SizeOf(key)!, Price = t.Price });
         }
         db.Children.Add(child);
-        await db.SaveChangesAsync();
+        // Two charities registering at the same moment can pick the same next code; the unique index refuses the second, so take the next one.
+        for (var tries = 1; ; tries++)
+        {
+            try { await db.SaveChangesAsync(); break; }
+            catch (DbUpdateException) when (tries < 5) { child.Code = await NextCode(); }
+        }
         return RedirectToPage("/Charity/Kid", new { id = child.Id, added = true });
     }
 

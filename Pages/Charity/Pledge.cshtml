@@ -34,7 +34,11 @@
         }
         @if (p.Method == Method.Money)
         {
-            if (p.MoneyReceivedAt is null && p.CancelledAt is null)
+            if (p.MoneyReceivedAt is null && p.CancelledAt is null && !p.Items.Any(i => i.Status == ItemStatus.Reserved))
+            {
+                <div class="mt-2 small text-danger" id="money-nothing-held">@L.T("انتهى الحجز وعادت القطع متاحة، فلا تستلم مبلغاً عن هذه المساهمة.", "The hold ran out and the pieces went back to donors, so don't take money for this pledge.")</div>
+            }
+            else if (p.MoneyReceivedAt is null && p.CancelledAt is null)
             {
                 <form method="post" asp-page-handler="Money" class="mt-2"><button class="btn btn-brand btn-sm">@L.T($"استلمنا المبلغ ({L.Money(p.Items.Sum(i => i.Price))})", $"We received the money ({L.Money(p.Items.Sum(i => i.Price))})")</button></form>
             }

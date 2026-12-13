@@ -29,7 +29,7 @@ A working web app (ASP.NET Core 8, EF Core with SQLite, QRCoder, Bootstrap) with
 - Multiple charities and stores, each seeing only their own children and orders.
 - Public impact page: children fully clothed, pieces delivered, pass rate, average days to complete, results by campaign and by way of giving.
 - Demo data so judges can try every path in a few minutes, shown in English when the interface is in English.
-- 173 automated end-to-end checks in both languages.
+- 185 automated end-to-end checks in both languages.
 
 ## How judges sign in
 Open the live link: https://kiswa-o30y.onrender.com (the free server sleeps when idle, so the first visit can take about a minute). Donor pages need no account. To see the charity and store sides, press **Sign in** and use code **C1** (a charity) or **S3** (a partner store), password **kiswa2026**. These are demo accounts with demo data only.

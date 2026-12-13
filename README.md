@@ -70,8 +70,8 @@ Outside Development the demo password comes from the `DemoPassword` setting, and
 - No names, photos or personal data of children anywhere in the app.
 - Donor name and phone are seen only by the charity and the chosen store.
 - Invoices are stored outside the web root, checked by type and content, capped at 5 MB, and open only for the charity and the store on that pledge.
-- Passwords stored as salted PBKDF2 hashes; failed sign-ins are slowed down.
+- Passwords stored as salted PBKDF2 hashes; failed sign-ins are slowed down, and after 5 wrong tries an account code is locked for 15 minutes.
 
 ## Tests
 
-`tests/kiswa_smoke.py` runs 173 end-to-end checks (start the app on a fresh database, then `python3 tests/kiswa_smoke.py http://127.0.0.1:5021`) in Arabic and English: reservation and no duplicates, all three ways to give, store sending with invoice, inspection accept and reject, completion, access between charities and stores, invoice validation, campaigns (no overlap, holds end with the campaign), child details, store Other goods, phone contact, account management and passwords, the campaign report, search, suggested sizes, and the language switch.
+`tests/kiswa_smoke.py` runs 185 end-to-end checks (start the app on a fresh database, then `python3 tests/kiswa_smoke.py http://127.0.0.1:5021 kiswa.db`; the database file is optional and lets the last checks make a hold run out) in Arabic and English: reservation and no duplicates, all three ways to give, store sending with invoice, inspection accept and reject, completion, access between charities and stores, invoice validation, campaigns (no overlap, holds end with the campaign), child details, store Other goods, phone contact, account management and passwords, the campaign report, search, suggested sizes, and the language switch.

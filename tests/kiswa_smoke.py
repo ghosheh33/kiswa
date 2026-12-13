@@ -1,5 +1,7 @@
 import re, sys, uuid, http.cookiejar, urllib.request, urllib.parse, urllib.error
 B = sys.argv[1]
+# Optional: the app's database file, for checks that need a hold to run out (they move its end into the past).
+DB = sys.argv[2] if len(sys.argv) > 2 else None
 fails = 0
 def check(name, cond):
     global fails
@@ -252,7 +254,7 @@ s, _, h = ad.get("/Admin/Index"); check("admin panel uses the control panel shel
 s, _, h = c.get("/Charity/Index"); check("charity panel uses the control panel shell", "dash-shell" in h)
 ad.get("/lang/ar?back=/")
 s, u, h = ad.post("/Admin/Charities", {"Name": "جمعية تجربة", "NameEn": "Test Society", "Area": "عمّان", "Password": "short"})
-check("short password refused", "C3" not in h and "8" in h)
+check("short password refused", "added=" not in u and "أحرف على الأقل" in h)  # not "C3" in h: the random form token can contain it
 s, u, h = ad.post("/Admin/Charities", {"Name": "جمعية تجربة", "NameEn": "Test Society", "Area": "عمّان", "Password": "newpass123"})
 check("charity needs a phone", "added=" not in u and "هاتف الجمعية" in h)
 s, u, h = ad.post("/Admin/Charities", {"Name": "جمعية تجربة", "NameEn": "Test Society", "Area": "عمّان", "Phone": "0790000199", "Password": "newpass123"})
@@ -396,4 +398,57 @@ s, u, _ = other_session.get("/Charity/Index"); check("its other sessions are sig
 s, u, _ = Client().login("C2", "brandnew123"); check("the new password works", "/Charity" in u)
 s, u, _ = Client().get("/Password"); check("password page needs sign-in", "/Login" in u)
 s, u, _ = ad.get("/Password"); check("admin has no password page", "/Password" not in u or s != 200)
+
+# ---------- regressions: logic bugs found in review ----------
+s, u, h = ad.post("/Admin/Charities", {"Name": "س", "Area": "ع", "Phone": "-------", "Password": "newpass123"})
+check("a phone needs digits", "added=" not in u)
+s, u, h = Client().post("/Child/K-0002", {"Scope": "all", "Method": "Self", "DonorName": "z", "DonorPhone": "+ - - - - -"})
+check("donor phone needs digits", "/p/" not in u)
+s, _, h = ad.get("/Admin/Stores"); s5id = re.search(r'/Admin/EditStore/(\d+)">S5', h).group(1)
+ad.post(f"/Admin/EditStore/{s5id}?handler=Password", {"password": "spaced123 "}, page=f"/Admin/EditStore/{s5id}")
+s, u, _ = Client().login("S5", "spaced123 "); check("a password ending in a space works", "/Store" in u)
+s, u, _ = Client().login("S5", "spaced123"); check("and must be typed with its space", "/Store" not in u)
+# K-0008: the charity removes every piece; donors no longer see an empty card.
+s, _, h = ck.get("/Charity/Kids"); k8 = re.search(r'/Charity/Kid/(\d+)">K-0008', h).group(1)
+s, _, h = ck.get(f"/Charity/Kid/{k8}")
+for iid in re.findall(r'name="itemId" value="(\d+)" />\s*<button class="btn btn-outline-secondary', h):
+    ck.post(f"/Charity/Kid/{k8}?handler=Remove", {"itemId": iid}, page=f"/Charity/Kid/{k8}")
+s, _, h = Client().get("/Children"); check("a child with no pieces isn't offered to donors", "K-0008" not in h and "K-0004" in h)
+# K-0004 needs two pairs of socks: both are copied into the next campaign.
+s, _, h = ck.get("/Charity/Kids"); k4 = re.search(r'/Charity/Kid/(\d+)">K-0004', h).group(1)
+ck.post(f"/Charity/Kid/{k4}?handler=AddItem", {"type": "socks", "size": "EU 24", "notes": "", "price": ""}, page=f"/Charity/Kid/{k4}")
+s, _, h = ck.get(f"/Charity/Kid/{k4}"); n_before = h.split('id="kiswa-history"')[0].split('id="child-info"')[0].count("<tr>") - 1
+nxt4 = re.search(r'name="driveId"[^>]*>\s*<option value="(\d+)"', h).group(1)
+s, u, h = ck.post(f"/Charity/Kid/{k4}?handler=Drive", {"driveId": nxt4, "copy": "true"}, page=f"/Charity/Kid/{k4}")
+n_after = h.split('id="kiswa-history"')[0].split('id="child-info"')[0].count("<tr>") - 1
+check(f"copy keeps two pieces of a kind ({n_before} → {n_after})", n_before == 5 and n_after == 5 and h.split('id="kiswa-history"')[0].count("EU 25") == 2)
+# Guessing: a few typos don't lock, too many do, even sent at once, and the right password waits too.
+for i in range(3): Client().login("C1", f"typo{i}")
+s, u, _ = Client().login("C1", "kiswa2026"); check("a few typos don't lock the account", "/Charity" in u)
+import concurrent.futures
+with concurrent.futures.ThreadPoolExecutor(20) as ex: list(ex.map(lambda i: Client().login("S5", f"guess{i}"), range(20)))
+s, u, h = Client().login("S5", "spaced123 ")
+check("many guesses at once lock the account", "/Store" not in u and 'id="account-locked"' in h)
+
+if DB:
+    import sqlite3
+    db = sqlite3.connect(DB)
+    def expire(code): db.execute("UPDATE Pledges SET ExpiresAt = '2020-01-01 00:00:00' WHERE Code = ?", (code,)); db.commit()
+    # A money pledge whose hold ran out: its pieces go to another donor, and the charity can't take money for it.
+    dm = Client(); s, _, h = dm.get("/Child/K-0002"); k2open = items_of(h)
+    s, u, h = dm.post("/Child/K-0002", {"Scope": "some", "ItemIds": k2open[:1], "Method": "Money", "DonorName": "m", "DonorPhone": "0790000020"})
+    mcode = pledge_code(h); expire(mcode)
+    s, u, h = Client().post("/Child/K-0002", {"Scope": "some", "ItemIds": k2open[:1], "Method": "Self", "DonorName": "n", "DonorPhone": "0790000021"})
+    check("a run-out hold's piece goes to the next donor", "/p/" in u)
+    mid = db.execute("SELECT Id FROM Pledges WHERE Code = ?", (mcode,)).fetchone()[0]
+    s, _, h = ck.get(f"/Charity/Pledge/{mid}"); check("no money button for a pledge holding nothing", 'id="money-nothing-held"' in h and "handler=Money" not in h)
+    s, _, h = ck.post(f"/Charity/Pledge/{mid}?handler=Money", {}, page=f"/Charity/Pledge/{mid}")
+    check("charity can't record money for it", db.execute("SELECT MoneyReceivedAt FROM Pledges WHERE Id = ?", (mid,)).fetchone()[0] is None)
+    # A piece that failed the check and was never exchanged goes back to donors once its fresh hold runs out.
+    s, _, h = ck.get("/Charity/Pledges"); rp = re.search(r'/Charity/Pledge/(\d+)', h)
+    rj = db.execute("SELECT i.Id, p.Code, p.ExpiresAt FROM Items i JOIN Pledges p ON p.Id = i.PledgeId WHERE i.Status = 5 AND p.Method != 0").fetchone()
+    expire(rj[1]); Client().get("/Children")
+    check("a rejected piece nobody exchanged goes back to donors", db.execute("SELECT Status FROM Items WHERE Id = ?", (rj[0],)).fetchone()[0] == 0)
+else:
+    print("SKIP hold run-out checks (pass the database file as a second argument)")
 print("FAILS", fails)
