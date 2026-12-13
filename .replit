@@ -1,0 +1,19 @@
+run = "dotnet run --project Kiswa.csproj --environment Development --urls http://0.0.0.0:5000"
+entrypoint = "Program.cs"
+hidden = ["bin", "obj", "out"]
+
+[nix]
+channel = "stable-24_05"
+
+[env]
+DOTNET_CLI_TELEMETRY_OPTOUT = "1"
+DOTNET_NOLOGO = "1"
+
+[deployment]
+build = ["sh", "-c", "dotnet publish Kiswa.csproj -c Release -o out"]
+run = ["sh", "-c", "cd out && dotnet Kiswa.dll --urls http://0.0.0.0:5000 --DemoPassword=kiswa2026"]
+deploymentTarget = "cloudrun"
+
+[[ports]]
+localPort = 5000
+externalPort = 80

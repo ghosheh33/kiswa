@@ -1,0 +1,6 @@
+<ul class="nav nav-pills mb-4 no-print">
+    <li class="nav-item"><a class="nav-link" asp-page="/Charity/Index">@L.T("لوحة الجمعية", "Dashboard")</a></li>
+    <li class="nav-item"><a class="nav-link" asp-page="/Charity/Kids">@L.T("الأطفال والاحتياجات", "Children and needs")</a></li>
+    <li class="nav-item"><a class="nav-link" asp-page="/Charity/Pledges">@L.T("المساهمات والفحص", "Pledges and checks")</a></li>
+    <li class="nav-item ms-auto align-self-center small text-muted">@L.T(User.Identity?.Name ?? "", User.FindFirst("name_en")?.Value ?? User.Identity?.Name ?? "")</li>
+</ul>

@@ -1,0 +1,104 @@
+namespace Kiswa.Data;
+
+/// <summary>Demo data so the app tells its story on first run. Demo accounts are listed in README.</summary>
+public static class Seed
+{
+    /// <summary>English for the demo data only, so judges can follow the demo in English.</summary>
+    public static readonly Dictionary<string, string> English = new()
+    {
+        ["ماركا"] = "Marka", ["الزرقاء"] = "Zarqa", ["طبربور"] = "Tabarbour",
+        ["لون غامق"] = "Dark colour", ["كم طويل"] = "Long sleeves", ["حذاء رياضي"] = "Sports shoes",
+        ["مقاس الخصر 32"] = "Waist 32", ["المقاس أصغر من المطلوب"] = "Smaller than the size asked for",
+        ["فاعل خير"] = "An anonymous donor", ["عائلة أبو سامي"] = "The Abu Sami family", ["أم يوسف"] = "Umm Yousef",
+        ["مجموعة صديقات"] = "A group of friends", ["متبرع تجريبي"] = "Demo donor",
+        ["الوصي والهاتف في ملف الجمعية"] = "Guardian and phone are in the charity's file",
+    };
+
+    public static void Run(AppDb db, string demoPassword)
+    {
+        if (db.Charities.Any()) return;
+        var hash = Security.HashPin(demoPassword);
+
+        var amal = new Charity { Code = "C1", Name = "جمعية الأمل لرعاية الأيتام", NameEn = "Al-Amal Orphan Care Society", Area = "ماركا", PasswordHash = hash };
+        var basma = new Charity { Code = "C2", Name = "جمعية بسمة للأيتام", NameEn = "Basma Orphans Society", Area = "الزرقاء", PasswordHash = hash };
+        db.Charities.AddRange(amal, basma);
+
+        var anaqa = new Store { Code = "S1", Name = "متجر الأناقة لملابس الأطفال", NameEn = "Al-Anaqa Kids Wear", Area = "ماركا",
+            Sells = "shirt,trousers,dress,jacket,sweater,pyjamas,uniform,socks,underwear", PasswordHash = hash };
+        var khutwa = new Store { Code = "S2", Name = "أحذية الخطوة", NameEn = "Al-Khutwa Shoes", Area = "طبربور", Sells = "shoes,socks", PasswordHash = hash };
+        var beit = new Store { Code = "S3", Name = "بيت الطفل", NameEn = "Beit Al-Tifl", Area = "الزرقاء",
+            Sells = "shirt,trousers,dress,jacket,sweater,pyjamas,uniform,shoes,socks,underwear", PasswordHash = hash };
+        db.Stores.AddRange(anaqa, khutwa, beit);
+        db.SaveChanges();
+
+        var n = 0;
+        Child Kid(Charity c, Gender g, string age, Campaign camp, string shirt, string pants, string shoe, params (string Type, string? Notes)[] items)
+        {
+            n++;
+            var child = new Child
+            {
+                CharityId = c.Id, Code = $"K-{n:D4}", Gender = g, AgeBand = age, Campaign = camp,
+                ShirtSize = shirt, PantsSize = pants, ShoeSize = shoe, CreatedAt = DateTime.UtcNow.AddDays(-12),
+                PrivateNote = "الوصي والهاتف في ملف الجمعية"
+            };
+            foreach (var (type, notes) in items)
+            {
+                var t = Labels.Type(type)!;
+                var size = t.SizeFrom switch { "pants" => pants, "shoe" => shoe, _ => shirt };
+                child.Items.Add(new NeedItem { Type = type, Size = size, Notes = notes, Price = t.Price });
+            }
+            db.Children.Add(child);
+            return child;
+        }
+
+        var k1 = Kid(amal, Gender.Boy, "8-10", Campaign.Eid, "10Y", "10Y", "EU 33", ("shirt", null), ("trousers", "لون غامق"), ("shoes", null), ("socks", null));
+        var k2 = Kid(amal, Gender.Girl, "5-7", Campaign.Eid, "6Y", "6Y", "EU 28", ("dress", "كم طويل"), ("shoes", null), ("socks", null), ("underwear", null));
+        var k3 = Kid(amal, Gender.Boy, "11-13", Campaign.Winter, "12Y", "12Y", "EU 36", ("jacket", null), ("sweater", null), ("trousers", null), ("shoes", null));
+        Kid(amal, Gender.Girl, "2-4", Campaign.Winter, "3Y", "3Y", "EU 24", ("jacket", null), ("sweater", null), ("pyjamas", null), ("socks", null));
+        var k5 = Kid(basma, Gender.Boy, "14-17", Campaign.School, "16Y", "مقاس الخصر 32", "EU 41", ("uniform", null), ("shoes", "حذاء رياضي"), ("socks", null));
+        Kid(basma, Gender.Girl, "8-10", Campaign.School, "9Y", "9Y", "EU 31", ("uniform", null), ("shoes", null), ("shirt", null));
+        Kid(basma, Gender.Boy, "5-7", Campaign.Eid, "6Y", "6Y", "EU 29", ("shirt", null), ("trousers", null), ("shoes", null));
+        Kid(amal, Gender.Girl, "11-13", Campaign.Eid, "12Y", "12Y", "EU 35", ("dress", null), ("shoes", null));
+        db.SaveChanges();
+
+        Pledge P(Child c, Method m, string donor, bool full, int daysAgo, Store? store = null) => new()
+        {
+            Code = Security.NewPledgeCode(), Token = Security.NewToken(), ChildId = c.Id, Method = m, FullSponsorship = full,
+            DonorName = donor, DonorPhone = "07XXXXXXXX", StoreId = store?.Id,
+            CreatedAt = DateTime.UtcNow.AddDays(-daysAgo), ExpiresAt = DateTime.UtcNow.AddDays(-daysAgo) + TimeSpan.FromDays(7)
+        };
+        void Link(Pledge p, IEnumerable<NeedItem> items, ItemStatus st)
+        {
+            foreach (var i in items) { i.Pledge = p; i.Status = st; if (st == ItemStatus.Accepted) i.AcceptedAt = DateTime.UtcNow.AddDays(-2); }
+        }
+        void Passed(Pledge p, IEnumerable<NeedItem> items)
+        {
+            foreach (var i in items) db.Inspections.Add(new Inspection { NeedItem = i, PledgeId = p.Id, IsNew = true, SizeMatches = true, HasInvoice = true, Accepted = true, At = DateTime.UtcNow.AddDays(-2) });
+        }
+
+        // K-0001: fully sponsored with money, bought by the charity and checked: complete.
+        var p1 = P(k1, Method.Money, "عائلة أبو سامي", true, 9);
+        p1.MoneyReceivedAt = DateTime.UtcNow.AddDays(-8);
+        // K-0002: dress bought by the donor, shoes on their way from a partner store.
+        var p2 = P(k2, Method.Self, "أم يوسف", false, 6);
+        var p3 = P(k2, Method.Store, "فاعل خير", false, 2, khutwa);
+        p3.StoreSentAt = DateTime.UtcNow.AddHours(-20); p3.InvoiceBy = "store"; p3.InvoiceTotal = 14.5m; p3.InvoiceAt = p3.StoreSentAt;
+        // K-0003: a donor took two pieces; the sweater was the wrong size.
+        var p4 = P(k3, Method.Self, "مجموعة صديقات", false, 3);
+        // K-0005: money promised, not received yet.
+        var p5 = P(k5, Method.Money, "فاعل خير", false, 1);
+        db.Pledges.AddRange(p1, p2, p3, p4, p5);
+        db.SaveChanges();
+
+        Link(p1, k1.Items, ItemStatus.Accepted); Passed(p1, k1.Items);
+        var dress = k2.Items.Single(i => i.Type == "dress"); Link(p2, new[] { dress }, ItemStatus.Accepted); Passed(p2, new[] { dress });
+        Link(p3, k2.Items.Where(i => i.Type == "shoes"), ItemStatus.Sent);
+        Link(p4, k3.Items.Where(i => i.Type == "jacket"), ItemStatus.Reserved);
+        var sweater = k3.Items.Single(i => i.Type == "sweater");
+        Link(p4, new[] { sweater }, ItemStatus.Rejected);
+        sweater.RejectReason = "المقاس أصغر من المطلوب";
+        db.Inspections.Add(new Inspection { NeedItem = sweater, PledgeId = p4.Id, IsNew = true, SizeMatches = false, HasInvoice = true, Accepted = false, Reason = sweater.RejectReason });
+        Link(p5, k5.Items.Where(i => i.Type is "uniform" or "shoes"), ItemStatus.Reserved);
+        db.SaveChanges();
+    }
+}

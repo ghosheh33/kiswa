@@ -1,0 +1,75 @@
+@page
+@model ChildrenModel
+@{ ViewData["Title"] = L.T("اكسُ طفلاً", "Clothe a child"); }
+
+<h1 class="h3 fw-bold">@L.T("اختر طفلاً واكسُه", "Choose a child to clothe")</h1>
+<p class="text-muted">@L.T("يظهر رمز الطفل وعمره التقريبي ومقاساته فقط. الأطفال الأبعد عن اكتمال كسوتهم يظهرون أولاً.",
+    "You see only the child's code, age range and sizes. Children furthest from being fully clothed come first.")</p>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-6 col-md-3">
+        <select class="form-select" name="campaign" onchange="this.form.submit()">
+            <option value="">@L.T("كل الحملات", "All campaigns")</option>
+            @foreach (var c in Enum.GetValues<Campaign>()) { <option value="@c" selected="@(Model.Campaign == c)">@L.Campaign(c)</option> }
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <select class="form-select" name="gender" onchange="this.form.submit()">
+            <option value="">@L.T("ولد أو بنت", "Boy or girl")</option>
+            @foreach (var g in Enum.GetValues<Gender>()) { <option value="@g" selected="@(Model.Gender == g)">@L.Gender(g)</option> }
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <select class="form-select" name="age" onchange="this.form.submit()">
+            <option value="">@L.T("كل الأعمار", "All ages")</option>
+            @foreach (var a in Labels.AgeBands) { <option value="@a" selected="@(Model.Age == a)">@a @L.T("سنوات", "years")</option> }
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
+        <select class="form-select" name="charity" onchange="this.form.submit()">
+            <option value="">@L.T("كل الجمعيات", "All charities")</option>
+            @foreach (var c in Model.Charities) { <option value="@c.Id" selected="@(Model.CharityId == c.Id)">@L.Name(c)</option> }
+        </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex align-items-center">
+        <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="complete" value="true" checked="@Model.ShowComplete" onchange="this.form.submit()" /> @L.T("أظهر المكتملين", "Show completed")</label>
+    </div>
+</form>
+
+@if (!Model.Kids.Any())
+{
+    <div class="alert alert-success">@L.T("لا يوجد أطفال ينتظرون في هذا الاختيار. الحمد لله.", "No children waiting in this selection. Alhamdulillah.")</div>
+}
+<div class="row g-3">
+@foreach (var k in Model.Kids)
+{
+    <div class="col-md-6 col-lg-4">
+        <div class="card child-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="code">@k.Code</div>
+                    <div class="meta">@L.Gender(k.Gender) · @k.AgeBand @L.T("سنوات", "years") · @L.Campaign(k.Campaign)</div>
+                </div>
+                @if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت الكسوة", "Fully clothed")</span> }
+            </div>
+            <div class="meta mt-1">🏠 @L.Name(k.Charity) · @L.Content(k.Charity.Area)</div>
+            <div class="my-2 d-flex flex-wrap gap-1">
+                @foreach (var i in k.Items)
+                {
+                    <span class="badge @Labels.StatusClass(i.Status)" title="@L.Status(i.Status)">@L.Type(i.Type)</span>
+                }
+            </div>
+            <div class="progress mb-1" role="progressbar" aria-valuenow="@k.Percent" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:@k.Percent%"></div></div>
+            <div class="meta mb-3">@L.T($"{k.AcceptedCount} من {k.Items.Count} قطع وصلت · {k.OpenCount} مطلوبة الآن", $"{k.AcceptedCount} of {k.Items.Count} pieces received · {k.OpenCount} needed now")</div>
+            @if (k.OpenCount > 0)
+            {
+                <a class="btn btn-brand mt-auto" asp-page="/Child" asp-route-code="@k.Code">@L.T("اكسُ هذا الطفل", "Clothe this child")</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-brand mt-auto" asp-page="/Child" asp-route-code="@k.Code">@L.T("تابع كسوته", "Follow progress")</a>
+            }
+        </div>
+    </div>
+}
+</div>

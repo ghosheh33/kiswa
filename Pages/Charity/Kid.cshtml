@@ -1,0 +1,57 @@
+@page "{id:int}"
+@model Kiswa.Pages.CharityArea.KidModel
+@{ ViewData["Title"] = Model.Kid?.Code ?? ""; }
+<partial name="_Nav" />
+
+@if (Model.Kid is null) { <div class="alert alert-warning">@L.T("لا يوجد طفل بهذا الرقم في جمعيتك.", "No child with this number in your charity.")</div> return; }
+@{ var k = Model.Kid; }
+@if (Model.Added) { <div class="alert alert-success">@L.T($"سُجّل الطفل برمز {k.Code}، وصار يظهر للمتبرعين.", $"The child is registered as {k.Code} and is now visible to donors.")</div> }
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-0">@k.Code</h1>
+        <div class="muted-meta">@L.Gender(k.Gender) · @k.AgeBand · @L.Campaign(k.Campaign) · @L.T("مقاسات", "sizes"): <span dir="ltr">@L.Content(k.ShirtSize) / @L.Content(k.PantsSize) / @k.ShoeSize</span></div>
+        @if (k.PrivateNote is not null) { <div class="small">🔒 @L.Content(k.PrivateNote)</div> }
+    </div>
+    <a class="btn btn-outline-brand btn-sm" asp-page="/Child" asp-route-code="@k.Code" target="_blank">@L.T("كما يراه المتبرع", "As donors see it")</a>
+</div>
+
+<div class="card p-0 mb-4">
+<table class="table mb-0">
+    <thead><tr><th>@L.T("القطعة", "Piece")</th><th>@L.T("المقاس", "Size")</th><th>@L.T("السعر التقريبي", "Est. price")</th><th>@L.T("الحالة", "Status")</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var i in k.Items)
+    {
+        <tr>
+            <td>@L.Type(i.Type)@if (i.Notes is not null) { <div class="muted-meta">@L.Content(i.Notes)</div> }</td>
+            <td dir="ltr">@L.Content(i.Size)</td>
+            <td>@L.Money(i.Price)</td>
+            <td><span class="badge @Labels.StatusClass(i.Status)">@L.Status(i.Status)</span>
+                @if (i.Pledge is not null) { <a class="small ms-1" dir="ltr" asp-page="/Charity/Pledge" asp-route-id="@i.PledgeId">@i.Pledge.Code</a> }
+                @if (i.RejectReason is not null) { <div class="small text-danger">@L.Content(i.RejectReason)</div> }</td>
+            <td class="text-end">
+                @if (i.Status == ItemStatus.Available)
+                {
+                    <form method="post" asp-page-handler="Remove" class="d-inline"><input type="hidden" name="itemId" value="@i.Id" />
+                        <button class="btn btn-outline-secondary btn-sm">@L.T("احذف", "Remove")</button></form>
+                }
+                else if (i.Status is ItemStatus.Reserved or ItemStatus.Rejected)
+                {
+                    <form method="post" asp-page-handler="Release" class="d-inline"><input type="hidden" name="itemId" value="@i.Id" />
+                        <button class="btn btn-outline-danger btn-sm" title="@L.T("إن لم يتابع المتبرع", "If the donor doesn't follow through")">@L.T("أعدها متاحة", "Open it again")</button></form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+
+<form method="post" asp-page-handler="AddItem" class="card p-3 row g-2 flex-row align-items-end">
+    <h2 class="h6 fw-bold">@L.T("أضف قطعة", "Add a piece")</h2>
+    <div class="col-md-3"><label class="small">@L.T("النوع", "Type")</label><select class="form-select" name="type">@foreach (var t in Labels.ItemTypes) { <option value="@t.Key">@L.Type(t.Key)</option> }</select></div>
+    <div class="col-md-2"><label class="small">@L.T("المقاس (فارغ = مقاس الطفل)", "Size (empty = child's size)")</label><input class="form-control" name="size" maxlength="20" dir="ltr" /></div>
+    <div class="col-md-3"><label class="small">@L.T("ملاحظة للمتبرع", "Note for the donor")</label><input class="form-control" name="notes" maxlength="100" /></div>
+    <div class="col-md-2"><label class="small">@L.T("السعر التقريبي", "Est. price")</label><input class="form-control" name="price" type="number" min="1" max="999" dir="ltr" /></div>
+    <div class="col-md-2"><button class="btn btn-brand w-100">@L.T("أضف", "Add")</button></div>
+</form>

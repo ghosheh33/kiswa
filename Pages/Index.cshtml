@@ -1,0 +1,41 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = L.T("الرئيسية", "Home"); }
+
+<section class="hero mb-4">
+    <h1 class="fw-bold mb-2">@L.T("كسوة", "Kiswa") <span class="accent">@L.T("لكل يتيم كسوته كاملة", "every orphan, fully clothed")</span></h1>
+    <p class="lead mb-3">@L.T(
+        "الجمعية تسجّل مقاسات كل طفل واحتياجه برمز بدل اسمه. أنت تتكفّل بكسوته كاملة أو بقطعة واحدة، بالمال أو من متجر مشارك أو بشرائها بنفسك، والجمعية تفحص كل قطعة قبل أن تُحسب.",
+        "The charity lists each child's sizes and needs under a code, never a name. You clothe a whole child or give a single piece, by money, through a partner store or by buying it yourself, and the charity checks every piece before it counts.")</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light fw-bold" asp-page="/Children">@L.T("اختر طفلاً واكسُه", "Choose a child to clothe")</a>
+        <a class="btn btn-outline-light" asp-page="/Impact">@L.T("شاهد الأثر", "See the impact")</a>
+    </div>
+</section>
+
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.Complete / @Model.Children</div><div>@L.T("طفل اكتملت كسوته", "children fully clothed")</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.ItemsAccepted</div><div>@L.T("قطعة وصلت وفُحصت", "pieces received and checked")</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.ItemsNeeded</div><div>@L.T("قطعة ما زالت مطلوبة", "pieces still needed")</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.Donors</div><div>@L.T("مساهمة متبرع", "donor pledges")</div></div></div>
+</div>
+
+<h2 class="h4 fw-bold mb-3">@L.T("كيف تعمل كسوة", "How Kiswa works")</h2>
+<div class="row g-3">
+    <div class="col-md-3"><div class="card p-3 h-100">
+        <h3 class="h6 fw-bold">@L.T("١. الجمعية تسجّل", "1. The charity lists")</h3>
+        <p class="mb-0 small">@L.T("كل طفل برمز مثل K-0007، مع مقاساته وقائمة القطع التي يحتاجها. لا اسم ولا صورة.", "Each child gets a code like K-0007, with sizes and a list of pieces needed. No name, no photo.")</p>
+    </div></div>
+    <div class="col-md-3"><div class="card p-3 h-100">
+        <h3 class="h6 fw-bold">@L.T("٢. تختار حجم مساهمتك", "2. You choose how much")</h3>
+        <p class="mb-0 small">@L.T("تتكفّل بالكسوة كاملة أو بقطعة واحدة أو أكثر. القطع التي تختارها تُحجز لك فلا يكررها غيرك.", "Clothe the whole child, or take one piece or more. What you choose is held for you, so nobody duplicates it.")</p>
+    </div></div>
+    <div class="col-md-3"><div class="card p-3 h-100">
+        <h3 class="h6 fw-bold">@L.T("٣. ثلاث طرق للتوفير", "3. Three ways to provide")</h3>
+        <p class="mb-0 small">@L.T("تبرّع بالمبلغ للجمعية، أو اطلبها من متجر مشارك يرسلها مع الفاتورة، أو اشترها بنفسك وسلّمها.", "Give the money to the charity, order from a partner store that sends it with the invoice, or buy it yourself and hand it in.")</p>
+    </div></div>
+    <div class="col-md-3"><div class="card p-3 h-100">
+        <h3 class="h6 fw-bold">@L.T("٤. فحص ثم اكتمال", "4. Checked, then complete")</h3>
+        <p class="mb-0 small">@L.T("الجمعية تفحص كل قطعة: جديدة، بالمقاس الصحيح، ومعها فاتورة. عندها فقط تُحسب، وتتابع أنت حالتها.", "The charity checks every piece: new, the right size, with an invoice. Only then does it count, and you can follow it.")</p>
+    </div></div>
+</div>

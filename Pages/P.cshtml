@@ -1,0 +1,130 @@
+@page "/p/{token}"
+@model PModel
+@inject QrService Qr
+@{ ViewData["Title"] = L.T("متابعة كسوتك", "Your pledge"); }
+
+<div class="row justify-content-center"><div class="col-lg-8">
+@if (Model.Pledge is null)
+{
+    <div class="alert alert-warning">@L.T("رابط المتابعة غير معروف.", "We don't know this tracking link.")</div>
+}
+else
+{
+    var p = Model.Pledge;
+    var k = p.Child;
+    var pending = p.Items.Where(i => i.Status is not (ItemStatus.Accepted)).ToList();
+    if (Model.Fresh)
+    {
+        <div class="alert alert-success">
+            <strong>@L.T($"جزاك الله خيراً، {L.Content(p.DonorName)}.", $"Thank you, {L.Content(p.DonorName)}.")</strong>
+            @L.T("حجزنا هذه القطع لك. احفظ رابط هذه الصفحة لتتابع كسوة الطفل.", "These pieces are held for you. Keep this page's link to follow the child's clothing.")
+            @if (Model.Missed > 0) { <div>@L.T($"سبقك متبرع آخر إلى {Model.Missed} من القطع التي اخترتها.", $"Another donor took {Model.Missed} of the pieces you chose just before you.")</div> }
+        </div>
+    }
+    @if (Model.Message is not null) { <div class="alert alert-info">@Model.Message</div> }
+    @if (Model.Error is not null) { <div class="alert alert-danger">@Model.Error</div> }
+
+    <div class="card p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between gap-3">
+            <div>
+                <div class="muted-meta">@L.T("رمز مساهمتك", "Your pledge code")</div>
+                <div class="pledge-code" dir="ltr">@p.Code</div>
+                <div class="muted-meta">@L.T("للطفل", "For child") <a asp-page="/Child" asp-route-code="@k.Code">@k.Code</a> · @L.Campaign(k.Campaign) · 🏠 @L.Name(k.Charity) · @L.Content(k.Charity.Area)</div>
+                <div class="mt-2"><span class="badge text-bg-light">@L.Method(p.Method)</span>
+                    @if (p.FullSponsorship) { <span class="badge text-bg-warning">@L.T("كسوة كاملة", "Full outfit")</span> }
+                    @if (p.CancelledAt is not null) { <span class="badge text-bg-secondary">@L.T("أُلغيت", "Cancelled")</span> }</div>
+            </div>
+            <img src="@Qr.DataUri(p.Code, 4)" alt="@L.T("رمز المساهمة", "Pledge code")" width="120" height="120" />
+        </div>
+        <hr />
+        <div class="progress mb-1"><div class="progress-bar" style="width:@k.Percent%"></div></div>
+        <div class="muted-meta">@(k.Complete
+            ? L.T("اكتملت كسوة هذا الطفل بالكامل. جزاك الله خيراً.", "This child is now fully clothed. Thank you.")
+            : L.T($"اكتملت {k.Percent}٪ من كسوة الطفل", $"The child is {k.Percent}% clothed"))</div>
+    </div>
+
+    <div class="card p-0 mb-3">
+        <table class="table mb-0">
+            <thead><tr><th>@L.T("قطعتك", "Your piece")</th><th>@L.T("المقاس", "Size")</th><th>@L.T("الحالة", "Status")</th></tr></thead>
+            <tbody>
+            @foreach (var i in p.Items)
+            {
+                <tr>
+                    <td>@L.Type(i.Type)@if (i.Notes is not null) { <div class="muted-meta">@L.Content(i.Notes)</div> }</td>
+                    <td dir="ltr" class="text-center">@L.Content(i.Size)</td>
+                    <td><span class="badge @Labels.StatusClass(i.Status)">@L.Status(i.Status)</span>
+                        @if (i.Status == ItemStatus.Rejected && i.RejectReason is not null)
+                        {
+                            <div class="small text-danger">@L.Content(i.RejectReason). @L.T("يمكنك استبدالها وتسليمها مرة أخرى.", "You can exchange it and hand it in again.")</div>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!p.Items.Any())
+            {
+                <tr><td colspan="3" class="text-muted">@L.T("لا توجد قطع محجوزة في هذه المساهمة الآن.", "No pieces are held in this pledge now.")</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    @if (p.CancelledAt is null && pending.Any())
+    {
+        <div class="card p-4 mb-3">
+            <h2 class="h6 fw-bold">@L.T("الخطوة التالية", "What happens next")</h2>
+            @if (p.Method == Method.Money)
+            {
+                <p class="mb-1">@L.T($"المبلغ: نحو {p.Items.Where(i => i.Status != ItemStatus.Accepted).Sum(i => i.Price)} دينار.", $"Amount: about {p.Items.Where(i => i.Status != ItemStatus.Accepted).Sum(i => i.Price)} JOD.")</p>
+                @if (p.MoneyReceivedAt is null)
+                {
+                    <p class="mb-0">@L.T($"تتواصل معك {L.Name(k.Charity)} على رقمك لاستلام المبلغ نقداً في مقرّها أو بتحويل تعطيك تفاصيله. كسوة لا تستلم أي مبلغ.",
+                        $"{L.Name(k.Charity)} will call you to receive the money in cash at its office, or by a transfer it gives you the details for. Kiswa never handles money.")</p>
+                }
+                else
+                {
+                    <p class="mb-0">✅ @L.T($"استلمت الجمعية المبلغ في {Labels.Time(p.MoneyReceivedAt)}، وهي تشتري القطع وتفحصها.", $"The charity received the money at {Labels.Time(p.MoneyReceivedAt)}. It is buying and checking the pieces.")</p>
+                }
+            }
+            else if (p.Method == Method.Store && p.Store is not null)
+            {
+                @if (p.StoreSentAt is null)
+                {
+                    <p class="mb-0">@L.T($"تواصل مع {L.Name(p.Store)} في {L.Content(p.Store.Area)} وأعطهم رمزك {p.Code}. تدفع للمتجر مباشرة، وهو يجهّز القطع بالمقاسات أعلاه ويرسلها للجمعية مع الفاتورة.",
+                        $"Contact {L.Name(p.Store)} in {L.Content(p.Store.Area)} and give them your code {p.Code}. You pay the store directly; it prepares the pieces in the sizes above and sends them to the charity with the invoice.")</p>
+                }
+                else
+                {
+                    <p class="mb-0">🚚 @L.T($"أرسل المتجر القطع للجمعية مع الفاتورة في {Labels.Time(p.StoreSentAt)}. تفحصها الجمعية الآن.", $"The store sent the pieces to the charity with the invoice at {Labels.Time(p.StoreSentAt)}. The charity is checking them now.")</p>
+                }
+            }
+            else if (p.Method == Method.Self)
+            {
+                <ol class="mb-3">
+                    <li>@L.T("اشترِ قطعاً جديدة بالمقاسات المكتوبة أعلاه، واحتفظ بالفاتورة.", "Buy new pieces in the sizes above and keep the invoice.")</li>
+                    <li>@L.T("ارفع صورة الفاتورة هنا، وهذا يمدّد حجز القطع لك.", "Upload a photo of the invoice here. That also extends your hold.")</li>
+                    <li>@L.T($"سلّم القطع والفاتورة إلى {L.Name(k.Charity)} في {L.Content(k.Charity.Area)}، مع رمزك {p.Code}.", $"Hand the pieces and invoice to {L.Name(k.Charity)} in {L.Content(k.Charity.Area)}, with your code {p.Code}.")</li>
+                </ol>
+                @if (p.InvoiceFile is not null)
+                {
+                    <p class="small text-success">✅ @L.T($"رفعت الفاتورة في {Labels.Time(p.InvoiceAt)}.", $"You uploaded the invoice at {Labels.Time(p.InvoiceAt)}.")</p>
+                }
+                <form method="post" asp-page-handler="Invoice" enctype="multipart/form-data" class="row g-2 align-items-end">
+                    <div class="col-sm-6"><label class="form-label small">@L.T("صورة الفاتورة أو PDF", "Invoice photo or PDF")</label><input class="form-control" type="file" name="file" accept=".jpg,.jpeg,.png,.pdf" required /></div>
+                    <div class="col-sm-3"><label class="form-label small">@L.T("المجموع (دينار)", "Total (JOD)")</label><input class="form-control" type="number" step="0.01" min="0" name="total" dir="ltr" /></div>
+                    <div class="col-sm-3"><button class="btn btn-brand w-100">@L.T("ارفع الفاتورة", "Upload invoice")</button></div>
+                </form>
+            }
+            @if (p.Items.Any(i => i.Status == ItemStatus.Reserved))
+            {
+                <p class="small text-muted mt-3 mb-0">@L.T($"القطع المحجوزة لك محفوظة حتى {Labels.Time(p.ExpiresAt)}.", $"The pieces held for you are kept until {Labels.Time(p.ExpiresAt)}.")</p>
+            }
+        </div>
+        @if (p.Items.Any(i => i.Status == ItemStatus.Reserved))
+        {
+            <form method="post" asp-page-handler="Cancel" class="text-end" onsubmit="return confirm('@L.T("هل تريد إلغاء حجز القطع؟", "Release the pieces held for you?")')">
+                <button class="btn btn-link text-danger btn-sm">@L.T("لن أستطيع توفيرها، أعدها لغيري", "I can't provide them, open them for others")</button>
+            </form>
+        }
+    }
+}
+</div></div>

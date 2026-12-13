@@ -1,0 +1,55 @@
+@page
+@model Kiswa.Pages.CharityArea.IndexModel
+@{ ViewData["Title"] = L.T("لوحة الجمعية", "Charity dashboard"); }
+<partial name="_Nav" />
+
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.Complete / @Model.Kids</div><div>@L.T("طفل اكتملت كسوته", "children fully clothed")</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.Needed</div><div>@L.T("قطعة بلا متبرع", "pieces with no donor yet")</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.Held</div><div>@L.T("قطعة في الطريق", "pieces on their way")</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.ToCheck.Count</div><div>@L.T("مساهمة تنتظر الفحص", "pledges to check")</div></div></div>
+</div>
+
+<form method="post" asp-page-handler="Find" class="card p-3 mb-4 row g-2 flex-row align-items-end">
+    <div class="col-sm-8">
+        <label class="small fw-bold" for="code">@L.T("وصلتك قطع؟ اكتب رمز المساهمة الذي يحمله المتبرع أو المتجر", "Pieces arrived? Type the pledge code the donor or store brings")</label>
+        <input class="form-control" id="code" name="code" placeholder="KS-7Q4M2" dir="ltr" required />
+        @if (Model.FindError is not null) { <div class="text-danger small mt-1">@Model.FindError</div> }
+    </div>
+    <div class="col-sm-4"><button class="btn btn-brand w-100">@L.T("افتح المساهمة", "Open pledge")</button></div>
+</form>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <h2 class="h6 fw-bold">@L.T("تنتظر الاستلام والفحص", "Waiting to be received and checked")</h2>
+        @if (!Model.ToCheck.Any()) { <p class="text-muted small">@L.T("لا شيء الآن.", "Nothing right now.")</p> }
+        @foreach (var p in Model.ToCheck)
+        {
+            <a class="card p-3 mb-2 text-decoration-none text-body" asp-page="/Charity/Pledge" asp-route-id="@p.Id">
+                <div class="d-flex justify-content-between"><b dir="ltr">@p.Code</b><span class="badge text-bg-light">@L.Method(p.Method)</span></div>
+                <div class="muted-meta">@p.Child.Code · @string.Join(L.T("، ", ", "), p.Items.Select(i => L.Type(i.Type)))@(p.Store is null ? "" : " · " + L.Name(p.Store))</div>
+            </a>
+        }
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h6 fw-bold">@L.T("مبالغ وعد بها متبرعون، تواصل معهم لاستلامها", "Money promised by donors: contact them to collect it")</h2>
+        @if (!Model.MoneyToCollect.Any()) { <p class="text-muted small">@L.T("لا شيء الآن.", "Nothing right now.")</p> }
+        @foreach (var p in Model.MoneyToCollect)
+        {
+            <a class="card p-3 mb-2 text-decoration-none text-body" asp-page="/Charity/Pledge" asp-route-id="@p.Id">
+                <div class="d-flex justify-content-between"><b>@L.Content(p.DonorName)</b><span dir="ltr">@p.DonorPhone</span></div>
+                <div class="muted-meta">@p.Child.Code · @L.Money(p.Items.Sum(i => i.Price)) · @L.T("الحجز حتى", "held until") @Labels.Time(p.ExpiresAt)</div>
+            </a>
+        }
+        @if (Model.Rejected.Any())
+        {
+            <h2 class="h6 fw-bold mt-3 text-danger">@L.T("قطع لم تجتز الفحص", "Pieces that didn't pass the check")</h2>
+            @foreach (var i in Model.Rejected)
+            {
+                <a class="card p-3 mb-2 text-decoration-none text-body" asp-page="/Charity/Pledge" asp-route-id="@i.PledgeId">
+                    <b>@i.Child.Code · @L.Type(i.Type)</b> <span class="muted-meta">@L.Content(i.RejectReason)</span>
+                </a>
+            }
+        }
+    </div>
+</div>

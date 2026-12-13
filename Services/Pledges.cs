@@ -1,0 +1,45 @@
+using Kiswa.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace Kiswa.Services;
+
+public static class Pledges
+{
+    /// <summary>How long a donor's reservation is held before the items go back to other donors.</summary>
+    public static readonly TimeSpan HoldFor = TimeSpan.FromDays(7);
+
+    /// <summary>
+    /// Gives back items that a donor reserved but never moved forward, once the hold has run out.
+    /// Items that were paid for, sent by a store or already inspected are never released here.
+    /// </summary>
+    public static async Task<int> ReleaseExpiredAsync(AppDb db)
+    {
+        var now = DateTime.UtcNow;
+        var expired = await db.Items
+            .Where(i => i.Status == ItemStatus.Reserved && i.Pledge != null && i.Pledge.ExpiresAt < now)
+            .ToListAsync();
+        foreach (var i in expired) { i.Status = ItemStatus.Available; i.PledgeId = null; }
+        if (expired.Count > 0) await db.SaveChangesAsync();
+        return expired.Count;
+    }
+
+    /// <summary>
+    /// Reserves each requested item only if it is still available, one statement per item,
+    /// so two donors can never reserve the same piece. Returns the ids actually reserved.
+    /// </summary>
+    public static async Task<List<int>> ReserveAsync(AppDb db, int pledgeId, int childId, IEnumerable<int> itemIds)
+    {
+        var won = new List<int>();
+        foreach (var id in itemIds.Distinct())
+        {
+            var n = await db.Items
+                .Where(i => i.Id == id && i.ChildId == childId && i.Status == ItemStatus.Available)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(i => i.Status, ItemStatus.Reserved)
+                    .SetProperty(i => i.PledgeId, pledgeId)
+                    .SetProperty(i => i.RejectReason, (string?)null));
+            if (n == 1) won.Add(id);
+        }
+        return won;
+    }
+}

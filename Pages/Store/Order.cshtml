@@ -1,0 +1,43 @@
+@page "{id:int}"
+@model Kiswa.Pages.StoreArea.OrderModel
+@{ ViewData["Title"] = Model.Pledge?.Code ?? ""; var p = Model.Pledge!; }
+<partial name="_Nav" />
+@if (Model.Message is not null) { <div class="alert alert-success">@Model.Message</div> }
+@if (Model.Error is not null) { <div class="alert alert-danger">@Model.Error</div> }
+
+<div class="card p-3 mb-3">
+    <div class="pledge-code" dir="ltr">@p.Code</div>
+    <div>@p.Child.Code · @L.Gender(p.Child.Gender) @p.Child.AgeBand · @L.Campaign(p.Child.Campaign)</div>
+    <div class="mt-2"><b>@L.T("المتبرع", "Donor"):</b> @L.Content(p.DonorName) · <span dir="ltr">@p.DonorPhone</span></div>
+    <div><b>@L.T("التسليم إلى", "Deliver to"):</b> @L.Name(p.Child.Charity) · @L.Content(p.Child.Charity.Area)</div>
+    <div class="small text-muted mt-1">@L.T("الأسعار التقديرية", "Estimated prices"): @L.Money(p.Items.Sum(i => i.Price))</div>
+</div>
+
+<h2 class="h6 fw-bold">@L.T("القطع", "Pieces")</h2>
+<ul class="list-group mb-3">
+    @foreach (var i in p.Items)
+    {
+        <li class="list-group-item d-flex justify-content-between">
+            <span>@L.Type(i.Type) · <span dir="ltr">@L.Content(i.Size)</span>@if (i.Notes is not null) { <span class="muted-meta"> · @L.Content(i.Notes)</span> }</span>
+            <span class="badge @Labels.StatusClass(i.Status)">@L.Status(i.Status)</span>
+        </li>
+    }
+</ul>
+
+@if (p.CancelledAt is null && p.Items.Any(i => i.Status == ItemStatus.Reserved))
+{
+    <form method="post" asp-page-handler="Sent" enctype="multipart/form-data" class="card p-3">
+        <div class="fw-bold mb-2">@L.T("أرسلت القطع إلى الجمعية", "I sent the pieces to the charity")</div>
+        <label class="form-label small">@L.T("صورة الفاتورة أو PDF (حتى 5 ميغابايت)", "Invoice photo or PDF (up to 5 MB)")</label>
+        <input class="form-control mb-2" type="file" name="file" accept=".jpg,.jpeg,.png,.pdf" required />
+        <label class="form-label small">@L.T("مجموع الفاتورة بالدينار", "Invoice total in JOD")</label>
+        <input class="form-control mb-3" style="max-width:10rem" type="number" step="0.01" min="0.01" name="total" dir="ltr" required />
+        <button class="btn btn-brand">@L.T("سجّل الإرسال", "Mark as sent")</button>
+    </form>
+}
+else if (p.StoreSentAt is not null)
+{
+    <div class="alert alert-info">@L.T("أُرسل", "Sent") <span dir="ltr">@Labels.Time(p.StoreSentAt)</span>
+        @if (p.InvoiceTotal is not null) { <span>· @L.Money(p.InvoiceTotal.Value)</span> }
+        @if (p.InvoiceFile is not null) { <a asp-page-handler="Invoice" asp-route-id="@p.Id" target="_blank">@L.T("الفاتورة", "Invoice")</a> }</div>
+}

@@ -1,0 +1,54 @@
+@page
+@model Kiswa.Pages.CharityArea.KidsModel
+@{ ViewData["Title"] = L.T("الأطفال والاحتياجات", "Children and needs"); }
+<partial name="_Nav" />
+
+<div class="card p-3 mb-4">
+    <h2 class="h6 fw-bold">@L.T("تسجيل طفل", "Register a child")</h2>
+    <p class="small text-muted mb-2">@L.T("لا تكتب اسم الطفل هنا. يحصل على رمز تلقائياً، ولا يظهر للمتبرعين إلا الرمز والمقاسات.",
+        "Don't write the child's name here. The child gets a code automatically, and donors only see the code and sizes.")</p>
+    @if (Model.Error is not null) { <div class="alert alert-danger py-2 small">@Model.Error</div> }
+    <form method="post" asp-page-handler="Add">
+        <div class="row g-2 mb-2">
+            <div class="col-6 col-md-2"><label class="small">@L.T("ولد أو بنت", "Boy or girl")</label>
+                <select class="form-select" name="gender">@foreach (var g in Enum.GetValues<Gender>()) { <option value="@g">@L.Gender(g)</option> }</select></div>
+            <div class="col-6 col-md-2"><label class="small">@L.T("العمر", "Age")</label>
+                <select class="form-select" name="age">@foreach (var a in Labels.AgeBands) { <option value="@a">@a</option> }</select></div>
+            <div class="col-12 col-md-2"><label class="small">@L.T("الحملة", "Campaign")</label>
+                <select class="form-select" name="campaign">@foreach (var c in Enum.GetValues<Campaign>()) { <option value="@c">@L.Campaign(c)</option> }</select></div>
+            <div class="col-4 col-md-2"><label class="small">@L.T("مقاس الملابس العلوية", "Top size")</label><input class="form-control" name="shirt" maxlength="20" placeholder="10Y" dir="ltr" /></div>
+            <div class="col-4 col-md-2"><label class="small">@L.T("مقاس البنطال", "Trouser size")</label><input class="form-control" name="pants" maxlength="20" placeholder="10Y" dir="ltr" /></div>
+            <div class="col-4 col-md-2"><label class="small">@L.T("مقاس الحذاء", "Shoe size")</label><input class="form-control" name="shoe" maxlength="20" placeholder="EU 33" dir="ltr" /></div>
+        </div>
+        <div class="small mb-1">@L.T("القطع المطلوبة:", "Pieces needed:")</div>
+        <div class="d-flex flex-wrap gap-3 mb-2">
+            @foreach (var t in Labels.ItemTypes)
+            {
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="types" value="@t.Key" /> @L.Type(t.Key)</label>
+            }
+        </div>
+        <div class="row g-2 align-items-end">
+            <div class="col-md-9"><label class="small">@L.T("ملاحظة خاصة بالجمعية (لا تظهر لأحد غيرها)", "Private note for the charity (shown to no one else)")</label>
+                <input class="form-control" name="note" maxlength="300" placeholder="@L.T("رقم الملف أو الوصي", "File number or guardian")" /></div>
+            <div class="col-md-3"><button class="btn btn-brand w-100">@L.T("سجّل الطفل", "Register child")</button></div>
+        </div>
+    </form>
+</div>
+
+<div class="card p-0">
+<table class="table mb-0">
+    <thead><tr><th>@L.T("الرمز", "Code")</th><th>@L.T("الطفل", "Child")</th><th>@L.T("الحملة", "Campaign")</th><th>@L.T("الاكتمال", "Progress")</th><th>@L.T("ملاحظة خاصة", "Private note")</th></tr></thead>
+    <tbody>
+    @foreach (var k in Model.Kids)
+    {
+        <tr>
+            <td><a class="fw-bold" asp-page="/Charity/Kid" asp-route-id="@k.Id">@k.Code</a></td>
+            <td>@L.Gender(k.Gender) · @k.AgeBand</td>
+            <td>@L.Campaign(k.Campaign)</td>
+            <td style="min-width:9rem">@if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت", "Complete")</span> } else { <div class="progress"><div class="progress-bar" style="width:@k.Percent%"></div></div><div class="muted-meta">@L.T($"{k.AcceptedCount} من {k.Items.Count}", $"{k.AcceptedCount} of {k.Items.Count}")</div> }</td>
+            <td class="small">@L.Content(k.PrivateNote)</td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

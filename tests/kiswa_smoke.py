@@ -1,0 +1,186 @@
+import re, sys, uuid, http.cookiejar, urllib.request, urllib.parse, urllib.error
+B = sys.argv[1]
+fails = 0
+def check(name, cond):
+    global fails
+    print(("PASS " if cond else "FAIL ") + name); fails += 0 if cond else 1
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k): return None
+
+class Client:
+    def __init__(self):
+        self.cj = http.cookiejar.CookieJar()
+        self.op = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(self.cj))
+    def get(self, p):
+        try:
+            r = self.op.open(B + p); return r.status, r.geturl(), r.read().decode(errors="replace")
+        except urllib.error.HTTPError as e: return e.code, p, ""
+    def token(self, p):
+        _, _, h = self.get(p)
+        return re.search(r'name="__RequestVerificationToken" type="hidden" value="([^"]+)"', h).group(1)
+    def post(self, p, data, page=None, files=None):
+        data = dict(data); data["__RequestVerificationToken"] = self.token(page or p)
+        if files:
+            bnd = uuid.uuid4().hex; body = b""
+            for k, v in data.items():
+                for vv in (v if isinstance(v, list) else [v]):
+                    body += f'--{bnd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{vv}\r\n'.encode()
+            for k, (fn, content) in files.items():
+                body += f'--{bnd}\r\nContent-Disposition: form-data; name="{k}"; filename="{fn}"\r\nContent-Type: application/octet-stream\r\n\r\n'.encode() + content + b"\r\n"
+            body += f"--{bnd}--\r\n".encode()
+            req = urllib.request.Request(B + p, body, {"Content-Type": f"multipart/form-data; boundary={bnd}"})
+        else:
+            req = urllib.request.Request(B + p, urllib.parse.urlencode(data, doseq=True).encode())
+        try:
+            r = self.op.open(req); return r.status, r.geturl(), r.read().decode(errors="replace")
+        except urllib.error.HTTPError as e: return e.code, p, ""
+    def login(self, code, pw="kiswa2026"):
+        return self.post("/Login", {"code": code, "password": pw, "returnUrl": ""})
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 100
+def items_of(h):
+    return re.findall(r'name="ItemIds" value="(\d+)"', h)
+def store_id(h, code_name):
+    m = re.search(r'<option value="(\d+)"[^>]*>[^<]*' + code_name, h); return m.group(1) if m else None
+def pledge_code(h):
+    m = re.search(r'class="pledge-code"[^>]*>\s*(KS-[A-Z0-9]+)', h); return m.group(1) if m else None
+arabic = re.compile(r'[؀-ۿ]')
+def arabic_left(h):
+    body = re.sub(r'<script.*?</script>', '', h, flags=re.S)
+    return [m for m in re.findall(r'>[^<]*<', body) if arabic.search(m) and "العربية" not in m and "كسوة" not in m]
+
+# ---------- Arabic, donor side ----------
+d1, d2 = Client(), Client()
+s, _, h = d1.get("/"); check("home is Arabic RTL", 'dir="rtl"' in h and "اكسُ" in h)
+s, _, h = d1.get("/Children"); check("children list hides complete K-0001", "K-0006" in h and "K-0001" not in h)
+s, _, h = d1.get("/Children?complete=true"); check("show completed includes K-0001", "K-0001" in h)
+s, _, h = d1.get("/Child/K-0006"); ids = items_of(h)
+check("K-0006 has open pieces", len(ids) >= 3)
+s3 = store_id(h, "بيت الطفل"); s2 = store_id(h, "الخطوة")
+check("stores listed in form", s3 is not None and s2 is not None)
+
+s, u, h = d1.post("/Child/K-0006", {"Scope": "some", "ItemIds": [ids[0]], "Method": "Self", "DonorName": "", "DonorPhone": "x"})
+check("validation: name and phone", "/Child/" in u and "اسمك" in h and s == 200 and "/p/" not in u)
+s, u, h = d1.post("/Child/K-0006", {"Scope": "some", "ItemIds": [ids[0]], "Method": "Self", "DonorName": "متبرع اختبار", "DonorPhone": "0790000001"})
+self_url = urllib.parse.urlparse(u).path; self_code = pledge_code(h)
+check("self pledge created and tracked", "/p/" in u and self_code is not None)
+s, u, h = d2.post("/Child/K-0006", {"Scope": "some", "ItemIds": [ids[0]], "Method": "Self", "DonorName": "متبرع ثان", "DonorPhone": "0790000002"})
+check("no duplicate: same piece can't be reserved twice", "/p/" not in u)
+s, u, h = d2.post("/Child/K-0006", {"Scope": "all", "Method": "Store", "StoreId": s2, "DonorName": "متبرع ثان", "DonorPhone": "0790000002"})
+check("store that doesn't sell the type is refused", "/p/" not in u)
+s, u, h = d2.post("/Child/K-0006", {"Scope": "all", "Method": "Store", "StoreId": s3, "DonorName": "متبرع ثان", "DonorPhone": "0790000002"})
+store_url = urllib.parse.urlparse(u).path; store_code = pledge_code(h)
+check("full sponsorship via store takes the rest", "/p/" in u and store_code is not None)
+s, _, h = d1.get("/Child/K-0006"); check("child now has no open pieces", items_of(h) == [])
+
+s, _, h = d1.post(self_url, {"total": "9"}, files={"file": ("a.txt", b"hello")}, page=self_url) if False else (0, 0, "")
+s, _, h = d1.post(self_url + "?handler=Invoice", {"total": "9"}, page=self_url, files={"file": ("a.txt", b"hello")})
+check("invoice: wrong type refused", "JPG" in h)
+s, _, h = d1.post(self_url + "?handler=Invoice", {"total": "9"}, page=self_url, files={"file": ("a.png", b"not a png")})
+check("invoice: fake png refused", "لا يطابق" in h)
+s, _, h = d1.post(self_url + "?handler=Invoice", {"total": "9.5"}, page=self_url, files={"file": ("a.png", PNG)})
+check("invoice: real png accepted", "وصلت الفاتورة" in h)
+
+# ---------- auth scoping ----------
+anon = Client()
+s, u, _ = anon.get("/Charity/Index"); check("anonymous sent to login from charity", "/Login" in u)
+s, u, _ = anon.get("/Store/Index"); check("anonymous sent to login from store", "/Login" in u)
+bad = Client(); s, u, h = bad.login("C1", "wrong"); check("wrong password refused", "/Login" in u and "/Charity" not in u)
+
+# which charity owns K-0006?
+c = Client(); c.login("C1"); s, _, h = c.get("/Charity/Pledges")
+other = Client()
+if self_code not in h:
+    c = Client(); c.login("C2"); s, _, h = c.get("/Charity/Pledges"); other.login("C1")
+else:
+    other.login("C2")
+check("charity sees both pledges", self_code in h and store_code in h)
+pid = lambda code, html: re.search(r'href="/Charity/Pledge/(\d+)"[^>]*>' + code, html).group(1)
+self_pid, store_pid = pid(self_code, h), pid(store_code, h)
+s, _, _ = other.get(f"/Charity/Pledge/{self_pid}"); check("other charity can't open the pledge", s == 404)
+s, u, _ = c.get("/Store/Index"); check("charity can't open store pages", "/Store/Index" not in u or s != 200)
+
+# ---------- store side ----------
+st = Client(); s, u, h = st.login("S3"); s, _, h = st.get("/Store/Index")
+check("store sees its order with donor phone", store_code in h and "0790000002" in h)
+oid = re.search(r'href="/Store/Order/(\d+)"[^>]*>' + store_code, h).group(1)
+s1 = Client(); s1.login("S1"); s, _, _ = s1.get(f"/Store/Order/{oid}"); check("other store can't open the order", s == 404)
+s, _, h = st.post(f"/Store/Order/{oid}?handler=Sent", {"total": ""}, page=f"/Store/Order/{oid}", files={"file": ("i.png", PNG)})
+check("store must give invoice total", "مجموع" in h and "سُجّل الإرسال" not in h)
+s, _, h = st.post(f"/Store/Order/{oid}?handler=Sent", {"total": "42.75"}, page=f"/Store/Order/{oid}", files={"file": ("i.png", PNG)})
+check("store marks sent with invoice", "سُجّل الإرسال" in h)
+s, _, h = st.get(f"/Store/Order/{oid}?handler=Invoice"); check("store can open its invoice", s == 200)
+
+# ---------- charity inspection ----------
+s, _, h = c.get(f"/Charity/Pledge/{store_pid}")
+store_items = re.findall(r'name="itemId" value="(\d+)"', h)
+check("sent pieces ready to check", len(store_items) >= 2)
+s, _, h = c.get(f"/Charity/Pledge/{store_pid}?handler=Invoice"); check("charity opens store invoice", s == 200)
+s, _, h = other.get(f"/Charity/Pledge/{store_pid}?handler=Invoice"); check("other charity can't open invoice", s == 404)
+s, _, h = c.post(f"/Charity/Pledge/{store_pid}?handler=Inspect", {"itemId": store_items[0], "isNew": "true", "sizeOk": "false", "invoiceOk": "true", "reason": ""}, page=f"/Charity/Pledge/{store_pid}")
+check("rejected piece gets an automatic reason", "المقاس غير مطابق" in h)
+for i in store_items[1:]:
+    s, _, h = c.post(f"/Charity/Pledge/{store_pid}?handler=Inspect", {"itemId": i, "isNew": "true", "sizeOk": "true", "invoiceOk": "true"}, page=f"/Charity/Pledge/{store_pid}")
+check("good pieces accepted", "قُبلت القطعة" in h)
+s, _, h = d2.get(store_url); check("donor sees the rejection reason", "المقاس غير مطابق" in h)
+s, _, h = c.get(f"/Charity/Pledge/{self_pid}"); sid = re.findall(r'name="itemId" value="(\d+)"', h)
+check("self piece with invoice can be checked", len(sid) == 1)
+s, _, h = c.post(f"/Charity/Pledge/{self_pid}?handler=Inspect", {"itemId": sid[0], "isNew": "true", "sizeOk": "true", "invoiceOk": "true"}, page=f"/Charity/Pledge/{self_pid}")
+check("self piece accepted, child not complete yet", "قُبلت القطعة" in h and "اكتملت كسوة" not in h)
+s, _, h = c.post(f"/Charity/Pledge/{store_pid}?handler=Inspect", {"itemId": store_items[0], "isNew": "true", "sizeOk": "true", "invoiceOk": "true"}, page=f"/Charity/Pledge/{store_pid}")
+check("exchanged piece accepted and child complete", "اكتملت كسوة الطفل K-0006" in h)
+s, _, h = d1.get("/Children"); check("completed child leaves the list", "K-0006" not in h)
+
+# ---------- money pledge ----------
+cm = Client(); cm.login("C2"); s, _, h = cm.get("/Charity/Index")
+m = re.search(r'href="/Charity/Pledge/(\d+)"', h.split("MoneyToCollect")[-1] if "MoneyToCollect" in h else h)
+s, _, hp = cm.get("/Charity/Pledges"); money_ids = re.findall(r'href="/Charity/Pledge/(\d+)"', hp)
+mp = None; ph = ""
+for i in money_ids:
+    s, _, ph = cm.get(f"/Charity/Pledge/{i}")
+    if "handler=Money" in ph: mp = i; break
+check("money pledge waits for money", mp is not None and 'name="itemId"' not in ph)
+s, _, h = cm.post(f"/Charity/Pledge/{mp}?handler=Money", {}, page=f"/Charity/Pledge/{mp}")
+check("money received unlocks checks", "سُجّل استلام المبلغ" in h and 'name="itemId"' in h)
+
+# ---------- cancel ----------
+s, _, h = d1.get("/Child/K-0007"); k7 = items_of(h)
+s, u, h = d1.post("/Child/K-0007", {"Scope": "some", "ItemIds": k7[:1], "Method": "Self", "DonorName": "Test", "DonorPhone": "0790000003"})
+cu = urllib.parse.urlparse(u).path
+s, _, h = d1.post(cu + "?handler=Cancel", {}, page=cu); check("cancel releases the piece", "عادت متاحة" in h)
+s, _, h = d1.get("/Child/K-0007"); check("released piece open again", k7[0] in items_of(h))
+
+# ---------- charity registers a child ----------
+ck = Client(); ck.login("C1")
+s, _, h = ck.post("/Charity/Kids?handler=Add", {"gender": "Girl", "age": "", "campaign": "Winter"}, page="/Charity/Kids")
+check("register needs age and pieces", "اختر الفئة العمرية" in h)
+s, u, h = ck.post("/Charity/Kids?handler=Add", {"gender": "Girl", "age": "8-10", "campaign": "Winter", "shirt": "9Y", "pants": "9Y", "shoe": "EU 32", "note": "File 77", "types": ["jacket", "shoes"]}, page="/Charity/Kids")
+m = re.search(r'/Charity/Kid/(\d+)', u + h); check("child registered with code K-0009", "K-0009" in h and m is not None)
+kid = m.group(1)
+s, _, h = ck.post(f"/Charity/Kid/{kid}?handler=AddItem", {"type": "socks", "size": "", "notes": "", "price": ""}, page=f"/Charity/Kid/{kid}")
+check("piece added with child's size", h.count("EU 32") >= 2)
+s, _, h = anon.get("/Child/K-0009"); check("donors see the new child without the private note", "K-0009" in h and "File 77" not in h and len(items_of(h)) == 3)
+s, _, h = c.get(f"/Charity/Kid/{kid}"); check("other charity can't open the child", s == 404)
+
+# ---------- English ----------
+e = Client()
+s, u, h = e.get("/lang/en?back=/Children"); check("switch returns to same page", u.endswith("/Children"))
+check("English is LTR", 'dir="ltr"' in h and 'lang="en"' in h)
+s, u, _ = e.get("/lang/en?back=https://example.com"); check("switch never leaves the site", u.startswith(B))
+for p in ["/", "/Children", "/Child/K-0002", "/Child/K-0003", "/Impact", "/Stores", "/Login"]:
+    s, _, h = e.get(p); left = arabic_left(h); check(f"no Arabic left on {p}", not left)
+    if left: print("   ", left[:5])
+s, _, h = e.post("/Child/K-0007", {"Scope": "some", "ItemIds": k7[:1], "Method": "Self", "DonorName": "", "DonorPhone": ""})
+check("English validation", "name" in h.lower() and not arabic_left(h))
+e.login("C1")
+for p in ["/Charity/Index", "/Charity/Kids", "/Charity/Pledges", f"/Charity/Pledge/{mp}"]:
+    s, _, h = e.get(p); left = arabic_left(h); check(f"no Arabic left on {p}", not left)
+    if left: print("   ", left[:5])
+es = Client(); es.get("/lang/en?back=/"); es.login("S3")
+for p in ["/Store/Index", f"/Store/Order/{oid}"]:
+    s, _, h = es.get(p); left = [x for x in arabic_left(h) if "متبرع" not in x]  # donor names typed in Arabic are data
+    check(f"no Arabic interface left on {p}", not left)
+    if left: print("   ", left[:5])
+s, _, h = e.get("/Impact"); check("impact counts completed children", re.search(r'>\s*2\s*<', h) is not None)
+print("FAILS", fails)

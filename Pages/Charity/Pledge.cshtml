@@ -1,0 +1,86 @@
+@page "{id:int}"
+@model Kiswa.Pages.CharityArea.PledgeModel
+@{ ViewData["Title"] = Model.Pledge?.Code ?? ""; var p = Model.Pledge!; }
+<partial name="_Nav" />
+
+@if (Model.Message is not null) { <div class="alert alert-success">@Model.Message</div> }
+@if (Model.Error is not null) { <div class="alert alert-danger">@Model.Error</div> }
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6"><div class="card p-3 h-100">
+        <div class="pledge-code" dir="ltr">@p.Code</div>
+        <div><a asp-page="/Charity/Kid" asp-route-id="@p.ChildId" class="fw-bold">@p.Child.Code</a> · @L.Campaign(p.Child.Campaign)
+            @if (p.Child.Complete) { <span class="done-ribbon ms-1">@L.T("اكتملت الكسوة", "Fully clothed")</span> }</div>
+        <div class="mt-2"><span class="badge text-bg-light">@L.Method(p.Method)</span>
+            @if (p.FullSponsorship) { <span class="badge text-bg-warning">@L.T("كسوة كاملة", "Full outfit")</span> }
+            @if (p.CancelledAt is not null) { <span class="badge text-bg-secondary">@L.T("أُلغيت", "Cancelled")</span> }</div>
+        <div class="muted-meta mt-2">@L.T("أُنشئت", "Created") <span dir="ltr">@Labels.Time(p.CreatedAt)</span> · @L.T("الحجز حتى", "held until") <span dir="ltr">@Labels.Time(p.ExpiresAt)</span></div>
+    </div></div>
+    <div class="col-md-6"><div class="card p-3 h-100">
+        <div class="small text-muted">@L.T("المتبرع (لا يظهر لأحد غير الجمعية والمتجر المختار)", "Donor (seen only by the charity and the chosen store)")</div>
+        <div class="fw-bold">@L.Content(p.DonorName)</div>
+        <div dir="ltr" class="text-end text-md-start">@p.DonorPhone</div>
+        @if (p.Store is not null) { <div class="mt-2">🏬 @L.Name(p.Store) · @L.Content(p.Store.Area) @if (p.StoreSentAt is not null) { <span class="badge text-bg-info">@L.T("أرسل", "Sent") @Labels.Time(p.StoreSentAt)</span> }</div> }
+        @if (p.InvoiceFile is not null || p.InvoiceTotal is not null)
+        {
+            <div class="mt-2">🧾 @L.T("فاتورة", "Invoice")@(p.InvoiceTotal is null ? "" : $": {L.Money(p.InvoiceTotal.Value)}")
+                @if (p.InvoiceFile is not null) { <a asp-page-handler="Invoice" asp-route-id="@p.Id" target="_blank">@L.T("افتحها", "Open it")</a> }
+                <span class="muted-meta">(@(p.InvoiceBy switch { "store" => L.T("من المتجر", "from the store"), "donor" => L.T("من المتبرع", "from the donor"), _ => L.T("من الجمعية", "from the charity") }))</span></div>
+        }
+        @if (p.Method == Method.Money)
+        {
+            if (p.MoneyReceivedAt is null && p.CancelledAt is null)
+            {
+                <form method="post" asp-page-handler="Money" class="mt-2"><button class="btn btn-brand btn-sm">@L.T($"استلمنا المبلغ ({L.Money(p.Items.Sum(i => i.Price))})", $"We received the money ({L.Money(p.Items.Sum(i => i.Price))})")</button></form>
+            }
+            else if (p.MoneyReceivedAt is not null)
+            {
+                <div class="mt-2 text-success">✅ @L.T("استُلم المبلغ", "Money received") <span dir="ltr">@Labels.Time(p.MoneyReceivedAt)</span></div>
+                <form method="post" asp-page-handler="Invoice" enctype="multipart/form-data" class="d-flex gap-2 mt-2">
+                    <input class="form-control form-control-sm" type="file" name="file" accept=".jpg,.jpeg,.png,.pdf" required />
+                    <input class="form-control form-control-sm" style="max-width:7rem" type="number" step="0.01" name="total" placeholder="@L.T("المجموع", "Total")" dir="ltr" />
+                    <button class="btn btn-outline-brand btn-sm text-nowrap">@L.T("أرفق فاتورة الشراء", "Attach purchase invoice")</button>
+                </form>
+            }
+        }
+    </div></div>
+</div>
+
+<h2 class="h6 fw-bold">@L.T("استلام القطع وفحصها", "Receive and check the pieces")</h2>
+<p class="small text-muted">@L.T("تُقبل القطعة فقط إن كانت جديدة، بالمقاس المطلوب، ومعها فاتورة. وإلا اكتب السبب ليراه المتبرع.",
+    "A piece is accepted only if it's new, the right size and comes with an invoice. Otherwise, write the reason so the donor sees it.")</p>
+@foreach (var i in p.Items)
+{
+    <div class="card p-3 mb-2">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div><b>@L.Type(i.Type)</b> · <span dir="ltr">@L.Content(i.Size)</span>@if (i.Notes is not null) { <span class="muted-meta"> · @L.Content(i.Notes)</span> }</div>
+            <span class="badge @Labels.StatusClass(i.Status) align-self-start">@L.Status(i.Status)</span>
+        </div>
+        @if (i.RejectReason is not null) { <div class="small text-danger">@L.Content(i.RejectReason)</div> }
+        @if (Kiswa.Pages.CharityArea.PledgeModel.CanInspect(p, i))
+        {
+            <form method="post" asp-page-handler="Inspect" class="row g-2 align-items-center mt-1">
+                <input type="hidden" name="itemId" value="@i.Id" />
+                <div class="col-auto"><label class="form-check"><input class="form-check-input" type="checkbox" name="isNew" value="true" /> @L.T("جديدة", "New")</label></div>
+                <div class="col-auto"><label class="form-check"><input class="form-check-input" type="checkbox" name="sizeOk" value="true" /> @L.T("المقاس مطابق", "Right size")</label></div>
+                <div class="col-auto"><label class="form-check"><input class="form-check-input" type="checkbox" name="invoiceOk" value="true" @(p.InvoiceFile is not null ? "checked" : "") /> @L.T("معها فاتورة", "Has invoice")</label></div>
+                <div class="col"><input class="form-control form-control-sm" name="reason" maxlength="200" placeholder="@L.T("السبب إن لم تُقبل", "Reason if not accepted")" /></div>
+                <div class="col-auto"><button class="btn btn-brand btn-sm">@L.T("سجّل الفحص", "Record check")</button></div>
+            </form>
+        }
+        else if (i.Status == ItemStatus.Reserved && p.Method == Method.Money)
+        {
+            <div class="muted-meta">@L.T("بانتظار استلام المبلغ قبل الشراء والفحص.", "Waiting for the money before buying and checking.")</div>
+        }
+    </div>
+}
+@if (p.Inspections.Any())
+{
+    <h2 class="h6 fw-bold mt-3">@L.T("سجل الفحص", "Check history")</h2>
+    <ul class="small">
+        @foreach (var x in p.Inspections.OrderBy(x => x.At))
+        {
+            <li><span dir="ltr">@Labels.Time(x.At)</span> · @L.Type(x.NeedItem.Type): @(x.Accepted ? L.T("قُبلت", "accepted") : L.T("لم تُقبل", "not accepted") + " · " + L.Content(x.Reason))</li>
+        }
+    </ul>
+}

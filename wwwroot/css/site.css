@@ -1,0 +1,28 @@
+:root { --brand: #5b3f8c; --brand-2: #f2b134; --soft: #f6f2fb; }
+body { font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif; background: #faf8fc; }
+.brand-bar { background: var(--brand); }
+.btn-brand { background: var(--brand); color: #fff; }
+.btn-brand:hover, .btn-brand:focus { background: #46306d; color: #fff; }
+.btn-outline-brand { border-color: var(--brand); color: var(--brand); }
+.btn-outline-brand:hover { background: var(--brand); color: #fff; }
+.hero { background: linear-gradient(135deg, var(--brand), #7b5bb0); color: #fff; border-radius: 1rem; padding: 2rem; }
+.hero .accent { color: var(--brand-2); }
+.card { border: 0; border-radius: .9rem; box-shadow: 0 1px 3px rgba(0,0,0,.07); }
+.stat { font-size: 2rem; font-weight: 800; color: var(--brand); }
+.child-card .code { font-size: 1.25rem; font-weight: 800; color: var(--brand); }
+.child-card .meta, .muted-meta { font-size: .85rem; color: #6c757d; }
+.progress { height: .6rem; }
+.progress-bar { background: var(--brand); }
+.done-ribbon { background: #198754; color: #fff; border-radius: .5rem; padding: .1rem .6rem; font-size: .8rem; font-weight: 700; }
+.size-chip { background: var(--soft); border-radius: .5rem; padding: .1rem .5rem; font-size: .85rem; }
+.method-option { border: 2px solid #e3dcef; border-radius: .8rem; padding: .8rem; cursor: pointer; height: 100%; }
+.method-option:has(input:checked) { border-color: var(--brand); background: var(--soft); }
+.pledge-code { font-size: 1.8rem; font-weight: 800; letter-spacing: .15rem; color: var(--brand); }
+.step-dot { width: 1.8rem; height: 1.8rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #dee2e6; font-weight: 700; flex: none; }
+.step-dot.done { background: var(--brand); color: #fff; }
+.lang-switch { border: 1px solid rgba(255,255,255,.5); border-radius: .5rem; padding-inline: .7rem !important; margin-inline-start: .5rem; }
+table td, table th { vertical-align: middle; }
+@media print {
+  body { background: #fff; }
+  .no-print, header, footer { display: none !important; }
+}

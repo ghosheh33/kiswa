@@ -1,0 +1,37 @@
+@page
+@model ImpactModel
+@{ ViewData["Title"] = L.T("الأثر", "Impact"); }
+
+<h1 class="h3 fw-bold">@L.T("أثر كسوة", "Kiswa's impact")</h1>
+<p class="text-muted">@L.T("أرقام مفتوحة للجميع. القطعة لا تُحسب إلا بعد أن تستلمها الجمعية وتفحصها.", "Open numbers for everyone. A piece only counts once the charity has received and checked it.")</p>
+
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.Complete / @Model.Children</div><div>@L.T("طفل اكتملت كسوته", "children fully clothed")</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.PiecesAccepted / @Model.Pieces</div><div>@L.T("قطعة وصلت وفُحصت", "pieces received and checked")</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@(Model.Inspected == 0 ? "–" : $"{100 * Model.Passed / Model.Inspected}%")</div><div>@L.T("من القطع اجتازت الفحص", "of pieces passed the check")</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@(Model.AvgDays?.ToString() ?? "–")</div><div>@L.T("يوم متوسط اكتمال كسوة الطفل", "days on average to clothe a child")</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6"><div class="card p-3 h-100">
+        <h2 class="h6 fw-bold">@L.T("الحملات", "Campaigns")</h2>
+        @foreach (var c in Model.ByCampaign)
+        {
+            var pct = c.Kids == 0 ? 0 : 100 * c.Done / c.Kids;
+            <div class="mb-2">
+                <div class="d-flex justify-content-between small"><span>@L.Campaign(c.Campaign)</span><span>@L.T($"{c.Done} من {c.Kids}", $"{c.Done} of {c.Kids}")</span></div>
+                <div class="progress"><div class="progress-bar" style="width:@pct%"></div></div>
+            </div>
+        }
+    </div></div>
+    <div class="col-md-6"><div class="card p-3 h-100">
+        <h2 class="h6 fw-bold">@L.T("كيف وصلت القطع", "How the pieces arrived")</h2>
+        <ul class="list-unstyled mb-2">
+            @foreach (var m in Enum.GetValues<Method>())
+            {
+                <li class="d-flex justify-content-between"><span>@L.Method(m)</span><b>@Model.ByMethod.GetValueOrDefault(m)</b></li>
+            }
+        </ul>
+        <div class="muted-meta">@L.T($"{Model.Donors} مساهمة · {Model.Stores} متاجر · {Model.Charities} جمعيات", $"{Model.Donors} pledges · {Model.Stores} stores · {Model.Charities} charities")</div>
+    </div></div>
+</div>

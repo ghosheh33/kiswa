@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="@L.Code" dir="@L.Dir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · @L.T("كسوة", "Kiswa")</title>
+    @if (L.En)
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    }
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@{
+    var isCharity = User.IsInRole(Accounts.Charity);
+    var isStore = User.IsInRole(Accounts.Store);
+}
+<header class="no-print">
+    <nav class="navbar navbar-expand-md navbar-dark brand-bar">
+        <div class="container">
+            <a class="navbar-brand fw-bold" asp-page="/Index">🧥 @L.T("كسوة", "Kiswa")</a>
+            <button class="navbar-toggler" type="button" onclick="document.getElementById('nav').classList.toggle('show')" aria-label="@L.T("القائمة", "Menu")">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="nav">
+                <ul class="navbar-nav ms-auto align-items-md-center">
+                    <li class="nav-item"><a class="nav-link" asp-page="/Children">@L.T("اكسُ طفلاً", "Clothe a child")</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-page="/Stores">@L.T("المتاجر المشاركة", "Partner stores")</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-page="/Impact">@L.T("الأثر", "Impact")</a></li>
+                    @if (isCharity)
+                    {
+                        <li class="nav-item"><a class="nav-link fw-bold" asp-page="/Charity/Index">@L.T("لوحة الجمعية", "Charity dashboard")</a></li>
+                    }
+                    else if (isStore)
+                    {
+                        <li class="nav-item"><a class="nav-link fw-bold" asp-page="/Store/Index">@L.T("لوحة المتجر", "Store orders")</a></li>
+                    }
+                    @if (isCharity || isStore)
+                    {
+                        <li class="nav-item">
+                            <form method="post" asp-page="/Login" asp-page-handler="Logout" class="d-inline"><button class="btn btn-link nav-link">@L.T("خروج", "Sign out")</button></form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-page="/Login">@L.T("دخول الجمعيات والمتاجر", "Charity and store sign-in")</a></li>
+                    }
+                    <li class="nav-item">
+                        <a class="nav-link lang-switch" href="/lang/@(L.En ? "ar" : "en")?back=@Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString)"
+                           lang="@(L.En ? "ar" : "en")">@(L.En ? "العربية" : "English")</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+<main class="container py-4">
+    @RenderBody()
+</main>
+<footer class="container pb-4 text-muted small no-print">
+    @L.T("كسوة لا تعرض اسم أي طفل أو صورته أو عنوانه. يظهر للمتبرعين والمتاجر رمز الطفل ومقاساته فقط.",
+        "Kiswa never shows a child's name, photo or address. Donors and stores see only the child's code and sizes.")
+</footer>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

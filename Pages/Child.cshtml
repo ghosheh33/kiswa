@@ -1,0 +1,149 @@
+@page "{code}"
+@model ChildModel
+@{ ViewData["Title"] = Model.Kid?.Code ?? L.T("طفل", "Child"); }
+
+@if (Model.Kid is null)
+{
+    <div class="alert alert-warning">@L.T("لا يوجد طفل بهذا الرمز.", "There's no child with this code.") <a asp-page="/Children">@L.T("ارجع إلى القائمة", "Back to the list")</a>.</div>
+    return;
+}
+@{
+    var k = Model.Kid;
+    var open = k.Items.Where(i => i.Status == ItemStatus.Available).ToList();
+    var openTotal = open.Sum(i => i.Price);
+}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="pledge-code">@k.Code</div>
+                    <div class="muted-meta">@L.Gender(k.Gender) · @k.AgeBand @L.T("سنوات", "years") · @L.Campaign(k.Campaign)</div>
+                    <div class="muted-meta">🏠 @L.Name(k.Charity) · @L.Content(k.Charity.Area)</div>
+                </div>
+                @if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت الكسوة", "Fully clothed")</span> }
+            </div>
+            <div class="d-flex flex-wrap gap-2 my-3">
+                @if (k.ShirtSize is not null) { <span class="size-chip">@L.T("ملابس علوية", "Tops"): <b dir="ltr">@L.Content(k.ShirtSize)</b></span> }
+                @if (k.PantsSize is not null) { <span class="size-chip">@L.T("بنطال", "Trousers"): <b>@L.Content(k.PantsSize)</b></span> }
+                @if (k.ShoeSize is not null) { <span class="size-chip">@L.T("حذاء", "Shoes"): <b dir="ltr">@k.ShoeSize</b></span> }
+            </div>
+            <div class="progress mb-1"><div class="progress-bar" style="width:@k.Percent%"></div></div>
+            <div class="muted-meta">@L.T($"اكتملت {k.Percent}٪ من الكسوة", $"{k.Percent}% clothed")</div>
+        </div>
+
+        <div class="card p-0">
+            <table class="table mb-0">
+                <thead><tr><th>@L.T("القطعة", "Piece")</th><th>@L.T("المقاس", "Size")</th><th>@L.T("الحالة", "Status")</th></tr></thead>
+                <tbody>
+                @foreach (var i in k.Items)
+                {
+                    <tr>
+                        <td>@L.Type(i.Type)@if (i.Notes is not null) { <div class="muted-meta">@L.Content(i.Notes)</div> }</td>
+                        <td dir="ltr" class="text-center">@L.Content(i.Size)</td>
+                        <td><span class="badge @Labels.StatusClass(i.Status)">@L.Status(i.Status)</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+    @if (open.Count == 0)
+    {
+        <div class="alert alert-success">@L.T("كل قطع هذا الطفل تكفّل بها متبرعون. يمكنك اختيار طفل آخر.", "Donors have taken on every piece for this child. You can choose another child.")
+            <a asp-page="/Children">@L.T("أطفال ينتظرون", "Children waiting")</a></div>
+    }
+    else
+    {
+        <form method="post" class="card p-4">
+            <h1 class="h5 fw-bold mb-3">@L.T($"اكسُ الطفل {k.Code}", $"Clothe {k.Code}")</h1>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+            <h2 class="h6 fw-bold">@L.T("١. حجم مساهمتك", "1. How much you'll give")</h2>
+            <div class="row g-2 mb-2">
+                <div class="col-sm-6"><label class="method-option d-block">
+                    <input class="form-check-input me-1" type="radio" name="Scope" value="all" checked="@(Model.Scope == "all")" onchange="pick()" />
+                    <b>@L.T("الكسوة كاملة", "The full outfit")</b>
+                    <div class="muted-meta">@L.T($"كل القطع المتبقية ({open.Count}) · نحو {openTotal} دينار", $"All {open.Count} remaining pieces · about {openTotal} JOD")</div>
+                </label></div>
+                <div class="col-sm-6"><label class="method-option d-block">
+                    <input class="form-check-input me-1" type="radio" name="Scope" value="some" checked="@(Model.Scope == "some")" onchange="pick()" />
+                    <b>@L.T("قطعة أو أكثر", "One piece or more")</b>
+                    <div class="muted-meta">@L.T("والباقي يبقى متاحاً لغيرك", "The rest stays open for others")</div>
+                </label></div>
+            </div>
+            <div id="pieces" class="mb-3 ps-2" style="display:none">
+                @foreach (var i in open)
+                {
+                    <label class="form-check">
+                        <input class="form-check-input" type="checkbox" name="ItemIds" value="@i.Id" checked="@Model.ItemIds.Contains(i.Id)" />
+                        @L.Type(i.Type) · <span dir="ltr">@L.Content(i.Size)</span> <span class="muted-meta">(@L.T($"نحو {i.Price} دينار", $"about {i.Price} JOD"))</span>
+                    </label>
+                }
+            </div>
+
+            <h2 class="h6 fw-bold mt-2">@L.T("٢. طريقة التوفير", "2. How you'll provide it")</h2>
+            <div class="row g-2 mb-2">
+                @foreach (var m in Enum.GetValues<Method>())
+                {
+                    <div class="col-md-4"><label class="method-option d-block">
+                        <input class="form-check-input me-1" type="radio" name="Method" value="@m" checked="@(Model.Method == m)" onchange="pick()" />
+                        <b>@L.Method(m)</b>
+                        <div class="muted-meta">@(m switch
+                        {
+                            Method.Money => L.T("تتواصل معك الجمعية لاستلام المبلغ، وهي تشتري القطع.", "The charity contacts you to receive the money and buys the pieces."),
+                            Method.Store => L.T("تدفع للمتجر، وهو يجهّز القطع ويرسلها للجمعية مع الفاتورة.", "You pay the store; it prepares the pieces and sends them to the charity with the invoice."),
+                            _ => L.T("تشتري قطعاً جديدة بالمقاس، وتسلّمها للجمعية مع الفاتورة.", "You buy new pieces in the right size and hand them to the charity with the invoice.")
+                        })</div>
+                    </label></div>
+                }
+            </div>
+            <div id="storePick" class="mb-3" style="display:none">
+                <label class="form-label small" for="StoreId">@L.T("المتجر", "Store")</label>
+                <select class="form-select" name="StoreId" id="StoreId">
+                    <option value="">@L.T("اختر متجراً", "Choose a store")</option>
+                    @foreach (var s in Model.Stores)
+                    {
+                        <option value="@s.Id" selected="@(Model.StoreId == s.Id)">@L.Name(s) · @L.Content(s.Area) · @string.Join(L.T("، ", ", "), s.Sells.Split(',').Select(L.Type))</option>
+                    }
+                </select>
+                <span class="text-danger small" asp-validation-for="StoreId"></span>
+            </div>
+
+            <h2 class="h6 fw-bold mt-2">@L.T("٣. للتواصل معك", "3. So the charity can reach you")</h2>
+            <div class="row g-2 mb-3">
+                <div class="col-sm-6">
+                    <label class="form-label small" for="DonorName">@L.T("اسمك", "Your name")</label>
+                    <input class="form-control" name="DonorName" id="DonorName" value="@Model.DonorName" maxlength="60" required />
+                    <span class="text-danger small" asp-validation-for="DonorName"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label small" for="DonorPhone">@L.T("رقم هاتفك", "Your phone number")</label>
+                    <input class="form-control" name="DonorPhone" id="DonorPhone" value="@Model.DonorPhone" type="tel" maxlength="20" dir="ltr" required />
+                    <span class="text-danger small" asp-validation-for="DonorPhone"></span>
+                </div>
+            </div>
+            <p class="small text-muted">@L.T("لا يرى اسمك ورقمك إلا الجمعية، والمتجر إن اخترت الشراء منه، للتواصل معك بشأن هذه المساهمة.",
+                "Only the charity, and the store if you choose to buy from one, see your name and number, to contact you about this pledge.")</p>
+            <div class="alert alert-light small mb-3">@L.T($"نحجز القطع لك {Pledges.HoldFor.Days} أيام حتى لا يكررها غيرك. إن لم تتقدّم خلالها تعود متاحة للآخرين.",
+                $"We hold the pieces for you for {Pledges.HoldFor.Days} days so nobody duplicates them. If nothing moves in that time, they open up again.")</div>
+            <button class="btn btn-brand btn-lg w-100">@L.T("أتكفّل بها", "I'll provide them")</button>
+        </form>
+    }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+  function pick() {
+    var some = document.querySelector('input[name=Scope]:checked');
+    var method = document.querySelector('input[name=Method]:checked');
+    var pieces = document.getElementById('pieces'), store = document.getElementById('storePick');
+    if (pieces) pieces.style.display = some && some.value === 'some' ? 'block' : 'none';
+    if (store) store.style.display = method && method.value === 'Store' ? 'block' : 'none';
+  }
+  pick();
+</script>
+}

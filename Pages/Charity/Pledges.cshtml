@@ -1,0 +1,35 @@
+@page
+@inject AppDb Db
+@{
+    ViewData["Title"] = L.T("المساهمات والفحص", "Pledges and checks");
+    var org = User.Org();
+    var all = Request.Query["all"] == "true";
+    var pledges = Db.Pledges.Where(p => p.Child.CharityId == org)
+        .Select(p => new { p, p.Child.Code, Items = p.Items.ToList(), Store = p.Store })
+        .ToList()
+        .Where(x => all || (x.p.CancelledAt == null && x.Items.Any(i => i.Status != ItemStatus.Accepted)))
+        .OrderByDescending(x => x.p.CreatedAt).ToList();
+}
+<partial name="_Nav" />
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h1 class="h5 fw-bold mb-0">@(all ? L.T("كل المساهمات", "All pledges") : L.T("مساهمات لم تكتمل", "Pledges still open"))</h1>
+    <a class="small" href="?all=@(all ? "false" : "true")">@(all ? L.T("أظهر غير المكتملة فقط", "Show open only") : L.T("أظهر الكل", "Show all"))</a>
+</div>
+<div class="card p-0">
+<table class="table mb-0">
+    <thead><tr><th>@L.T("الرمز", "Code")</th><th>@L.T("الطفل", "Child")</th><th>@L.T("المتبرع", "Donor")</th><th>@L.T("الطريقة", "Method")</th><th>@L.T("القطع", "Pieces")</th></tr></thead>
+    <tbody>
+    @foreach (var x in pledges)
+    {
+        <tr>
+            <td><a class="fw-bold" dir="ltr" asp-page="/Charity/Pledge" asp-route-id="@x.p.Id">@x.p.Code</a>@if (x.p.CancelledAt is not null) { <span class="badge text-bg-secondary ms-1">@L.T("أُلغيت", "Cancelled")</span> }</td>
+            <td>@x.Code</td>
+            <td>@L.Content(x.p.DonorName)<div class="small" dir="ltr">@x.p.DonorPhone</div></td>
+            <td>@L.Method(x.p.Method)@if (x.Store is not null) { <div class="muted-meta">@L.Name(x.Store)</div> }</td>
+            <td>@foreach (var i in x.Items) { <span class="badge @Labels.StatusClass(i.Status) me-1" title="@L.Status(i.Status)">@L.Type(i.Type)</span> }</td>
+        </tr>
+    }
+    @if (!pledges.Any()) { <tr><td colspan="5" class="text-muted">@L.T("لا توجد مساهمات.", "No pledges.")</td></tr> }
+    </tbody>
+</table>
+</div>
