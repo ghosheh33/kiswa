@@ -49,7 +49,7 @@
             <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
                     <div class="who">@(girl ? L.T("طفلة", "Child") : L.T("طفل", "Child")) <span class="code">@k.Code</span></div>
-                    <div class="meta">@L.Gender(k.Gender) • @k.AgeBand @L.T("سنوات", "years") • <span class="chip chip-@k.Campaign.ToString().ToLowerInvariant()">@L.Campaign(k.Campaign)</span></div>
+                    <div class="meta">@L.Gender(k.Gender) • <span dir="ltr">@k.AgeBand</span> @L.T("سنوات", "years") • <span class="chip chip-@k.Campaign.ToString().ToLowerInvariant()">@L.Campaign(k.Campaign)</span></div>
                     <div class="meta"><span class="ms" aria-hidden="true">home_work</span> @L.Name(k.Charity) • @L.Content(k.Charity.Area)</div>
                 </div>
                 @if (k.Complete) { <span class="done-ribbon"><span class="ms ms-fill">check_circle</span> @L.T("اكتملت", "Complete")</span> }
