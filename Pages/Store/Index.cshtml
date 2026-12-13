@@ -25,12 +25,14 @@
 @if (!Model.Open.Any()) { <p class="text-muted">@L.T("لا توجد طلبات الآن.", "No orders right now.")</p> }
 
 <form method="post" asp-page-handler="Goods" class="card p-3 mt-4" id="store-goods" style="max-width:40rem">
-    <h2 class="h6 fw-bold d-flex align-items-center gap-2"><span class="ms text-primary">storefront</span>@L.T("ماذا يبيع متجرك؟", "What does your store sell?")</h2>
+    <h2 class="h6 fw-bold d-flex align-items-center gap-2"><span class="ms text-primary">storefront</span>@L.T("ماذا يبيع متجرك؟ وكيف يتواصلون معك؟", "What does your store sell, and how to reach you?")</h2>
     <p class="small text-muted mb-2">@L.T("يرى المتبرعون متجرك للقطع التي تبيعها. اختر «أخرى» واكتب أي شيء آخر تبيعه.",
         "Donors see your store for the pieces you sell. Pick Other and write anything else you sell.")</p>
     @if (Model.GoodsSaved) { <div class="alert alert-success py-2 small">@L.T("حُفظ ما يبيعه متجرك.", "Saved what your store sells.")</div> }
     @if (Model.GoodsError is not null) { <div class="alert alert-danger py-2 small">@Model.GoodsError</div> }
     <partial name="_StoreGoods" model="((IEnumerable<string>)Model.Me.Sells.Split(',', StringSplitOptions.RemoveEmptyEntries), Model.Me.SellsOther)" />
+    <label class="form-label small" for="phone">@L.T("هاتف المتجر (يراه المتبرع والجمعية)", "Store's phone (donors and charities see it)")</label>
+    <input class="form-control mb-2" type="tel" name="phone" id="phone" maxlength="20" dir="ltr" required value="@Model.Me.Phone" placeholder="07XXXXXXXX" style="max-width:16rem" />
     <div><button class="btn btn-outline-brand">@L.T("احفظ", "Save")</button></div>
 </form>
 

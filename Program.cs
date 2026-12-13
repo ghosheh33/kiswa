@@ -26,6 +26,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         o.Cookie.Name = "kiswa.auth";
         o.Cookie.HttpOnly = true;
         o.ExpireTimeSpan = TimeSpan.FromHours(12);
+        o.Events.OnValidatePrincipal = Accounts.Validate;
     });
 builder.Services.AddAuthorization(o =>
 {
@@ -57,7 +58,7 @@ app.UseForwardedHeaders();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDb>();
-    db.Database.EnsureCreated();
+    Database.Prepare(db, app.Logger);
     if (app.Configuration.GetValue("SeedDemoData", true))
         Seed.Run(db, app.Configuration["DemoPassword"] ?? "kiswa2026");
 }

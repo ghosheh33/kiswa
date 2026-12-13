@@ -36,6 +36,7 @@
                         <td class="mono">@kids</td>
                         <td class="text-end text-nowrap">
                             <form method="post" asp-page-handler="Save" asp-route-id="@d.Id" id="@form" class="d-inline"><button class="btn btn-outline-brand btn-sm">@L.T("احفظ", "Save")</button></form>
+                            <a class="btn btn-outline-secondary btn-sm" asp-page="/Charity/Report" asp-route-drive="@d.Id">@L.T("التقرير", "Report")</a>
                             @if (kids == 0)
                             {
                                 <form method="post" asp-page-handler="Remove" asp-route-id="@d.Id" class="d-inline"><button class="btn btn-outline-secondary btn-sm">@L.T("احذف", "Remove")</button></form>

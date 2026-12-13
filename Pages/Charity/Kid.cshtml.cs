@@ -54,7 +54,7 @@ public class KidModel(AppDb db, Lang L) : PageModel
     /// Starts the child's clothing for another campaign (open now or coming). The earlier campaign's pieces stay as history;
     /// its pieces nobody took on are removed so donors aren't asked for them any more.
     /// </summary>
-    public async Task<IActionResult> OnPostDriveAsync(int id, int driveId)
+    public async Task<IActionResult> OnPostDriveAsync(int id, int driveId, bool copy = false)
     {
         Kid = await Load(id);
         if (Kid is null) return NotFound();
@@ -64,9 +64,17 @@ public class KidModel(AppDb db, Lang L) : PageModel
             Error = L.T("اختر حملة مفتوحة أو قادمة غير الحالية.", "Choose an open or coming campaign other than the current one.");
             return Page();
         }
-        db.Items.RemoveRange(Kid.Current.Where(i => i.Status == ItemStatus.Available));
+        var before = Kid.Current;
+        db.Items.RemoveRange(before.Where(i => i.Status == ItemStatus.Available));
         Kid.DriveId = drive.Id;
         Kid.Campaign = drive.Kind;
+        if (copy)
+            foreach (var i in before.DistinctBy(i => (i.Type, i.CustomName)))
+                Kid.Items.Add(new NeedItem
+                {
+                    DriveId = drive.Id, Type = i.Type, CustomName = i.CustomName, Notes = i.Notes, Price = i.Price,
+                    Size = Sizes.Suggest(i.Type, Kid.HeightCm) ?? Sizes.Next(i.Size)
+                });
         await db.SaveChangesAsync();
         return RedirectToPage(new { id, msg = "drive" });
     }

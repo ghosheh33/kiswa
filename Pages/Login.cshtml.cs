@@ -13,6 +13,8 @@ namespace Kiswa.Pages;
 public class LoginModel(AppDb db, IConfiguration config) : PageModel
 {
     public bool Error { get; set; }
+    /// <summary>The code and password were right, but the admin stopped the account.</summary>
+    public bool Stopped { get; set; }
     public string? ReturnUrl { get; set; }
 
     public void OnGet(string? returnUrl) => ReturnUrl = returnUrl;
@@ -30,9 +32,16 @@ public class LoginModel(AppDb db, IConfiguration config) : PageModel
             (role, id, name, nameEn) = (Accounts.Admin, 0, "إدارة المنصة", "Platform admin");
 
         var charity = role is not null ? null : await db.Charities.FirstOrDefaultAsync(c => c.Code == code);
-        if (charity is not null && Security.VerifyPin(password, charity.PasswordHash)) (role, id, name, nameEn) = (Accounts.Charity, charity.Id, charity.Name, charity.NameEn);
-        var store = role is null ? await db.Stores.FirstOrDefaultAsync(s => s.Code == code) : null;
-        if (store is not null && Security.VerifyPin(password, store.PasswordHash)) (role, id, name, nameEn) = (Accounts.Store, store.Id, store.Name, store.NameEn);
+        if (charity is not null && Security.VerifyPin(password, charity.PasswordHash))
+        {
+            if (charity.Active) (role, id, name, nameEn) = (Accounts.Charity, charity.Id, charity.Name, charity.NameEn); else Stopped = true;
+        }
+        var store = role is null && !Stopped ? await db.Stores.FirstOrDefaultAsync(s => s.Code == code) : null;
+        if (store is not null && Security.VerifyPin(password, store.PasswordHash))
+        {
+            if (store.Active) (role, id, name, nameEn) = (Accounts.Store, store.Id, store.Name, store.NameEn); else Stopped = true;
+        }
+        if (Stopped) return Page();
 
         if (role is null)
         {
@@ -40,9 +49,11 @@ public class LoginModel(AppDb db, IConfiguration config) : PageModel
             Error = true;
             return Page();
         }
+        var stamp = Accounts.StampOf(role == Accounts.Charity ? charity!.PasswordHash : role == Accounts.Store ? store!.PasswordHash : null);
         var identity = new ClaimsIdentity(new[]
         {
-            new Claim(ClaimTypes.Name, name!), new Claim(ClaimTypes.Role, role), new Claim(Accounts.OrgId, id.ToString()), new Claim("name_en", nameEn ?? name!)
+            new Claim(ClaimTypes.Name, name!), new Claim(ClaimTypes.Role, role), new Claim(Accounts.OrgId, id.ToString()), new Claim("name_en", nameEn ?? name!),
+            new Claim(Accounts.Stamp, stamp)
         }, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);

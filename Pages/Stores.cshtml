@@ -2,7 +2,7 @@
 @inject AppDb Db
 @{
     ViewData["Title"] = L.T("المتاجر المشاركة", "Partner stores");
-    var stores = Db.Stores.OrderBy(s => s.Code).ToList();
+    var stores = Db.Stores.Where(s => s.Active).OrderBy(s => s.Code).ToList();
 }
 <h1 class="h3 fw-bold">@L.T("المتاجر المشاركة", "Partner stores")</h1>
 <p class="text-muted">@L.T("متاجر ملابس تجهّز القطع بالمقاسات المطلوبة وترسلها للجمعية مع الفاتورة، فلا يحمل المتبرع شيئاً.",

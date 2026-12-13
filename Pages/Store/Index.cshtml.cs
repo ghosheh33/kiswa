@@ -28,9 +28,10 @@ public class IndexModel(AppDb db, Lang L) : PageModel
     }
 
     /// <summary>The store sets what it sells, including anything else in its own words.</summary>
-    public async Task<IActionResult> OnPostGoodsAsync(List<string>? sells, string? sellsOther)
+    public async Task<IActionResult> OnPostGoodsAsync(List<string>? sells, string? sellsOther, string? phone)
     {
         var (s, other, error) = StoreGoods.Read(L, sells, sellsOther);
+        if (error is null && !Pieces.IsPhone(phone)) error = L.T("اكتب رقم هاتف المتجر.", "Type the store's phone number.");
         if (error is not null)
         {
             await OnGetAsync();
@@ -40,6 +41,7 @@ public class IndexModel(AppDb db, Lang L) : PageModel
         var me = (await db.Stores.FindAsync(User.Org()))!;
         me.Sells = s;
         me.SellsOther = other;
+        me.Phone = phone!.Trim();
         await db.SaveChangesAsync();
         return RedirectToPage(new { saved = true });
     }

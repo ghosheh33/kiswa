@@ -13,11 +13,11 @@
     }
     <form method="post" asp-page-handler="Add" id="register-child">
         <div class="row g-2 mb-2">
-            <div class="col-6 col-md-4"><label class="small">@L.T("ولد أو بنت", "Boy or girl")</label>
+            <div class="col-6 col-md-3"><label class="small">@L.T("ولد أو بنت", "Boy or girl")</label>
                 <select class="form-select" name="gender">@foreach (var g in Enum.GetValues<Gender>()) { <option value="@g">@L.Gender(g)</option> }</select></div>
-            <div class="col-6 col-md-4"><label class="small">@L.T("العمر", "Age")</label>
+            <div class="col-6 col-md-3"><label class="small">@L.T("العمر", "Age")</label>
                 <select class="form-select" name="age">@foreach (var a in Labels.AgeBands) { <option value="@a">@a</option> }</select></div>
-            <div class="col-12 col-md-4"><label class="small">@L.T("الحملة", "Campaign")</label>
+            <div class="col-12 col-md-6"><label class="small">@L.T("الحملة", "Campaign")</label>
                 @if (Model.Drives.Count == 0)
                 {
                     <div class="small text-danger pt-2">@L.T("لا حملة مفتوحة أو قادمة.", "No open or coming campaign.") <a asp-page="/Charity/Campaigns">@L.T("أضف حملة", "Add a campaign")</a></div>
@@ -35,12 +35,13 @@
             <div class="col-12 col-md-8"><label class="small" for="publicNote">@L.T("ملاحظات للمتبرعين (بلا اسم أو ما يعرّف الطفل)", "Notes for donors (no name or anything that identifies the child)")</label>
                 <input class="form-control" name="publicNote" id="publicNote" maxlength="200" value="@f?["publicNote"]" placeholder="@L.T("مثل: يحب اللون الأزرق، قدمه عريضة", "e.g. likes blue, wide feet")" /></div>
         </div>
-        <div class="small mb-1">@L.T("القطع المطلوبة، واكتب مقاس كل قطعة تختارها:", "Pieces needed, with a size for each piece you pick:")</div>
+        <div class="small mb-1">@L.T("القطع المطلوبة، واكتب مقاس كل قطعة تختارها:", "Pieces needed, with a size for each piece you pick:")
+            <span class="muted-meta" id="size-hint">@L.T("اكتب الطول ليُقترح مقاس الملابس، ويمكنك تغييره.", "Type the height to get a suggested clothing size; you can change it.")</span></div>
         <div class="piece-grid mb-2">
             @foreach (var t in Labels.ItemTypes)
             {
                 var on = picked.Contains(t.Key);
-                <div class="piece-pick @(on ? "on" : "")" data-piece="@t.Key">
+                <div class="piece-pick @(on ? "on" : "")" data-piece="@t.Key" data-by-height="@(t.SizeFrom is "shirt" or "pants" ? "1" : "0")">
                     <label class="form-check m-0 flex-grow-1"><input class="form-check-input" type="checkbox" name="types" value="@t.Key" checked="@on" /> @L.Type(t.Key)</label>
                     @if (t.Key == Labels.Other)
                     {
@@ -57,6 +58,22 @@
         </div>
     </form>
 </div>
+
+<form method="get" class="row g-2 mb-2 align-items-end" id="kids-filter">
+    <div class="col-12 col-md-4"><input class="form-control" name="q" value="@Model.Q" placeholder="@L.T("ابحث بالرمز أو الملاحظة، مثل 9 أو K-0009", "Search by code or note, e.g. 9 or K-0009")" aria-label="@L.T("بحث", "Search")" /></div>
+    <div class="col-6 col-md-3"><select class="form-select" name="drive" onchange="this.form.submit()" aria-label="@L.T("الحملة", "Campaign")">
+        <option value="">@L.T("كل الحملات", "All campaigns")</option>
+        @foreach (var d in Model.AllDrives) { <option value="@d.Id" selected="@(Model.Drive == d.Id)">@L.Drive(d)</option> }
+    </select></div>
+    <div class="col-6 col-md-3"><select class="form-select" name="state" onchange="this.form.submit()" aria-label="@L.T("الاكتمال", "Progress")">
+        <option value="">@L.T("الكل", "All")</option>
+        <option value="open" selected="@(Model.State == "open")">@L.T("ما زالت ناقصة", "Still missing pieces")</option>
+        <option value="complete" selected="@(Model.State == "complete")">@L.T("اكتملت", "Complete")</option>
+    </select></div>
+    <div class="col-12 col-md-2 d-flex gap-2"><button class="btn btn-outline-brand flex-fill">@L.T("ابحث", "Search")</button>
+        @if (!string.IsNullOrEmpty(Model.Q) || Model.Drive is not null || !string.IsNullOrEmpty(Model.State)) { <a class="btn btn-outline-secondary" asp-page="/Charity/Kids" aria-label="@L.T("امسح", "Clear")">✕</a> }</div>
+</form>
+<div class="muted-meta mb-2" id="kids-count">@L.T($"{Model.Kids.Count} من {Model.Total} طفلاً", $"{Model.Kids.Count} of {Model.Total} children")</div>
 
 <div class="card p-0">
 <table class="table mb-0">
@@ -81,11 +98,23 @@
 (() => {
     // Each picked piece needs its size.
     const form = document.getElementById('register-child');
+    // Suggested size from the height for tops and trousers; it fills only an empty box or one still holding an earlier suggestion.
+    const table = @Html.Raw(Sizes.Json), height = document.getElementById('height');
+    const suggest = () => { const cm = parseInt(height.value, 10); if (!cm) return ''; const row = table.find(x => cm <= +x[0]); return row ? row[1] : ''; };
+    const fill = (row) => {
+        const size = row.querySelector('.piece-size'), box = row.querySelector('input[type=checkbox]');
+        if (row.dataset.byHeight !== '1') return;
+        const s = suggest();
+        size.placeholder = s ? '@L.T("مقترح: ", "Suggested: ")' + s : '@L.T("المقاس", "Size")';
+        if (box.checked && s && (!size.value || size.value === size.dataset.suggested)) { size.value = s; size.dataset.suggested = s; }
+    };
+    height.addEventListener('input', () => form.querySelectorAll('.piece-pick').forEach(fill));
     form.querySelectorAll('.piece-pick').forEach(row => {
         const box = row.querySelector('input[type=checkbox]'), size = row.querySelector('.piece-size'), name = row.querySelector('[name=otherName]');
         const sync = () => {
             row.classList.toggle('on', box.checked);
             size.required = box.checked; if (name) name.required = box.checked;
+            fill(row);
         };
         box.addEventListener('change', sync);
         size.addEventListener('input', () => { if (size.value && !box.checked) { box.checked = true; sync(); } });

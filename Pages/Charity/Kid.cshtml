@@ -103,6 +103,11 @@
             else
             {
                 <select class="form-select mb-2" name="driveId" aria-label="@L.T("الحملة", "Campaign")">@foreach (var d in next) { <option value="@d.Id">@L.Drive(d)</option> }</select>
+                @if (k.Current.Any())
+                {
+                    <label class="form-check small mb-2"><input class="form-check-input" type="checkbox" name="copy" value="true" checked />
+                        @L.T("انسخ قطع الحملة الحالية بمقاس أكبر (من الطول إن وُجد، وإلا مقاس واحد أكبر)", "Copy the current pieces one size up (from the height if known, else one size bigger)")</label>
+                }
                 <button class="btn btn-outline-brand">@L.T("ابدأ كسوتها", "Start its clothing")</button>
             }
         </form>
@@ -112,7 +117,7 @@
     <h2 class="h6 fw-bold">@L.T("أضف قطعة", "Add a piece")</h2>
     @if (Model.Error is not null && !string.IsNullOrEmpty(postedType)) { <div class="alert alert-danger py-2 small mb-1">@Model.Error</div> }
     <div class="col-md-3"><label class="small" for="piece-type">@L.T("النوع", "Type")</label>
-        <select class="form-select" name="type" id="piece-type">@foreach (var t in Labels.ItemTypes) { <option value="@t.Key" selected="@(postedType == t.Key)">@L.Type(t.Key)</option> }</select></div>
+        <select class="form-select" name="type" id="piece-type">@foreach (var t in Labels.ItemTypes) { <option value="@t.Key" selected="@(postedType == t.Key)" data-suggest="@Sizes.Suggest(t.Key, k.HeightCm)">@L.Type(t.Key)</option> }</select></div>
     <div class="col-md-2 @(postedType == Labels.Other ? "" : "d-none")" id="other-name-col"><label class="small" for="other-name">@L.T("اسم القطعة", "Piece name")</label>
         <input class="form-control" name="customName" id="other-name" maxlength="40" value="@f?["customName"]" placeholder="@L.T("مثل: قبعة صوف", "e.g. wool hat")" /></div>
     <div class="col-md-2"><label class="small" for="piece-size">@L.T("المقاس (إلزامي)", "Size (required)")</label>
@@ -130,6 +135,9 @@
     const sync = () => {
         const isOther = type.value === 'other';
         otherCol.classList.toggle('d-none', !isOther); other.required = isOther;
+        // Suggested size from the child's height: fills an empty box, or replaces an earlier suggestion.
+        const s = type.selectedOptions[0].dataset.suggest || '';
+        if (!size.value || size.value === size.dataset.suggested) { size.value = s; size.dataset.suggested = s; }
     };
     type.addEventListener('change', sync);
     sync();

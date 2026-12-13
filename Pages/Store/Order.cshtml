@@ -8,7 +8,7 @@
     <div class="pledge-code" dir="ltr">@p.Code</div>
     <div>@p.Child.Code · @L.Gender(p.Child.Gender) @p.Child.AgeBand · @L.Campaign(p.Child.Campaign)</div>
     <div class="mt-2"><b>@L.T("المتبرع", "Donor"):</b> @L.Content(p.DonorName) · <span dir="ltr">@p.DonorPhone</span></div>
-    <div><b>@L.T("التسليم إلى", "Deliver to"):</b> @L.Name(p.Child.Charity) · @L.Content(p.Child.Charity.Area)</div>
+    <div><b>@L.T("التسليم إلى", "Deliver to"):</b> @L.Name(p.Child.Charity) · @L.Content(p.Child.Charity.Area)@if (p.Child.Charity.Phone is not null) { <text> · </text><a href="tel:@p.Child.Charity.Phone.Replace(" ", "")" dir="ltr" id="charity-phone">@p.Child.Charity.Phone</a> }</div>
     <div class="small text-muted mt-1">@L.T("الأسعار التقديرية", "Estimated prices"): @L.Money(p.Items.Sum(i => i.Price))</div>
 </div>
 

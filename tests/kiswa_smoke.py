@@ -224,7 +224,7 @@ for p in ["/", "/Children", "/Child/K-0002", "/Child/K-0003", "/Stores", "/Login
 s, _, h = e.post("/Child/K-0007", {"Scope": "some", "ItemIds": k7[:1], "Method": "Self", "DonorName": "", "DonorPhone": ""})
 check("English validation", "name" in h.lower() and not arabic_left(h))
 e.login("C1")
-for p in ["/Charity/Index", "/Charity/Kids", "/Charity/Pledges", f"/Charity/Pledge/{mp}", "/Charity/Inventory", f"/Charity/Kid/{kid}", "/Charity/Campaigns"]:
+for p in ["/Charity/Index", "/Charity/Kids", "/Charity/Pledges", f"/Charity/Pledge/{mp}", "/Charity/Inventory", f"/Charity/Kid/{kid}", "/Charity/Campaigns", "/Charity/Report", "/Password"]:
     s, _, h = e.get(p); left = [x for x in arabic_left(h) if "قبعة" not in x and "حقيبة" not in x and "تحب" not in x and "File" not in x]  # piece names typed in Arabic are data
     check(f"no Arabic left on {p}", not left)
     if left: print("   ", left[:5])
@@ -259,9 +259,11 @@ s, u, h = ad.post("/Admin/Charities", {"Name": "جمعية تجربة", "NameEn"
 check("admin adds charity C3", "added=C3" in u and "جمعية تجربة" in h)
 nc = Client(); s, u, h = nc.login("C3", "newpass123"); check("new charity can sign in", "/Charity" in u)
 s, _, h = Client().get("/Stores"); check("stores show general categories, no sent count", "ستاتي" in h and "ولادي" in h and "طلبات أرسلها" not in h)
-s, u, h = ad.post("/Admin/Stores", {"Name": "متجر تجربة", "Area": "إربد", "Password": "newpass123", "Sells": ["shirt"]})
+s, u, h = ad.post("/Admin/Stores", {"Name": "متجر تجربة", "Area": "إربد", "Phone": "0790000299", "Password": "newpass123", "Sells": ["shirt"]})
 check("store needs a real category", "added=" not in u)
 s, u, h = ad.post("/Admin/Stores", {"Name": "متجر تجربة", "Area": "إربد", "Password": "newpass123", "Sells": ["men", "women"]})
+check("store needs a phone", "added=" not in u and "هاتف المتجر" in h)
+s, u, h = ad.post("/Admin/Stores", {"Name": "متجر تجربة", "Area": "إربد", "Phone": "0790000299", "Password": "newpass123", "Sells": ["men", "women"]})
 check("admin adds store S4", "added=S4" in u and "متجر تجربة" in h)
 ns = Client(); s, u, h = ns.login("S4", "newpass123"); check("new store can sign in", "/Store" in u)
 s, _, h = Client().get("/Stores"); check("new store shows to donors", "متجر تجربة" in h)
@@ -269,9 +271,9 @@ s, u, h = c.post("/Admin/Charities", {"Name": "x", "Area": "y", "Password": "new
 check("charity can't add charities", "added=" not in u)
 
 # ---------- store sells "other" ----------
-s, u, h = ad.post("/Admin/Stores", {"Name": "مكتبة تجربة", "Area": "إربد", "Password": "newpass123", "Sells": ["other"], "SellsOther": ""})
+s, u, h = ad.post("/Admin/Stores", {"Name": "مكتبة تجربة", "Area": "إربد", "Phone": "0790000298", "Password": "newpass123", "Sells": ["other"], "SellsOther": ""})
 check("Other needs the store's words", "added=" not in u and "أخرى" in h)
-s, u, h = ad.post("/Admin/Stores", {"Name": "مكتبة تجربة", "Area": "إربد", "Password": "newpass123", "SellsOther": "حقائب مدرسية وقرطاسية"})
+s, u, h = ad.post("/Admin/Stores", {"Name": "مكتبة تجربة", "Area": "إربد", "Phone": "0790000298", "Password": "newpass123", "SellsOther": "حقائب مدرسية وقرطاسية"})
 check("admin adds a store that sells other goods", "added=S5" in u and "حقائب مدرسية وقرطاسية" in h)
 s, _, h = Client().get("/Stores"); check("donors see the store's own words", "حقائب مدرسية وقرطاسية" in h)
 s, _, h = anon.get("/Child/K-0009"); s5 = store_id(h, "مكتبة تجربة")
@@ -284,9 +286,9 @@ s, u, h = dx.post("/Child/K-0009", {"Scope": "some", "ItemIds": [bag], "Method":
 check("an other-goods store can take an Other piece", "/p/" in u)
 s4 = Client(); s4.login("S4", "newpass123")
 s, _, h = s4.get("/Store/Index"); check("store sees what it sells", 'id="store-goods"' in h and 'value="men" checked' in h)
-s, u, h = s4.post("/Store/Index?handler=Goods", {"Sells": ["other"], "SellsOther": ""}, page="/Store/Index")
+s, u, h = s4.post("/Store/Index?handler=Goods", {"Sells": ["other"], "SellsOther": "", "phone": "0790000299"}, page="/Store/Index")
 check("store's Other needs words", "اكتب ما يبيعه" in h)
-s, u, h = s4.post("/Store/Index?handler=Goods", {"Sells": ["boys"], "SellsOther": "ألعاب أطفال"}, page="/Store/Index")
+s, u, h = s4.post("/Store/Index?handler=Goods", {"Sells": ["boys"], "SellsOther": "ألعاب أطفال", "phone": "0790000299"}, page="/Store/Index")
 check("store adds anything it sells", "saved=" in u and 'value="other" checked' in h and "ألعاب أطفال" in h)
 s, _, h = Client().get("/Stores"); check("store's own goods show to donors", "ألعاب أطفال" in h)
 
@@ -327,4 +329,71 @@ s, u, h = Client().post("/Child/K-0005", {"Scope": "some", "ItemIds": open5[:1],
 check("hold ends with the campaign's last day", "/p/" in u and D(0) + " 23:59" in h)
 pid = re.search(r'/Charity/Pledge/(\d+)', cb.get("/Charity/Pledges")[2]).group(1)
 s, _, h = cb.get(f"/Charity/Pledge/{pid}"); check("charity can WhatsApp a donor", "wa.me/96279" in h)
+
+# ---------- charity dashboard: days left and donors to remind ----------
+s, _, h = cb.get("/Charity/Index")
+check("dashboard says the campaign's last day is today", 'id="campaign-left"' in h and "آخر يوم اليوم" in h)
+check("dashboard lists donors whose deadline is close", 'id="due-soon"' in h and "K-0005" in h.split('id="due-soon"')[1].split("</div>\n}")[0] and "wa.me/96279" in h)
+
+# ---------- campaign report ----------
+s, _, h = cb.get(f"/Charity/Report?drive={now_id}")
+check("report shows the campaign's numbers, children and open donors", s == 200 and 'id="report-summary"' in h and "K-0005" in h and 'id="report-open"' in h and "0790000010" in h)
+s, _, h = cb.get(f"/Charity/Report?drive={now_id}&handler=Csv")
+check("report downloads for Excel", h.startswith("\ufeff") and "K-0005" in h and "هاتف المتبرع" in h)
+s, _, h = other.get(f"/Charity/Report?drive={now_id}"); check("other charity can't see the report", "K-0005" not in h and "0790000010" not in h)
+
+# ---------- children list search ----------
+s, _, h = ck.get("/Charity/Kids?q=9"); body = h.split('id="kids-filter"')[1]
+check("search by number finds the child", "K-0009" in body and "K-0001" not in body)
+s, _, h = ck.get("/Charity/Kids?state=complete"); body = h.split('id="kids-filter"')[1]
+check("filter by complete", "K-0001" in body and "K-0002" not in body)
+s, _, h = ck.get("/Charity/Kids?q=File%2077"); check("search by private note", "K-0009" in h.split('id="kids-filter"')[1])
+
+# ---------- suggested sizes and the next campaign's clothing ----------
+s, _, h = ck.get(f"/Charity/Kid/{kid}"); check("piece size suggested from the height", 'value="shirt" data-suggest="9Y"' in h and 'value="shoes" data-suggest=""' in h)
+s, _, h = ck.get("/Charity/Kids"); check("register form suggests sizes from height", "data-by-height" in h and '"134","9Y"' in h)
+s, _, h = ck.get("/Charity/Kids"); k1id = re.search(r'/Charity/Kid/(\d+)">K-0001', h).group(1)
+s, _, h = ck.get(f"/Charity/Kid/{k1id}"); nxt = re.search(r'name="driveId"[^>]*>\s*<option value="(\d+)"', h).group(1)
+s, u, h = ck.post(f"/Charity/Kid/{k1id}?handler=Drive", {"driveId": nxt, "copy": "true"}, page=f"/Charity/Kid/{k1id}")
+table = h.split('id="kiswa-history"')[0]
+check("next campaign copies the pieces one size up", "msg=drive" in u and ">10Y<" in table and ">EU 34<" in table and table.count('handler=Remove') == 4)
+check("earlier campaign stays as history", 'id="kiswa-history"' in h)
+
+# ---------- admin manages accounts ----------
+s, _, h = ad.get("/Admin/Stores"); s4id = re.search(r'/Admin/EditStore/(\d+)">S4', h).group(1)
+s, u, h = ad.post(f"/Admin/EditStore/{s4id}", {"name": "متجر تجربة", "area": "إربد", "phone": "0790000777", "Sells": ["men"], "SellsOther": ""})
+check("admin edits a store", "msg=saved" in u and 'value="0790000777"' in h)
+s, u, h = ad.post(f"/Admin/EditStore/{s4id}", {"name": "", "area": "إربد", "phone": "0790000777", "Sells": ["men"]})
+check("edit checks the name", "msg=saved" not in u and "اكتب الاسم" in h)
+s, u, h = ad.post(f"/Admin/EditStore/{s4id}?handler=Active", {"active": "false"}, page=f"/Admin/EditStore/{s4id}")
+check("admin stops a store", "msg=off" in u)
+s, u, h = s4.get("/Store/Index"); check("a stopped store's open session ends", "/Login" in u)
+s, u, h = Client().login("S4", "newpass123"); check("a stopped store can't sign in", "/Store" not in u and 'id="account-stopped"' in h)
+s, _, h = Client().get("/Stores"); check("a stopped store is hidden from donors", "متجر تجربة" not in h)
+ad.post(f"/Admin/EditStore/{s4id}?handler=Active", {"active": "true"}, page=f"/Admin/EditStore/{s4id}")
+s, u, h = Client().login("S4", "newpass123"); check("a restarted store signs in again", "/Store" in u)
+s, u, h = ad.post(f"/Admin/EditStore/{s4id}?handler=Password", {"password": "short"}, page=f"/Admin/EditStore/{s4id}")
+check("reset password needs 8 characters", "msg=password" not in u)
+s, u, h = ad.post(f"/Admin/EditStore/{s4id}?handler=Password", {"password": "reset12345"}, page=f"/Admin/EditStore/{s4id}")
+check("admin sets a new password", "msg=password" in u)
+s, u, _ = Client().login("S4", "newpass123"); check("old password no longer works", "/Store" not in u)
+s, u, _ = Client().login("S4", "reset12345"); check("new password works", "/Store" in u)
+s, _, h = ad.get("/Admin/Charities"); c3id = re.search(r'/Admin/EditCharity/(\d+)">C3', h).group(1)
+ad.post(f"/Admin/EditCharity/{c3id}?handler=Active", {"active": "false"}, page=f"/Admin/EditCharity/{c3id}")
+s, u, h = Client().login("C3", "newpass123"); check("a stopped charity can't sign in", 'id="account-stopped"' in h)
+s, _, h = Client().get("/Children"); check("a stopped charity is hidden from donors", "جمعية تجربة" not in h)
+s, _, h = ad.get("/Admin/Charities"); check("admin sees the charity is stopped", "موقوفة" in h)
+
+# ---------- a charity changes its own password ----------
+pc, other_session = Client(), Client(); pc.login("C2"); other_session.login("C2")
+s, u, h = pc.post("/Password", {"current": "wrong", "password": "brandnew123", "repeat": "brandnew123"})
+check("change password needs the current one", "غير صحيحة" in h)
+s, u, h = pc.post("/Password", {"current": "kiswa2026", "password": "brandnew123", "repeat": "different1"})
+check("change password needs both to match", "غير متطابقتين" in h)
+s, u, h = pc.post("/Password", {"current": "kiswa2026", "password": "brandnew123", "repeat": "brandnew123"})
+check("charity changes its password and stays signed in", "saved=" in u and "تغيّرت كلمة المرور" in h)
+s, u, _ = other_session.get("/Charity/Index"); check("its other sessions are signed out", "/Login" in u)
+s, u, _ = Client().login("C2", "brandnew123"); check("the new password works", "/Charity" in u)
+s, u, _ = Client().get("/Password"); check("password page needs sign-in", "/Login" in u)
+s, u, _ = ad.get("/Password"); check("admin has no password page", "/Password" not in u or s != 200)
 print("FAILS", fails)

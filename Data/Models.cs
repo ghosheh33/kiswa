@@ -26,6 +26,8 @@ public class Charity
     public string Area { get; set; } = "";
     /// <summary>The charity's contact number, shown to donors so they can reach it about their pledge.</summary>
     public string? Phone { get; set; }
+    /// <summary>A stopped account can't sign in, and its children are hidden from donors.</summary>
+    public bool Active { get; set; } = true;
     public string PasswordHash { get; set; } = "";
     public List<Child> Children { get; set; } = new();
     public List<Drive> Drives { get; set; } = new();
@@ -63,6 +65,10 @@ public class Store
     public string Sells { get; set; } = "";
     /// <summary>Anything else the store sells, in its own words, when Sells has "other".</summary>
     public string? SellsOther { get; set; }
+    /// <summary>The store's contact number, shown to the donor and the charity on its orders.</summary>
+    public string? Phone { get; set; }
+    /// <summary>A stopped store can't sign in and isn't offered to donors.</summary>
+    public bool Active { get; set; } = true;
     public string PasswordHash { get; set; } = "";
 }
 

@@ -26,7 +26,7 @@ public class CharitiesModel(AppDb db, Lang L) : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        Errors = Orgs.Check(L, Name, Area, Password);
+        Errors = Orgs.Check(L, Name, Area, Password ?? "");
         if (!Pieces.IsPhone(Phone)) Errors.Add(L.T("اكتب رقم هاتف الجمعية ليتواصل معها المتبرعون.", "Type the charity's phone number so donors can reach it."));
         if (Errors.Any()) { await OnGetAsync(null); return Page(); }
         var code = Orgs.NextCode("C", await db.Charities.Select(c => c.Code).ToListAsync());

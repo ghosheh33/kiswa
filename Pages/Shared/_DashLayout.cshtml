@@ -13,7 +13,7 @@
         : User.IsInRole(Accounts.Charity) ? new[] {
             ("/Charity", "space_dashboard", "لوحة الجمعية", "Dashboard", Is("/Charity")),
             ("/Charity/Kids", "child_care", "الأطفال والاحتياجات", "Children and needs", Starts("/Charity/Kid")),
-            ("/Charity/Campaigns", "event", "الحملات", "Campaigns", Starts("/Charity/Campaigns")),
+            ("/Charity/Campaigns", "event", "الحملات", "Campaigns", Starts("/Charity/Campaigns") || Starts("/Charity/Report")),
             ("/Charity/Pledges", "fact_check", "المساهمات والفحص", "Pledges and checks", Starts("/Charity/Pledge")),
             ("/Charity/Inventory", "inventory_2", "الجرد مع المتاجر", "Inventory with stores", Starts("/Charity/Inventory")) }
         : new[] {
@@ -48,6 +48,10 @@
         </nav>
         <div class="mt-auto d-flex flex-column gap-1 pt-3">
             <a class="dash-link" href="@langHref" lang="@(L.En ? "ar" : "en")"><span class="ms" aria-hidden="true">translate</span>@(L.En ? "العربية" : "English")</a>
+            @if (!User.IsInRole(Accounts.Admin))
+            {
+                <a class="dash-link @(Is("/Password") ? "active" : "")" href="/Password"><span class="ms" aria-hidden="true">key</span>@L.T("كلمة المرور", "Password")</a>
+            }
             <a class="dash-link" href="/" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">public</span>@L.T("الموقع العام", "Public site")</a>
             <form method="post" asp-page="/Login" asp-page-handler="Logout"><button class="dash-link btn-plain w-100"><span class="ms" aria-hidden="true">logout</span>@L.T("خروج", "Sign out")</button></form>
         </div>
@@ -63,6 +67,7 @@
             </a>
             <div class="d-flex gap-2 align-items-center">
                 <a class="lang-switch" href="@langHref" lang="@(L.En ? "ar" : "en")">@(L.En ? "العربية" : "English")</a>
+                @if (!User.IsInRole(Accounts.Admin)) { <a class="icon-btn" href="/Password" aria-label="@L.T("كلمة المرور", "Password")"><span class="ms" aria-hidden="true">key</span></a> }
                 <form method="post" asp-page="/Login" asp-page-handler="Logout"><button class="icon-btn" aria-label="@L.T("خروج", "Sign out")"><span class="ms" aria-hidden="true">logout</span></button></form>
             </div>
         </header>

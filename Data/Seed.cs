@@ -34,10 +34,10 @@ public static class Seed
         db.Drives.AddRange(amalEid, amalNow, amalNext, basmaNow);
 
         var anaqa = new Store { Code = "S1", Name = "متجر الأناقة لملابس الأطفال", NameEn = "Al-Anaqa Kids Wear", Area = "ماركا",
-            Sells = "boys,girls", PasswordHash = hash };
-        var khutwa = new Store { Code = "S2", Name = "أحذية الخطوة", NameEn = "Al-Khutwa Shoes", Area = "طبربور", Sells = "shoes", PasswordHash = hash };
+            Sells = "boys,girls", Phone = "0790000201", PasswordHash = hash };
+        var khutwa = new Store { Code = "S2", Name = "أحذية الخطوة", NameEn = "Al-Khutwa Shoes", Area = "طبربور", Sells = "shoes", Phone = "0790000202", PasswordHash = hash };
         var beit = new Store { Code = "S3", Name = "بيت الطفل", NameEn = "Beit Al-Tifl", Area = "الزرقاء",
-            Sells = "men,women,boys,girls,shoes", PasswordHash = hash };
+            Sells = "men,women,boys,girls,shoes", Phone = "0790000203", PasswordHash = hash };
         db.Stores.AddRange(anaqa, khutwa, beit);
         db.SaveChanges();
 

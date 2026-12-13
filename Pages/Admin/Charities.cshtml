@@ -19,7 +19,7 @@
                 <tbody>
                 @foreach (var (c, kids) in Model.Rows)
                 {
-                    <tr><td class="mono text-primary">@c.Code</td><td>@L.Name(c)</td><td>@L.Content(c.Area)</td><td class="mono" dir="ltr">@c.Phone</td><td class="mono">@kids</td></tr>
+                    <tr class="@(c.Active ? "" : "text-muted")"><td class="mono"><a asp-page="/Admin/EditCharity" asp-route-id="@c.Id">@c.Code</a></td><td>@L.Name(c)@if (!c.Active) { <span class="badge bg-secondary ms-1">@L.T("موقوفة", "Stopped")</span> }</td><td>@L.Content(c.Area)</td><td class="mono" dir="ltr">@c.Phone</td><td class="mono">@kids</td></tr>
                 }
                 </tbody>
             </table>

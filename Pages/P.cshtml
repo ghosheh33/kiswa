@@ -130,6 +130,17 @@ else
                 {
                     <p class="mb-0">@L.T($"تواصل مع {L.Name(p.Store)} في {L.Content(p.Store.Area)} وأعطهم رمزك {p.Code}. تدفع للمتجر مباشرة، وهو يجهّز القطع بالمقاسات أعلاه ويرسلها للجمعية مع الفاتورة.",
                         $"Contact {L.Name(p.Store)} in {L.Content(p.Store.Area)} and give them your code {p.Code}. You pay the store directly; it prepares the pieces in the sizes above and sends them to the charity with the invoice.")</p>
+                    @if (p.Store.Phone is { } sp)
+                    {
+                        <div class="d-flex flex-wrap gap-2 align-items-center mt-2" id="store-contact">
+                            <span class="muted-meta">@L.T("هاتف المتجر", "Store's phone")</span>
+                            <a class="btn btn-outline-brand btn-sm" href="tel:@sp.Replace(" ", "")"><span class="ms" aria-hidden="true">call</span> <span dir="ltr">@sp</span></a>
+                            @if (Reminders.WhatsApp(sp, L.T($"السلام عليكم، معك {p.DonorName}، رمز مساهمتي {p.Code} على كسوة.", $"Hello, this is {p.DonorName}, my Kiswa pledge code is {p.Code}.")) is { } swa)
+                            {
+                                <a class="btn btn-outline-success btn-sm" href="@swa" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">chat</span> @L.T("واتساب", "WhatsApp")</a>
+                            }
+                        </div>
+                    }
                 }
                 else
                 {

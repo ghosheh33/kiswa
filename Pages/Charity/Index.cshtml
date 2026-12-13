@@ -9,6 +9,43 @@
     <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.ToCheck.Count</div><div>@L.T("مساهمة تنتظر الفحص", "pledges to check")</div></div></div>
 </div>
 
+@if (Model.OpenDrive is { } od)
+{
+    var left = od.EndsOn.DayNumber - Labels.Today().DayNumber;
+    <div class="alert @(left <= 7 ? "alert-warning" : "alert-light") d-flex flex-wrap gap-2 align-items-center" id="campaign-left">
+        <span class="ms" aria-hidden="true">event</span>
+        <span>@L.Drive(od) · <b>@(left == 0 ? L.T("آخر يوم اليوم", "the last day is today") : L.T($"بقي {left} يوماً", $"{left} days left"))</b></span>
+        <a class="ms-auto small" asp-page="/Charity/Report" asp-route-drive="@od.Id">@L.T("تقرير الحملة", "Campaign report")</a>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning" id="campaign-left">@L.T("لا حملة مفتوحة الآن، فلا يرى المتبرعون أطفالك.", "No campaign is open now, so donors don't see your children.") <a asp-page="/Charity/Campaigns">@L.T("الحملات", "Campaigns")</a></div>
+}
+
+@if (Model.DueSoon.Any())
+{
+    <div class="card p-3 mb-4 border-warning" id="due-soon">
+        <h2 class="h6 fw-bold d-flex align-items-center gap-2"><span class="ms text-warning" aria-hidden="true">schedule</span>
+            @L.T($"اقترب موعد تسليمهم ({Kiswa.Pages.CharityArea.IndexModel.SoonDays} أيام أو أقل)", $"Their deadline is close ({Kiswa.Pages.CharityArea.IndexModel.SoonDays} days or less)")</h2>
+        <p class="small text-muted mb-2">@L.T("متبرعون ما زالت قطعهم محجوزة ولم يبدؤوا. ذكّرهم برسالة دافئة قبل أن تعود القطع متاحة.", "Donors whose pieces are still held and not started. Send them a warm reminder before the pieces open up again.")</p>
+        @foreach (var p in Model.DueSoon)
+        {
+            var msg = Reminders.Message(p, L.En, $"{Request.Scheme}://{Request.Host}/p/{p.Token}", L.Content(p.DonorName));
+            var wa = Reminders.WhatsApp(p.DonorPhone, msg);
+            <div class="d-flex flex-wrap gap-2 align-items-center border-top py-2">
+                <a class="fw-bold" dir="ltr" asp-page="/Charity/Pledge" asp-route-id="@p.Id">@p.Code</a>
+                <span>@p.Child.Code · @L.Content(p.DonorName)</span>
+                <span class="muted-meta">@L.T("حتى", "until") <span dir="ltr">@Labels.Time(p.ExpiresAt)</span></span>
+                <span class="ms-auto d-flex gap-2">
+                    <a class="btn btn-outline-brand btn-sm" href="tel:@p.DonorPhone.Replace(" ", "")"><span class="ms" aria-hidden="true">call</span></a>
+                    @if (wa is not null) { <a class="btn btn-success btn-sm" href="@wa" target="_blank" rel="noopener">@L.T("ذكّره على واتساب", "Remind on WhatsApp")</a> }
+                </span>
+            </div>
+        }
+    </div>
+}
+
 <form method="post" asp-page-handler="Find" class="card p-3 mb-4 row g-2 flex-row align-items-end">
     <div class="col-sm-8">
         <label class="small fw-bold" for="code">@L.T("وصلتك قطع؟ اكتب رمز المساهمة الذي يحمله المتبرع أو المتجر", "Pieces arrived? Type the pledge code the donor or store brings")</label>

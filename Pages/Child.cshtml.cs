@@ -23,8 +23,8 @@ public class ChildModel(AppDb db, Lang L) : PageModel
     {
         await Pledges.ReleaseExpiredAsync(db);
         Kid = await db.Children.Include(c => c.Items).Include(c => c.Charity).Include(c => c.Drive)
-            .FirstOrDefaultAsync(c => c.Code == code);
-        Stores = await db.Stores.OrderBy(s => s.Code).ToListAsync();
+            .FirstOrDefaultAsync(c => c.Code == code && c.Charity.Active);
+        Stores = await db.Stores.Where(s => s.Active).OrderBy(s => s.Code).ToListAsync();
     }
 
     public async Task OnGetAsync(string code) => await Load(code);
