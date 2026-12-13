@@ -14,6 +14,14 @@ dotnet run --environment Development
 
 Then open http://localhost:5021. The database `kiswa.db` and demo data are created on first run. Delete `kiswa.db` to start again.
 
+## Live demo
+
+https://kiswa-o30y.onrender.com (free Render server: the first visit after a quiet spell can take about a minute).
+
+## Run it on Render
+
+Create a free Web Service from this public repository. Render finds the `Dockerfile` and builds it; no settings are needed.
+
 ## Run it on Replit
 
 1. In Replit, choose **Import from GitHub** and pick this repository (or upload the files).
