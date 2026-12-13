@@ -30,6 +30,19 @@ else
                 <div class="muted-meta">@L.T("رمز مساهمتك", "Your pledge code")</div>
                 <div class="pledge-code" dir="ltr">@p.Code</div>
                 <div class="muted-meta">@L.T("للطفل", "For child") <a asp-page="/Child" asp-route-code="@k.Code">@k.Code</a> · @L.Campaign(k.Campaign) · <span class="ms" aria-hidden="true">home_work</span> @L.Name(k.Charity) · @L.Content(k.Charity.Area)</div>
+                @if (k.Drive is not null && p.CancelledAt is null && pending.Count > 0)
+                {
+                    <div class="muted-meta"><span class="ms" aria-hidden="true">event</span> @L.T("سلّم قبل", "Deliver by") <span dir="ltr">@Labels.Time(p.ExpiresAt)</span> · @L.T("آخر يوم في الحملة", "last day of the campaign") <span dir="ltr">@Labels.Date(k.Drive.EndsOn)</span></div>
+                }
+                @if (k.Charity.Phone is { } tel)
+                {
+                    var wa = Reminders.WhatsApp(tel, L.T($"السلام عليكم، معك {p.DonorName} صاحب المساهمة {p.Code} للطفل {k.Code}.", $"Hello, this is {p.DonorName}, pledge {p.Code} for child {k.Code}."));
+                    <div class="d-flex flex-wrap gap-2 align-items-center mt-2" id="charity-contact">
+                        <span class="muted-meta">@L.T("هاتف الجمعية", "Charity's phone")</span>
+                        <a class="btn btn-outline-brand btn-sm" href="tel:@tel.Replace(" ", "")"><span class="ms" aria-hidden="true">call</span> <span dir="ltr">@tel</span></a>
+                        @if (wa is not null) { <a class="btn btn-outline-success btn-sm" href="@wa" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">chat</span> @L.T("واتساب", "WhatsApp")</a> }
+                    </div>
+                }
                 <div class="mt-2"><span class="badge text-bg-light">@L.Method(p.Method)</span>
                     @if (p.FullSponsorship) { <span class="badge text-bg-warning">@L.T("كسوة كاملة", "Full outfit")</span> }
                     @if (p.CancelledAt is not null) { <span class="badge text-bg-secondary">@L.T("أُلغيت", "Cancelled")</span> }</div>
@@ -117,6 +130,17 @@ else
                 {
                     <p class="mb-0">@L.T($"تواصل مع {L.Name(p.Store)} في {L.Content(p.Store.Area)} وأعطهم رمزك {p.Code}. تدفع للمتجر مباشرة، وهو يجهّز القطع بالمقاسات أعلاه ويرسلها للجمعية مع الفاتورة.",
                         $"Contact {L.Name(p.Store)} in {L.Content(p.Store.Area)} and give them your code {p.Code}. You pay the store directly; it prepares the pieces in the sizes above and sends them to the charity with the invoice.")</p>
+                    @if (p.Store.Phone is { } sp)
+                    {
+                        <div class="d-flex flex-wrap gap-2 align-items-center mt-2" id="store-contact">
+                            <span class="muted-meta">@L.T("هاتف المتجر", "Store's phone")</span>
+                            <a class="btn btn-outline-brand btn-sm" href="tel:@sp.Replace(" ", "")"><span class="ms" aria-hidden="true">call</span> <span dir="ltr">@sp</span></a>
+                            @if (Reminders.WhatsApp(sp, L.T($"السلام عليكم، معك {p.DonorName}، رمز مساهمتي {p.Code} على كسوة.", $"Hello, this is {p.DonorName}, my Kiswa pledge code is {p.Code}.")) is { } swa)
+                            {
+                                <a class="btn btn-outline-success btn-sm" href="@swa" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">chat</span> @L.T("واتساب", "WhatsApp")</a>
+                            }
+                        </div>
+                    }
                 }
                 else
                 {

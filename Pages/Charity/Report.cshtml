@@ -1,0 +1,79 @@
+@page
+@model Kiswa.Pages.CharityArea.ReportModel
+@{ ViewData["Title"] = L.T("تقرير الحملة", "Campaign report"); var d = Model.Drive; }
+
+<div class="d-flex flex-wrap gap-2 align-items-end justify-content-between mb-3">
+    <div>
+        <h1 class="h3 mb-1">@L.T("تقرير الحملة", "Campaign report")</h1>
+        @if (d is not null) { <div class="muted-meta">@L.Drive(d)</div> }
+    </div>
+    @if (Model.Drives.Any())
+    {
+        <form method="get" class="d-flex gap-2 no-print">
+            <select class="form-select" name="drive" onchange="this.form.submit()" aria-label="@L.T("الحملة", "Campaign")">
+                @foreach (var x in Model.Drives) { <option value="@x.Id" selected="@(x.Id == d?.Id)">@L.Drive(x)</option> }
+            </select>
+        </form>
+    }
+</div>
+
+@if (d is null)
+{
+    <div class="alert alert-light">@L.T("لا حملات بعد.", "No campaigns yet.") <a asp-page="/Charity/Campaigns">@L.T("أضف حملة", "Add a campaign")</a></div>
+    return;
+}
+@{
+    var items = Model.Items;
+    int Count(params ItemStatus[] s) => items.Count(i => s.Contains(i.Status));
+}
+<div class="d-flex gap-2 mb-3 no-print">
+    <button type="button" class="btn btn-outline-brand btn-sm" onclick="window.print()"><span class="ms" aria-hidden="true">print</span> @L.T("اطبع", "Print")</button>
+    <a class="btn btn-outline-brand btn-sm" asp-page-handler="Csv" asp-route-drive="@d.Id" id="report-csv"><span class="ms" aria-hidden="true">download</span> @L.T("نزّله لـ Excel", "Download for Excel")</a>
+</div>
+
+<div class="row g-3 mb-4 text-center" id="report-summary">
+    <div class="col-6 col-md"><div class="card p-3"><div class="stat">@Model.Kids.Count(k => k.Complete) / @Model.Kids.Count</div><div class="small">@L.T("طفل اكتملت كسوته", "children fully clothed")</div></div></div>
+    <div class="col-6 col-md"><div class="card p-3"><div class="stat">@Count(ItemStatus.Accepted) / @items.Count</div><div class="small">@L.T("قطعة استُلمت وفُحصت", "pieces received and checked")</div></div></div>
+    <div class="col-6 col-md"><div class="card p-3"><div class="stat">@Count(ItemStatus.Reserved, ItemStatus.Funded, ItemStatus.Sent)</div><div class="small">@L.T("في الطريق", "on their way")</div></div></div>
+    <div class="col-6 col-md"><div class="card p-3"><div class="stat">@Count(ItemStatus.Available)</div><div class="small">@L.T("بلا متبرع", "with no donor")</div></div></div>
+    <div class="col-6 col-md"><div class="card p-3"><div class="stat">@Count(ItemStatus.Rejected)</div><div class="small">@L.T("لم تجتز الفحص", "didn't pass the check")</div></div></div>
+    <div class="col-6 col-md"><div class="card p-3"><div class="stat">@items.Where(i => i.Status == ItemStatus.Accepted).Sum(i => i.Price)</div><div class="small">@L.T("دينار قيمة ما استُلم تقريباً", "JOD est. value received")</div></div></div>
+</div>
+
+<h2 class="h6 fw-bold">@L.T("متبرعون لم يكملوا بعد", "Donors not finished yet")</h2>
+<div class="card mb-4"><div class="table-responsive">
+<table class="table mb-0" id="report-open">
+    <thead><tr><th>@L.T("المساهمة", "Pledge")</th><th>@L.T("الطفل", "Child")</th><th>@L.T("المتبرع", "Donor")</th><th>@L.T("الطريقة", "Method")</th><th>@L.T("الحجز حتى", "Held until")</th></tr></thead>
+    <tbody>
+    @foreach (var p in Model.Open)
+    {
+        <tr>
+            <td><a dir="ltr" asp-page="/Charity/Pledge" asp-route-id="@p.Id">@p.Code</a></td>
+            <td>@items.First(i => i.PledgeId == p.Id).Child.Code</td>
+            <td>@L.Content(p.DonorName) <a class="small" href="tel:@p.DonorPhone.Replace(" ", "")" dir="ltr">@p.DonorPhone</a></td>
+            <td>@L.Method(p.Method)@(p.Store is null ? "" : " · " + L.Name(p.Store))</td>
+            <td dir="ltr" class="@(p.ExpiresAt < DateTime.UtcNow.AddDays(3) ? "text-danger" : "")">@Labels.Time(p.ExpiresAt)</td>
+        </tr>
+    }
+    @if (!Model.Open.Any()) { <tr><td colspan="5" class="text-muted small">@L.T("لا أحد. كل ما تكفّل به المتبرعون وصل.", "Nobody. Everything donors took on has arrived.")</td></tr> }
+    </tbody>
+</table>
+</div></div>
+
+<h2 class="h6 fw-bold">@L.T("الأطفال", "Children")</h2>
+<div class="card"><div class="table-responsive">
+<table class="table mb-0" id="report-kids">
+    <thead><tr><th>@L.T("الطفل", "Child")</th><th>@L.T("الاكتمال", "Progress")</th><th>@L.T("ما زال ناقصاً", "Still missing")</th></tr></thead>
+    <tbody>
+    @foreach (var k in Model.Kids)
+    {
+        <tr>
+            <td><a class="fw-bold" asp-page="/Charity/Kid" asp-route-id="@k.Child.Id">@k.Child.Code</a> <span class="muted-meta">@L.Gender(k.Child.Gender) · @k.Child.AgeBand</span></td>
+            <td>@if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت", "Complete")</span> } else { <span dir="ltr">@k.Accepted / @k.Items.Count</span> }</td>
+            <td>@foreach (var i in k.Items.Where(i => i.Status != ItemStatus.Accepted)) { <span class="badge @Labels.StatusClass(i.Status) me-1">@L.Item(i) · @L.Status(i.Status)</span> }</td>
+        </tr>
+    }
+    @if (!Model.Kids.Any()) { <tr><td colspan="3" class="text-muted small">@L.T("لا أطفال في هذه الحملة.", "No children in this campaign.")</td></tr> }
+    </tbody>
+</table>
+</div></div>

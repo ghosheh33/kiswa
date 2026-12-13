@@ -10,7 +10,7 @@ Kiswa turns orphan clothing drives into an organised, checked process: charities
 Before every Eid, winter and new school year, orphan charities in Jordan run clothing drives with paper lists, phone calls and WhatsApp groups. Donors who want to help don't know what each child still needs or in which size. Some children receive two jackets while others get nothing, pieces arrive in the wrong size or used, and staff spend days matching bags to children. Donors rarely learn whether what they gave reached a child, and children's privacy is at risk when names and photos are shared to raise support.
 
 ## Our solution
-1. **Children listed by code only.** The charity registers each child as a code such as K-0009, with gender, age range, campaign (Eid, winter, back to school), sizes and the pieces needed. No name, photo or personal data.
+1. **Children listed by code only.** The charity registers each child as a code such as K-0009, with gender, age range, height and weight, campaign (Eid, winter, back to school, each with dates that never overlap), sizes and the pieces needed. No name, photo or personal data.
 2. **Full or partial sponsorship.** A donor takes on the whole outfit or one piece or more. The other pieces stay open for other donors.
 3. **Three ways to give.** Give the money to the charity, buy from a partner store that delivers to the charity, or buy the pieces and deliver them yourself.
 4. **No duplicates.** Chosen pieces are held for that donor for 7 days, and two donors can never take the same piece.
@@ -29,7 +29,7 @@ A working web app (ASP.NET Core 8, EF Core with SQLite, QRCoder, Bootstrap) with
 - Multiple charities and stores, each seeing only their own children and orders.
 - Public impact page: children fully clothed, pieces delivered, pass rate, average days to complete, results by campaign and by way of giving.
 - Demo data so judges can try every path in a few minutes, shown in English when the interface is in English.
-- 62 automated end-to-end checks in both languages.
+- 173 automated end-to-end checks in both languages.
 
 ## How judges sign in
 Open the live link: https://kiswa-o30y.onrender.com (the free server sleeps when idle, so the first visit can take about a minute). Donor pages need no account. To see the charity and store sides, press **Sign in** and use code **C1** (a charity) or **S3** (a partner store), password **kiswa2026**. These are demo accounts with demo data only.

@@ -12,6 +12,12 @@ public class IndexModel(AppDb db, Lang L) : PageModel
     public List<Pledge> ToCheck { get; set; } = new();
     public List<Pledge> MoneyToCollect { get; set; } = new();
     public List<NeedItem> Rejected { get; set; } = new();
+    /// <summary>Pledges still holding pieces nobody started on, whose deadline is close: remind these donors.</summary>
+    public List<Pledge> DueSoon { get; set; } = new();
+    /// <summary>The open campaign, to show how many days are left.</summary>
+    public Drive? OpenDrive { get; set; }
+    /// <summary>A hold ending within this many days counts as close.</summary>
+    public const int SoonDays = 3;
     public string? FindError { get; set; }
 
     public async Task OnGetAsync()
@@ -24,11 +30,16 @@ public class IndexModel(AppDb db, Lang L) : PageModel
         Needed = kids.Sum(k => k.OpenCount);
         Held = kids.Sum(k => k.Items.Count(i => i.Status is ItemStatus.Reserved or ItemStatus.Funded or ItemStatus.Sent));
 
+        var today = Labels.Today();
+        OpenDrive = await db.Drives.FirstOrDefaultAsync(d => d.CharityId == org && d.StartsOn <= today && d.EndsOn >= today);
+
         var pledges = await db.Pledges.Include(p => p.Items).Include(p => p.Child).Include(p => p.Store)
             .Where(p => p.Child.CharityId == org && p.CancelledAt == null).OrderBy(p => p.CreatedAt).ToListAsync();
         // Waiting for a check: sent by a store, paid for, or a donor who uploaded an invoice.
         ToCheck = pledges.Where(p => p.Items.Any(i => i.Status is ItemStatus.Sent or ItemStatus.Funded)
             || (p.Method == Method.Self && p.InvoiceFile != null && p.Items.Any(i => i.Status == ItemStatus.Reserved))).ToList();
+        var soon = DateTime.UtcNow.AddDays(SoonDays);
+        DueSoon = pledges.Where(p => Reminders.Due(p) && p.ExpiresAt <= soon).OrderBy(p => p.ExpiresAt).ToList();
         MoneyToCollect = pledges.Where(p => p.Method == Method.Money && p.MoneyReceivedAt == null && p.Items.Any(i => i.Status == ItemStatus.Reserved)).ToList();
         Rejected = await db.Items.Include(i => i.Child).Include(i => i.Pledge)
             .Where(i => i.Child.CharityId == org && i.Status == ItemStatus.Rejected).ToListAsync();

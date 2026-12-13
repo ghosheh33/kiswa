@@ -1,0 +1,20 @@
+@* The "what does the store sell?" checkboxes, with a free-text box for anything else. Model: (picked keys, other text). *@
+@model (IEnumerable<string> Picked, string? Other)
+<div class="d-flex flex-wrap gap-2 mb-2">
+    @foreach (var t in Labels.StoreCategories)
+    {
+        <label class="f-chip"><input class="form-check-input m-0" type="checkbox" name="Sells" value="@t.Key" checked="@Model.Picked.Contains(t.Key)" data-goods="@t.Key" /> @L.Category(t.Key)</label>
+    }
+</div>
+<input class="form-control mb-2" name="SellsOther" maxlength="@StoreGoods.OtherMax" value="@Model.Other" data-goods-other
+       placeholder="@L.T("أخرى: اكتب ما تبيعه، مثل حقائب مدرسية، قرطاسية، ألعاب", "Other: write what you sell, e.g. school bags, stationery, toys")"
+       aria-label="@L.T("ما يبيعه المتجر غير ذلك", "Anything else the store sells")" />
+<script>
+(() => {
+    // Typing in the Other box ticks "Other"; ticking "Other" asks for the words.
+    const box = document.currentScript.previousElementSibling, other = box.previousElementSibling.querySelector('[data-goods=other]');
+    const sync = () => { box.required = other.checked; };
+    box.addEventListener('input', () => { if (box.value.trim()) other.checked = true; sync(); });
+    other.addEventListener('change', sync); sync();
+})();
+</script>

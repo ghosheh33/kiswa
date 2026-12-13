@@ -30,6 +30,7 @@ public static class Labels
         new("boys", "ولادي", "Boys'"),
         new("girls", "بناتي", "Girls'"),
         new("shoes", "أحذية", "Shoes"),
+        new("other", "أخرى", "Other"),
     };
 
     public static StoreCategory? Category(string key) => StoreCategories.FirstOrDefault(c => c.Key == key);
@@ -37,13 +38,14 @@ public static class Labels
 
     /// <summary>
     /// Whether a store with these categories can supply a child's piece. Shoes need a shoe store; socks come from a shoe store
+    /// or a clothes store for the child; a piece the charity named itself ("other") comes from a store that lists other goods
     /// or a clothes store for the child; every other piece needs a clothes store for the child: boys' or men's for a boy, girls' or women's for a girl.
     /// </summary>
     public static bool StoreFits(IEnumerable<string> categories, string type, Gender gender)
     {
         var c = categories.ToHashSet();
         var forChild = gender == Data.Gender.Boy ? c.Contains("boys") || c.Contains("men") : c.Contains("girls") || c.Contains("women");
-        return type switch { "shoes" => c.Contains("shoes"), "socks" => c.Contains("shoes") || forChild, _ => forChild };
+        return type switch { "shoes" => c.Contains("shoes"), "socks" => c.Contains("shoes") || forChild, Other => c.Contains(Other) || forChild, _ => forChild };
     }
 
     /// <summary>"Other" is a piece the charity names itself, kept in NeedItem.CustomName.</summary>
@@ -114,13 +116,15 @@ public static class Labels
         _ => m.ToString()
     };
 
+    static readonly TimeZoneInfo? Amman = FindAmman();
+    static TimeZoneInfo? FindAmman() { try { return TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"); } catch { return null; } }
+
+    public static DateTime ToAmman(DateTime utc) => Amman is null ? utc.AddHours(3) : TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Amman);
+    public static DateTime AmmanToUtc(DateTime local) => Amman is null ? local.AddHours(-3) : TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), Amman);
+    /// <summary>Today's date in Amman.</summary>
+    public static DateOnly Today() => DateOnly.FromDateTime(ToAmman(DateTime.UtcNow));
+
     /// <summary>Amman time, for display.</summary>
-    public static string Time(DateTime? utc)
-    {
-        if (utc is null) return "";
-        TimeZoneInfo? tz = null;
-        try { tz = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"); } catch { }
-        var local = tz is null ? utc.Value.AddHours(3) : TimeZoneInfo.ConvertTimeFromUtc(utc.Value, tz);
-        return local.ToString("yyyy-MM-dd HH:mm");
-    }
+    public static string Time(DateTime? utc) => utc is null ? "" : ToAmman(utc.Value).ToString("yyyy-MM-dd HH:mm");
+    public static string Date(DateOnly d) => d.ToString("yyyy-MM-dd");
 }

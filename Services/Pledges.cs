@@ -8,6 +8,16 @@ public static class Pledges
     /// <summary>How long a donor's reservation is held before the items go back to other donors.</summary>
     public static readonly TimeSpan HoldFor = TimeSpan.FromDays(7);
 
+    /// <summary>When a hold that starts now ends: after HoldFor, but never after the campaign's last day, so donors deliver in time.</summary>
+    public static DateTime HoldUntil(Drive? drive)
+    {
+        var until = DateTime.UtcNow + HoldFor;
+        return drive is not null && drive.Deadline < until ? drive.Deadline : until;
+    }
+
+    /// <summary>Donors can take pieces while the child's campaign is open (children from before campaigns had dates always can).</summary>
+    public static bool Open(Child c) => c.Drive is null || c.Drive.IsOpen(Labels.Today());
+
     /// <summary>
     /// Gives back items that a donor reserved but never moved forward, once the hold has run out.
     /// Items that were paid for, sent by a store or already inspected are never released here.

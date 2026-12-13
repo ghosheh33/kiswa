@@ -9,8 +9,12 @@
 }
 @{
     var k = Model.Kid;
-    var open = k.Items.Where(i => i.Status == ItemStatus.Available).ToList();
+    var open = k.Current.Where(i => i.Status == ItemStatus.Available).ToList();
     var openTotal = open.Sum(i => i.Price);
+    var canGive = Pledges.Open(k);
+    var holdUntil = Pledges.HoldUntil(k.Drive);
+    var tel = k.Charity.Phone;
+    var wa = tel is null ? null : Reminders.WhatsApp(tel, L.T($"السلام عليكم، أسأل عن كسوة الطفل {k.Code} في موقع كسوة.", $"Hello, I'm asking about clothing for child {k.Code} on Kiswa."));
 }
 <div class="row g-4">
     <div class="col-lg-5">
@@ -20,18 +24,40 @@
                     <div class="pledge-code">@k.Code</div>
                     <div class="muted-meta">@L.Gender(k.Gender) · @k.AgeBand @L.T("سنوات", "years") · @L.Campaign(k.Campaign)</div>
                     <div class="muted-meta"><span class="ms" aria-hidden="true">home_work</span> @L.Name(k.Charity) · @L.Content(k.Charity.Area)</div>
+                    @if (k.Drive is not null)
+                    {
+                        <div class="muted-meta"><span class="ms" aria-hidden="true">event</span> @L.T("الحملة من", "Campaign from") <span dir="ltr">@Labels.Date(k.Drive.StartsOn)</span> @L.T("إلى", "to") <span dir="ltr">@Labels.Date(k.Drive.EndsOn)</span></div>
+                    }
                 </div>
                 @if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت الكسوة", "Fully clothed")</span> }
             </div>
             <div class="progress mt-3 mb-1"><div class="progress-bar" style="width:@k.Percent%"></div></div>
             <div class="muted-meta">@L.T($"اكتملت {k.Percent}٪ من الكسوة", $"{k.Percent}% clothed")</div>
+            @if (k.HeightCm is not null || k.WeightKg is not null || k.PublicNote is not null)
+            {
+                <div class="child-facts mt-3" id="child-facts">
+                    @if (k.HeightCm is not null) { <span class="size-chip"><span class="ms" aria-hidden="true">height</span> @L.T("الطول", "Height") <span dir="ltr">@k.HeightCm cm</span></span> }
+                    @if (k.WeightKg is not null) { <span class="size-chip"><span class="ms" aria-hidden="true">monitor_weight</span> @L.T("الوزن", "Weight") <span dir="ltr">@k.WeightKg.Value.ToString("0.#") kg</span></span> }
+                    @if (k.PublicNote is not null) { <div class="small mt-2"><span class="ms" aria-hidden="true">sticky_note_2</span> @L.Content(k.PublicNote)</div> }
+                </div>
+            }
+            @if (tel is not null)
+            {
+                <div class="charity-contact mt-3 pt-3 border-top" id="charity-contact">
+                    <div class="muted-meta mb-1">@L.T("للتواصل مع الجمعية", "Contact the charity")</div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <a class="btn btn-outline-brand btn-sm" href="tel:@tel.Replace(" ", "")"><span class="ms" aria-hidden="true">call</span> <span dir="ltr">@tel</span></a>
+                        @if (wa is not null) { <a class="btn btn-outline-success btn-sm" href="@wa" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">chat</span> @L.T("واتساب", "WhatsApp")</a> }
+                    </div>
+                </div>
+            }
         </div>
 
         <div class="card p-0">
             <table class="table mb-0">
                 <thead><tr><th>@L.T("القطعة", "Piece")</th><th>@L.T("المقاس", "Size")</th><th>@L.T("الحالة", "Status")</th></tr></thead>
                 <tbody>
-                @foreach (var i in k.Items)
+                @foreach (var i in k.Current)
                 {
                     <tr>
                         <td>@L.Item(i)@if (i.Notes is not null) { <div class="muted-meta">@L.Content(i.Notes)</div> }</td>
@@ -45,7 +71,14 @@
     </div>
 
     <div class="col-lg-7">
-    @if (open.Count == 0)
+    @if (!canGive)
+    {
+        <div class="alert alert-warning" id="campaign-closed">@(k.Drive!.Ended(Labels.Today())
+            ? L.T("انتهت حملة هذا الطفل، فلا يمكن التكفّل بقطعه الآن.", "This child's campaign has ended, so its pieces can't be taken on now.")
+            : L.T($"تبدأ حملة هذا الطفل في {Labels.Date(k.Drive.StartsOn)}. يمكنك التكفّل بقطعه عندها.", $"This child's campaign starts on {Labels.Date(k.Drive.StartsOn)}. You can take on its pieces then."))
+            <a asp-page="/Children">@L.T("أطفال ينتظرون", "Children waiting")</a></div>
+    }
+    else if (open.Count == 0)
     {
         <div class="alert alert-success">@L.T("كل قطع هذا الطفل تكفّل بها متبرعون. يمكنك اختيار طفل آخر.", "Donors have taken on every piece for this child. You can choose another child.")
             <a asp-page="/Children">@L.T("أطفال ينتظرون", "Children waiting")</a></div>
@@ -101,7 +134,7 @@
                     <option value="">@L.T("اختر متجراً", "Choose a store")</option>
                     @foreach (var s in Model.Stores)
                     {
-                        <option value="@s.Id" selected="@(Model.StoreId == s.Id)">@L.Name(s) · @L.Content(s.Area) · @L.Categories(s.Sells)</option>
+                        <option value="@s.Id" selected="@(Model.StoreId == s.Id)">@L.Name(s) · @L.Content(s.Area) · @L.Categories(s)</option>
                     }
                 </select>
                 <span class="text-danger small" asp-validation-for="StoreId"></span>
@@ -122,8 +155,12 @@
             </div>
             <p class="small text-muted">@L.T("لا يرى اسمك ورقمك إلا الجمعية، والمتجر إن اخترت الشراء منه، للتواصل معك بشأن هذه المساهمة.",
                 "Only the charity, and the store if you choose to buy from one, see your name and number, to contact you about this pledge.")</p>
-            <div class="alert alert-light small mb-3">@L.T($"نحجز القطع لك {Pledges.HoldFor.Days} أيام حتى لا يكررها غيرك. إن لم تتقدّم خلالها تعود متاحة للآخرين.",
-                $"We hold the pieces for you for {Pledges.HoldFor.Days} days so nobody duplicates them. If nothing moves in that time, they open up again.")</div>
+            <div class="alert alert-light small mb-3" id="hold-note">@L.T($"نحجز القطع لك حتى {Labels.Time(holdUntil)} حتى لا يكررها غيرك. سلّمها قبل هذا الموعد، وإلا عادت متاحة للآخرين.",
+                $"We hold the pieces for you until {Labels.Time(holdUntil)} so nobody duplicates them. Deliver them before then, or they open up again.")
+                @if (k.Drive is not null && holdUntil == k.Drive.Deadline)
+                {
+                    <div class="fw-semibold mt-1">@L.T($"الحملة تنتهي في {Labels.Date(k.Drive.EndsOn)}، فالمهلة أقصر من {Pledges.HoldFor.Days} أيام.", $"The campaign ends on {Labels.Date(k.Drive.EndsOn)}, so you have less than {Pledges.HoldFor.Days} days.")</div>
+                }</div>
             <button class="btn btn-brand btn-lg w-100">@L.T("أتكفّل بها", "I'll provide them")</button>
         </form>
     }

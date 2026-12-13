@@ -1,0 +1,45 @@
+@page "{id:int}"
+@model Kiswa.Pages.AdminArea.EditCharityModel
+@{
+    ViewData["Title"] = L.T("تعديل الجمعية", "Edit charity");
+    var o = Model.Org!;
+    var f = Request.HasFormContentType ? Request.Form : null;
+    string? V(string key, string? now) => f is not null && f.ContainsKey(key) ? f[key].ToString() : now;
+}
+<a class="small" href="/Admin/Charities">@L.T("رجوع", "Back")</a>
+<h1 class="h3 mb-1"><span class="mono">@o.Code</span> · @L.Name(o)
+    @if (!o.Active) { <span class="badge bg-secondary align-middle">@L.T("موقوف", "Stopped")</span> }</h1>
+@if (Model.Message is not null) { <div class="alert alert-success" id="edit-message">@Model.Message</div> }
+@foreach (var e in Model.Errors) { <div class="alert alert-danger py-2 small mb-2">@e</div> }
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <form method="post" class="card p-3" id="edit-details">
+            <h2 class="h6">@L.T("البيانات", "Details")</h2>
+            <label class="form-label" for="name">@L.T("الاسم بالعربية", "Name in Arabic")</label>
+            <input class="form-control mb-2" name="name" id="name" dir="rtl" required value="@V("name", o.Name)" />
+            <label class="form-label" for="nameEn">@L.T("الاسم بالإنجليزية (اختياري)", "Name in English (optional)")</label>
+            <input class="form-control mb-2" name="nameEn" id="nameEn" dir="ltr" value="@V("nameEn", o.NameEn)" />
+            <label class="form-label" for="area">@L.T("المنطقة", "Area")</label>
+            <input class="form-control mb-2" name="area" id="area" required value="@V("area", o.Area)" />
+            <label class="form-label" for="phone">@L.T("الهاتف", "Phone")</label>
+            <input class="form-control mb-2" name="phone" id="phone" type="tel" maxlength="20" dir="ltr" required value="@V("phone", o.Phone)" />
+            <div><button class="btn btn-brand">@L.T("احفظ", "Save")</button></div>
+        </form>
+    </div>
+    <div class="col-lg-5 d-flex flex-column gap-3">
+        <form method="post" asp-page-handler="Active" class="card p-3" id="edit-active">
+            <h2 class="h6">@L.T("حالة الحساب", "Account state")</h2>
+            <p class="small text-muted mb-2">@L.T("الحساب الموقوف لا يستطيع الدخول، ولا يظهر للمتبرعين. تبقى بياناته كما هي.", "A stopped account can't sign in and donors don't see it. Its data stays as it is.")</p>
+            <input type="hidden" name="active" value="@(o.Active ? "false" : "true")" />
+            @if (o.Active) { <button class="btn btn-outline-danger">@L.T("أوقف الحساب", "Stop the account")</button> }
+            else { <button class="btn btn-outline-success">@L.T("أعد تشغيل الحساب", "Turn the account back on")</button> }
+        </form>
+        <form method="post" asp-page-handler="Password" class="card p-3" id="edit-password">
+            <h2 class="h6">@L.T("كلمة مرور جديدة", "New password")</h2>
+            <p class="small text-muted mb-2">@L.T("إن نسي صاحب الحساب كلمة مروره. تُغلق جلساته المفتوحة.", "If the owner forgot their password. Their open sessions are signed out.")</p>
+            <input class="form-control mb-2" type="password" name="password" autocomplete="new-password" minlength="8" required aria-label="@L.T("كلمة مرور جديدة", "New password")" />
+            <button class="btn btn-outline-brand">@L.T("غيّر كلمة المرور", "Change the password")</button>
+        </form>
+    </div>
+</div>

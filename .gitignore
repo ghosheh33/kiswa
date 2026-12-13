@@ -6,3 +6,4 @@ out/
 *.db-wal
 App_Data/
 kiswa-replit.zip
+*.db.*

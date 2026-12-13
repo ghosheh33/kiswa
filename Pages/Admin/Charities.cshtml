@@ -15,11 +15,11 @@
     <div class="col-lg-7">
         <div class="card"><div class="table-responsive">
             <table class="table">
-                <thead><tr><th>@L.T("الرمز", "Code")</th><th>@L.T("الجمعية", "Charity")</th><th>@L.T("المنطقة", "Area")</th><th>@L.T("الأطفال", "Children")</th></tr></thead>
+                <thead><tr><th>@L.T("الرمز", "Code")</th><th>@L.T("الجمعية", "Charity")</th><th>@L.T("المنطقة", "Area")</th><th>@L.T("الهاتف", "Phone")</th><th>@L.T("الأطفال", "Children")</th></tr></thead>
                 <tbody>
                 @foreach (var (c, kids) in Model.Rows)
                 {
-                    <tr><td class="mono text-primary">@c.Code</td><td>@L.Name(c)</td><td>@L.Content(c.Area)</td><td class="mono">@kids</td></tr>
+                    <tr class="@(c.Active ? "" : "text-muted")"><td class="mono"><a asp-page="/Admin/EditCharity" asp-route-id="@c.Id">@c.Code</a></td><td>@L.Name(c)@if (!c.Active) { <span class="badge bg-secondary ms-1">@L.T("موقوفة", "Stopped")</span> }</td><td>@L.Content(c.Area)</td><td class="mono" dir="ltr">@c.Phone</td><td class="mono">@kids</td></tr>
                 }
                 </tbody>
             </table>
@@ -35,6 +35,8 @@
             <input class="form-control mb-2" asp-for="NameEn" dir="ltr" />
             <label class="form-label" for="Area">@L.T("المنطقة", "Area")</label>
             <input class="form-control mb-2" asp-for="Area" required />
+            <label class="form-label" for="Phone">@L.T("هاتف الجمعية (يظهر للمتبرعين)", "Charity's phone (shown to donors)")</label>
+            <input class="form-control mb-2" asp-for="Phone" type="tel" maxlength="20" dir="ltr" required placeholder="07XXXXXXXX" />
             <label class="form-label" for="Password">@L.T("كلمة مرور أولية", "First password")</label>
             <input class="form-control mb-1" asp-for="Password" type="password" autocomplete="new-password" minlength="8" required />
             <div class="muted-meta mb-3">@L.T("٨ أحرف على الأقل. أعطها للجمعية مع رمزها.", "At least 8 characters. Give it to the charity with its code.")</div>

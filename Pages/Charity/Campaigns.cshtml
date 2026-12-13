@@ -1,0 +1,69 @@
+@page
+@model Kiswa.Pages.CharityArea.CampaignsModel
+@{
+    ViewData["Title"] = L.T("الحملات", "Campaigns");
+    var today = Labels.Today();
+}
+
+<h1 class="h3 mb-1">@L.T("الحملات ومواعيدها", "Campaigns and their dates")</h1>
+<p class="text-muted small mb-3">@L.T("لكل حملة كسوتها. لا تتقاطع حملتان، ولا يظهر للمتبرعين إلا أطفال الحملة المفتوحة، ويُحجز للمتبرع حتى آخر يوم فيها على الأكثر ليسلّم في الموعد.",
+    "Each campaign has its own clothing. Two campaigns never overlap, donors see only the children of the open campaign, and a donor's hold never runs past its last day, so they deliver on time.")</p>
+
+@if (Model.Message is not null) { <div class="alert alert-success">@Model.Message</div> }
+@if (Model.Error is not null) { <div class="alert alert-danger" id="campaign-error">@Model.Error</div> }
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card"><div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th>@L.T("الحملة", "Campaign")</th><th>@L.T("من", "From")</th><th>@L.T("إلى", "To")</th><th>@L.T("الحالة", "State")</th><th>@L.T("الأطفال", "Children")</th><th></th></tr></thead>
+                <tbody>
+                @if (Model.Drives.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-muted small">@L.T("لا حملات بعد. أضف أول حملة لتسجّل فيها الأطفال.", "No campaigns yet. Add one to register children in it.")</td></tr>
+                }
+                @foreach (var d in Model.Drives)
+                {
+                    var kids = Model.Kids.GetValueOrDefault(d.Id);
+                    var form = $"drive-{d.Id}";
+                    <tr>
+                        <td class="fw-semibold">@L.Campaign(d.Kind)</td>
+                        <td><input class="form-control form-control-sm" type="date" name="startsOn" form="@form" value="@d.StartsOn.ToString("yyyy-MM-dd")" required dir="ltr" aria-label="@L.T("من", "From")" /></td>
+                        <td><input class="form-control form-control-sm" type="date" name="endsOn" form="@form" value="@d.EndsOn.ToString("yyyy-MM-dd")" required dir="ltr" aria-label="@L.T("إلى", "To")" /></td>
+                        <td>@if (d.IsOpen(today)) { <span class="badge st st-accepted">@L.T("مفتوحة", "Open")</span> }
+                            else if (d.Ended(today)) { <span class="badge bg-secondary">@L.T("انتهت", "Ended")</span> }
+                            else { <span class="badge st st-pending">@L.T("قادمة", "Upcoming")</span> }</td>
+                        <td class="mono">@kids</td>
+                        <td class="text-end text-nowrap">
+                            <form method="post" asp-page-handler="Save" asp-route-id="@d.Id" id="@form" class="d-inline"><button class="btn btn-outline-brand btn-sm">@L.T("احفظ", "Save")</button></form>
+                            <a class="btn btn-outline-secondary btn-sm" asp-page="/Charity/Report" asp-route-drive="@d.Id">@L.T("التقرير", "Report")</a>
+                            @if (kids == 0)
+                            {
+                                <form method="post" asp-page-handler="Remove" asp-route-id="@d.Id" class="d-inline"><button class="btn btn-outline-secondary btn-sm">@L.T("احذف", "Remove")</button></form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div></div>
+    </div>
+    <div class="col-lg-4 d-flex flex-column gap-3">
+        <form method="post" asp-page-handler="Add" class="card p-3" id="add-campaign">
+            <h2 class="h6 d-flex align-items-center gap-2"><span class="ms text-primary">event</span>@L.T("حملة جديدة", "New campaign")</h2>
+            <label class="form-label small" for="kind">@L.T("نوع الحملة", "Kind")</label>
+            <select class="form-select mb-2" name="kind" id="kind">@foreach (var c in Enum.GetValues<Campaign>()) { <option value="@c">@L.Campaign(c)</option> }</select>
+            <label class="form-label small" for="startsOn">@L.T("أول يوم", "First day")</label>
+            <input class="form-control mb-2" type="date" name="startsOn" id="startsOn" required dir="ltr" />
+            <label class="form-label small" for="endsOn">@L.T("آخر يوم (آخر موعد لتسليم المتبرعين)", "Last day (donors deliver by then)")</label>
+            <input class="form-control mb-3" type="date" name="endsOn" id="endsOn" required dir="ltr" />
+            <button class="btn btn-brand"><span class="ms">add</span>@L.T("أضف الحملة", "Add the campaign")</button>
+        </form>
+        <form method="post" asp-page-handler="Phone" class="card p-3" id="charity-phone">
+            <h2 class="h6 d-flex align-items-center gap-2"><span class="ms text-primary">call</span>@L.T("رقم الجمعية للمتبرعين", "The charity's number for donors")</h2>
+            <p class="small text-muted mb-2">@L.T("يظهر للمتبرع في صفحة الطفل وصفحة مساهمته ليتصل بالجمعية أو يراسلها على واتساب.", "Donors see it on the child's page and their pledge page, to call the charity or message it on WhatsApp.")</p>
+            <input class="form-control mb-2" type="tel" name="phone" maxlength="20" dir="ltr" value="@Model.Phone" placeholder="07XXXXXXXX" />
+            <button class="btn btn-outline-brand">@L.T("احفظ الرقم", "Save the number")</button>
+        </form>
+    </div>
+</div>

@@ -19,6 +19,7 @@ public class PModel(AppDb db, Lang L, Invoices invoices) : PageModel
         .Include(p => p.Items).Include(p => p.Store).Include(p => p.Inspections)
         .Include(p => p.Child).ThenInclude(c => c.Charity)
         .Include(p => p.Child).ThenInclude(c => c.Items)
+        .Include(p => p.Child).ThenInclude(c => c.Drive)
         .FirstOrDefaultAsync(p => p.Token == token);
 
     public async Task OnGetAsync(string token, bool fresh = false, int missed = 0)
@@ -39,7 +40,7 @@ public class PModel(AppDb db, Lang L, Invoices invoices) : PageModel
         Pledge.InvoiceTotal = total is > 0 and < 100000 ? total : null;
         Pledge.InvoiceAt = DateTime.UtcNow;
         // Uploading the invoice shows the donor is moving, so the hold is extended.
-        Pledge.ExpiresAt = DateTime.UtcNow + Pledges.HoldFor;
+        Pledge.ExpiresAt = Pledges.HoldUntil(Pledge.Child.Drive);
         await db.SaveChangesAsync();
         Message = L.T("وصلت الفاتورة إلى الجمعية. سلّمها القطع مع رمزك.", "The charity has your invoice. Hand in the pieces with your code.");
         return Page();

@@ -31,6 +31,12 @@ public class Lang(IHttpContextAccessor http)
     public string Item(NeedItem i) => i.Type == Labels.Other && !string.IsNullOrWhiteSpace(i.CustomName) ? i.CustomName : Type(i.Type);
     public string Category(string key) => Labels.CategoryName(key, En);
     public string Categories(string sells) => string.Join(T("، ", ", "), sells.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(Category));
+    /// <summary>What a store sells, with its own words in place of "other".</summary>
+    public string Categories(Store s) => string.Join(T("، ", ", "), s.Sells.Split(',', StringSplitOptions.RemoveEmptyEntries)
+        .Select(k => k == Labels.Other && !string.IsNullOrWhiteSpace(s.SellsOther) ? s.SellsOther : Category(k)));
+    /// <summary>A campaign with its dates, e.g. "Winter clothes (2026-12-01 – 2027-01-31)".</summary>
+    /// <remarks>The dates are wrapped in a left-to-right isolate so they keep their order inside Arabic text.</remarks>
+    public string Drive(Drive d) => $"{Campaign(d.Kind)} (\u2066{Labels.Date(d.StartsOn)} – {Labels.Date(d.EndsOn)}\u2069)";
     public string Gender(Gender g) => Labels.Gender(g, En);
     public string Campaign(Campaign c) => Labels.Campaign(c, En);
     public string Method(Method m) => Labels.Method(m, En);

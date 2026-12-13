@@ -22,9 +22,9 @@ public class ChildModel(AppDb db, Lang L) : PageModel
     async Task Load(string code)
     {
         await Pledges.ReleaseExpiredAsync(db);
-        Kid = await db.Children.Include(c => c.Items).Include(c => c.Charity)
-            .FirstOrDefaultAsync(c => c.Code == code);
-        Stores = await db.Stores.OrderBy(s => s.Code).ToListAsync();
+        Kid = await db.Children.Include(c => c.Items).Include(c => c.Charity).Include(c => c.Drive)
+            .FirstOrDefaultAsync(c => c.Code == code && c.Charity.Active);
+        Stores = await db.Stores.Where(s => s.Active).OrderBy(s => s.Code).ToListAsync();
     }
 
     public async Task OnGetAsync(string code) => await Load(code);
@@ -33,8 +33,13 @@ public class ChildModel(AppDb db, Lang L) : PageModel
     {
         await Load(code);
         if (Kid is null) return Page();
+        if (!Pledges.Open(Kid))
+        {
+            ModelState.AddModelError("", L.T("حملة هذا الطفل ليست مفتوحة الآن.", "This child's campaign isn't open now."));
+            return Page();
+        }
 
-        var open = Kid.Items.Where(i => i.Status == ItemStatus.Available).ToList();
+        var open = Kid.Current.Where(i => i.Status == ItemStatus.Available).ToList();
         var chosen = Scope == "all" ? open : open.Where(i => ItemIds.Contains(i.Id)).ToList();
         if (chosen.Count == 0)
             ModelState.AddModelError("", L.T("اختر قطعة واحدة على الأقل.", "Choose at least one piece."));
@@ -63,9 +68,9 @@ public class ChildModel(AppDb db, Lang L) : PageModel
         var pledge = new Pledge
         {
             Code = await UniqueCode(), Token = Security.NewToken(), ChildId = Kid.Id, Method = Method,
-            FullSponsorship = Scope == "all" && chosen.Count == open.Count && open.Count == Kid.Items.Count(i => i.Status != ItemStatus.Accepted),
+            FullSponsorship = Scope == "all" && chosen.Count == open.Count && open.Count == Kid.Current.Count(i => i.Status != ItemStatus.Accepted),
             DonorName = DonorName!.Trim(), DonorPhone = DonorPhone!.Trim(), StoreId = store?.Id,
-            ExpiresAt = DateTime.UtcNow + Pledges.HoldFor
+            ExpiresAt = Pledges.HoldUntil(Kid.Drive)
         };
         db.Pledges.Add(pledge);
         await db.SaveChangesAsync();

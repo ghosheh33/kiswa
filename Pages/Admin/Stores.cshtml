@@ -15,12 +15,13 @@
     <div class="col-lg-7">
         <div class="card"><div class="table-responsive">
             <table class="table">
-                <thead><tr><th>@L.T("الرمز", "Code")</th><th>@L.T("المتجر", "Store")</th><th>@L.T("المنطقة", "Area")</th><th>@L.T("يبيع", "Sells")</th></tr></thead>
+                <thead><tr><th>@L.T("الرمز", "Code")</th><th>@L.T("المتجر", "Store")</th><th>@L.T("المنطقة", "Area")</th><th>@L.T("الهاتف", "Phone")</th><th>@L.T("يبيع", "Sells")</th></tr></thead>
                 <tbody>
                 @foreach (var s in Model.Rows)
                 {
-                    <tr><td class="mono text-primary">@s.Code</td><td>@L.Name(s)</td><td>@L.Content(s.Area)</td>
-                        <td class="small">@L.Categories(s.Sells)</td></tr>
+                    <tr class="@(s.Active ? "" : "text-muted")"><td class="mono"><a asp-page="/Admin/EditStore" asp-route-id="@s.Id">@s.Code</a></td>
+                        <td>@L.Name(s)@if (!s.Active) { <span class="badge bg-secondary ms-1">@L.T("موقوف", "Stopped")</span> }</td><td>@L.Content(s.Area)</td><td class="mono" dir="ltr">@s.Phone</td>
+                        <td class="small">@L.Categories(s)</td></tr>
                 }
                 </tbody>
             </table>
@@ -36,13 +37,10 @@
             <input class="form-control mb-2" asp-for="NameEn" dir="ltr" />
             <label class="form-label" for="Area">@L.T("المنطقة", "Area")</label>
             <input class="form-control mb-2" asp-for="Area" required />
+            <label class="form-label" for="Phone">@L.T("هاتف المتجر", "Store's phone")</label>
+            <input class="form-control mb-2" asp-for="Phone" type="tel" maxlength="20" dir="ltr" required placeholder="07XXXXXXXX" />
             <div class="form-label">@L.T("ماذا يبيع؟", "What does it sell?")</div>
-            <div class="d-flex flex-wrap gap-2 mb-2">
-                @foreach (var t in Labels.StoreCategories)
-                {
-                    <label class="f-chip"><input class="form-check-input m-0" type="checkbox" name="Sells" value="@t.Key" checked="@Model.Sells.Contains(t.Key)" /> @L.Category(t.Key)</label>
-                }
-            </div>
+            <partial name="_StoreGoods" model="((IEnumerable<string>)Model.Sells, Model.SellsOther)" />
             <label class="form-label" for="Password">@L.T("كلمة مرور أولية", "First password")</label>
             <input class="form-control mb-1" asp-for="Password" type="password" autocomplete="new-password" minlength="8" required />
             <div class="muted-meta mb-3">@L.T("٨ أحرف على الأقل. أعطها للمتجر مع رمزه.", "At least 8 characters. Give it to the store with its code.")</div>
