@@ -24,8 +24,32 @@ public class Charity
     public string Name { get; set; } = "";
     public string? NameEn { get; set; }
     public string Area { get; set; } = "";
+    /// <summary>The charity's contact number, shown to donors so they can reach it about their pledge.</summary>
+    public string? Phone { get; set; }
     public string PasswordHash { get; set; } = "";
     public List<Child> Children { get; set; } = new();
+    public List<Drive> Drives { get; set; } = new();
+}
+
+/// <summary>
+/// One campaign a charity runs (Eid, winter, back to school) between two dates. A charity's campaigns never overlap,
+/// donors can take pieces only while the campaign is open, and every hold ends by the campaign's last day.
+/// </summary>
+public class Drive
+{
+    public int Id { get; set; }
+    public int CharityId { get; set; }
+    public Charity Charity { get; set; } = null!;
+    public Campaign Kind { get; set; }
+    /// <summary>First and last day of the campaign, Amman dates, both included.</summary>
+    public DateOnly StartsOn { get; set; }
+    public DateOnly EndsOn { get; set; }
+
+    public bool Overlaps(DateOnly from, DateOnly to) => StartsOn <= to && from <= EndsOn;
+    public bool IsOpen(DateOnly today) => StartsOn <= today && today <= EndsOn;
+    public bool Ended(DateOnly today) => EndsOn < today;
+    /// <summary>The end of the last day (23:59 Amman), in UTC: nothing can be held past this moment.</summary>
+    public DateTime Deadline => Labels.AmmanToUtc(EndsOn.ToDateTime(new TimeOnly(23, 59)));
 }
 
 public class Store
@@ -35,9 +59,10 @@ public class Store
     public string Name { get; set; } = "";
     public string? NameEn { get; set; }
     public string Area { get; set; } = "";
-    /// <summary>What the store sells, as item type keys separated by commas, e.g. "shirt,trousers".</summary>
     /// <summary>Comma list of store categories, see Labels.StoreCategories (men, women, boys, girls, shoes).</summary>
     public string Sells { get; set; } = "";
+    /// <summary>Anything else the store sells, in its own words, when Sells has "other".</summary>
+    public string? SellsOther { get; set; }
     public string PasswordHash { get; set; } = "";
 }
 
@@ -50,7 +75,16 @@ public class Child
     public string Code { get; set; } = "";
     public Gender Gender { get; set; }
     public string AgeBand { get; set; } = "";
+    /// <summary>The campaign of the child's current clothing. Earlier campaigns' pieces stay on as history.</summary>
+    public int? DriveId { get; set; }
+    public Drive? Drive { get; set; }
+    /// <summary>Copy of the current campaign's kind, for filters.</summary>
     public Campaign Campaign { get; set; }
+    /// <summary>Height in cm and weight in kg help donors choose the right size. Shown to donors.</summary>
+    public int? HeightCm { get; set; }
+    public double? WeightKg { get; set; }
+    /// <summary>Notes for donors, such as a favourite colour. Never a name or anything that identifies the child.</summary>
+    public string? PublicNote { get; set; }
     public string? ShirtSize { get; set; }
     public string? PantsSize { get; set; }
     public string? ShoeSize { get; set; }
@@ -59,10 +93,12 @@ public class Child
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public List<NeedItem> Items { get; set; } = new();
 
-    public int AcceptedCount => Items.Count(i => i.Status == ItemStatus.Accepted);
-    public int Percent => Items.Count == 0 ? 0 : (int)Math.Round(100.0 * AcceptedCount / Items.Count);
-    public bool Complete => Items.Count > 0 && Items.All(i => i.Status == ItemStatus.Accepted);
-    public int OpenCount => Items.Count(i => i.Status == ItemStatus.Available);
+    /// <summary>The pieces of the current campaign's clothing; progress counts only these.</summary>
+    public List<NeedItem> Current => Items.Where(i => i.DriveId == DriveId).ToList();
+    public int AcceptedCount => Current.Count(i => i.Status == ItemStatus.Accepted);
+    public int Percent => Current.Count == 0 ? 0 : (int)Math.Round(100.0 * AcceptedCount / Current.Count);
+    public bool Complete => Current.Count > 0 && Current.All(i => i.Status == ItemStatus.Accepted);
+    public int OpenCount => Current.Count(i => i.Status == ItemStatus.Available);
 }
 
 public class NeedItem
@@ -70,6 +106,8 @@ public class NeedItem
     public int Id { get; set; }
     public int ChildId { get; set; }
     public Child Child { get; set; } = null!;
+    /// <summary>The campaign this piece was asked for.</summary>
+    public int? DriveId { get; set; }
     /// <summary>Item type key, see Labels.ItemTypes.</summary>
     public string Type { get; set; } = "";
     /// <summary>The name the charity wrote when the type is "other".</summary>

@@ -3,13 +3,21 @@
 @{ ViewData["Title"] = Model.Kid?.Code ?? ""; }
 
 @if (Model.Kid is null) { <div class="alert alert-warning">@L.T("لا يوجد طفل بهذا الرقم في جمعيتك.", "No child with this number in your charity.")</div> return; }
-@{ var k = Model.Kid; }
+@{
+    var k = Model.Kid;
+    var today = Labels.Today();
+    var next = Model.Drives.Where(d => d.Id != k.DriveId && !d.Ended(today)).ToList();
+    var history = k.Items.Where(i => i.DriveId != k.DriveId).GroupBy(i => i.DriveId).ToList();
+}
+@if (Model.Message is not null) { <div class="alert alert-success">@Model.Message</div> }
+@if (Model.Error is not null && !(HttpContext.Request.HasFormContentType && HttpContext.Request.Form.ContainsKey("type"))) { <div class="alert alert-danger" id="kid-error">@Model.Error</div> }
 @if (Model.Added) { <div class="alert alert-success">@L.T($"سُجّل الطفل برمز {k.Code}، وصار يظهر للمتبرعين.", $"The child is registered as {k.Code} and is now visible to donors.")</div> }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
     <div>
         <h1 class="h4 fw-bold mb-0">@k.Code</h1>
-        <div class="muted-meta">@L.Gender(k.Gender) · @k.AgeBand · @L.Campaign(k.Campaign)</div>
+        <div class="muted-meta">@L.Gender(k.Gender) · @k.AgeBand · @(k.Drive is null ? L.Campaign(k.Campaign) : L.Drive(k.Drive))</div>
+        @if (k.Drive is not null && k.Drive.Ended(today)) { <div class="small text-danger">@L.T("انتهت هذه الحملة، فلا يراه المتبرعون. ابدأ كسوة حملة جديدة من الأسفل.", "This campaign has ended, so donors don't see the child. Start a new campaign's clothing below.")</div> }
         @if (k.PrivateNote is not null) { <div class="small">🔒 @L.Content(k.PrivateNote)</div> }
     </div>
     <a class="btn btn-outline-brand btn-sm" asp-page="/Child" asp-route-code="@k.Code" target="_blank">@L.T("كما يراه المتبرع", "As donors see it")</a>
@@ -19,7 +27,7 @@
 <table class="table mb-0">
     <thead><tr><th>@L.T("القطعة", "Piece")</th><th>@L.T("المقاس", "Size")</th><th>@L.T("السعر التقريبي", "Est. price")</th><th>@L.T("الحالة", "Status")</th><th></th></tr></thead>
     <tbody>
-    @foreach (var i in k.Items)
+    @foreach (var i in k.Current)
     {
         <tr>
             <td>@L.Item(i)@if (i.Notes is not null) { <div class="muted-meta">@L.Content(i.Notes)</div> }</td>
@@ -46,13 +54,63 @@
 </table>
 </div>
 
+@if (history.Count > 0)
+{
+    <details class="card p-3 mb-4" id="kiswa-history">
+        <summary class="fw-bold">@L.T("كسوات الحملات السابقة", "Earlier campaigns' clothing")</summary>
+        @foreach (var g in history)
+        {
+            var d = Model.Drives.FirstOrDefault(x => x.Id == g.Key);
+            <div class="mt-2 small fw-semibold">@(d is null ? L.T("قبل الحملات", "Before campaigns") : L.Drive(d))</div>
+            <div class="d-flex flex-wrap gap-1 mt-1">
+                @foreach (var i in g) { <span class="badge @Labels.StatusClass(i.Status)">@L.Item(i) · @L.Status(i.Status)</span> }
+            </div>
+        }
+    </details>
+}
+
 @{
     var f = HttpContext.Request.HasFormContentType ? HttpContext.Request.Form : null;
     var postedType = f?["type"].ToString();
+    var infoPosted = f is not null && f.ContainsKey("publicNote");
 }
+<div class="row g-3 mb-4">
+    <div class="col-lg-7">
+        <form method="post" asp-page-handler="Info" class="card p-3 h-100" id="child-info">
+            <h2 class="h6 fw-bold">@L.T("معلومات الطفل", "The child's details")</h2>
+            <div class="row g-2">
+                <div class="col-6"><label class="small" for="height">@L.T("الطول (سم)", "Height (cm)")</label>
+                    <input class="form-control" type="number" name="height" id="height" min="40" max="220" dir="ltr" value="@(infoPosted ? f!["height"].ToString() : k.HeightCm?.ToString())" /></div>
+                <div class="col-6"><label class="small" for="weight">@L.T("الوزن (كغ)", "Weight (kg)")</label>
+                    <input class="form-control" type="number" name="weight" id="weight" min="3" max="200" step="0.1" dir="ltr" value="@(infoPosted ? f!["weight"].ToString() : k.WeightKg?.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))" /></div>
+                <div class="col-12"><label class="small" for="publicNote">@L.T("ملاحظات للمتبرعين (بلا اسم أو ما يعرّف الطفل)", "Notes for donors (no name or anything that identifies the child)")</label>
+                    <input class="form-control" name="publicNote" id="publicNote" maxlength="200" value="@(infoPosted ? f!["publicNote"].ToString() : k.PublicNote)" /></div>
+                <div class="col-12"><label class="small" for="note">@L.T("ملاحظة خاصة بالجمعية", "Private note for the charity")</label>
+                    <input class="form-control" name="note" id="note" maxlength="300" value="@(infoPosted ? f!["note"].ToString() : k.PrivateNote)" /></div>
+            </div>
+            <div class="mt-2"><button class="btn btn-outline-brand">@L.T("احفظ المعلومات", "Save details")</button></div>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <form method="post" asp-page-handler="Drive" class="card p-3 h-100" id="next-campaign">
+            <h2 class="h6 fw-bold">@L.T("كسوة حملة جديدة", "Clothing for a new campaign")</h2>
+            <p class="small text-muted mb-2">@L.T("لكل حملة كسوتها. تبقى قطع الحملة الحالية في السجل، وتُحذف منها القطع التي لم يتكفّل بها أحد.",
+                "Each campaign has its own clothing. The current campaign's pieces stay in the record; pieces nobody took on are removed.")</p>
+            @if (next.Count == 0)
+            {
+                <div class="small">@L.T("لا حملة أخرى مفتوحة أو قادمة.", "No other open or coming campaign.") <a asp-page="/Charity/Campaigns">@L.T("أضف حملة", "Add a campaign")</a></div>
+            }
+            else
+            {
+                <select class="form-select mb-2" name="driveId" aria-label="@L.T("الحملة", "Campaign")">@foreach (var d in next) { <option value="@d.Id">@L.Drive(d)</option> }</select>
+                <button class="btn btn-outline-brand">@L.T("ابدأ كسوتها", "Start its clothing")</button>
+            }
+        </form>
+    </div>
+</div>
 <form method="post" asp-page-handler="AddItem" class="card p-3 row g-2 flex-row align-items-end" id="add-piece">
     <h2 class="h6 fw-bold">@L.T("أضف قطعة", "Add a piece")</h2>
-    @if (Model.Error is not null) { <div class="alert alert-danger py-2 small mb-1">@Model.Error</div> }
+    @if (Model.Error is not null && !string.IsNullOrEmpty(postedType)) { <div class="alert alert-danger py-2 small mb-1">@Model.Error</div> }
     <div class="col-md-3"><label class="small" for="piece-type">@L.T("النوع", "Type")</label>
         <select class="form-select" name="type" id="piece-type">@foreach (var t in Labels.ItemTypes) { <option value="@t.Key" selected="@(postedType == t.Key)">@L.Type(t.Key)</option> }</select></div>
     <div class="col-md-2 @(postedType == Labels.Other ? "" : "d-none")" id="other-name-col"><label class="small" for="other-name">@L.T("اسم القطعة", "Piece name")</label>

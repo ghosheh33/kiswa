@@ -51,16 +51,21 @@
                     <div class="who">@(girl ? L.T("طفلة", "Child") : L.T("طفل", "Child")) <span class="code">@k.Code</span></div>
                     <div class="meta">@L.Gender(k.Gender) • <span dir="ltr">@k.AgeBand</span> @L.T("سنوات", "years") • <span class="chip chip-@k.Campaign.ToString().ToLowerInvariant()">@L.Campaign(k.Campaign)</span></div>
                     <div class="meta"><span class="ms" aria-hidden="true">home_work</span> @L.Name(k.Charity) • @L.Content(k.Charity.Area)</div>
+                    @if (k.HeightCm is not null || k.WeightKg is not null)
+                    {
+                        <div class="meta" dir="auto">@(k.HeightCm is null ? "" : $"{k.HeightCm} cm")@(k.HeightCm is not null && k.WeightKg is not null ? " • " : "")@(k.WeightKg is null ? "" : $"{k.WeightKg.Value:0.#} kg")</div>
+                    }
+                    @if (k.Drive is not null) { <div class="meta">@L.T("حتى", "Until") <span dir="ltr">@Labels.Date(k.Drive.EndsOn)</span></div> }
                 </div>
                 @if (k.Complete) { <span class="done-ribbon"><span class="ms ms-fill">check_circle</span> @L.T("اكتملت", "Complete")</span> }
                 else { <span class="pct">@k.Percent%</span> }
             </div>
             <div>
                 <div class="progress mb-1" role="progressbar" aria-valuenow="@k.Percent" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:@k.Percent%"></div></div>
-                <div class="meta">@L.T($"{k.AcceptedCount} من {k.Items.Count} قطع وصلت • {k.OpenCount} مطلوبة الآن", $"{k.AcceptedCount} of {k.Items.Count} pieces received • {k.OpenCount} needed now")</div>
+                <div class="meta">@L.T($"{k.AcceptedCount} من {k.Current.Count} قطع وصلت • {k.OpenCount} مطلوبة الآن", $"{k.AcceptedCount} of {k.Current.Count} pieces received • {k.OpenCount} needed now")</div>
             </div>
             <div class="item-list">
-                @foreach (var i in k.Items)
+                @foreach (var i in k.Current)
                 {
                     var rowClass = i.Status switch { ItemStatus.Reserved => "is-reserved", ItemStatus.Funded or ItemStatus.Sent => "is-pending", ItemStatus.Accepted => "is-accepted", ItemStatus.Rejected => "is-rejected", _ => "" };
                     <div class="item-row @rowClass">

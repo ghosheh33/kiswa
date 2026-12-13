@@ -14,6 +14,7 @@ public class CharitiesModel(AppDb db, Lang L) : PageModel
     [BindProperty] public string? Name { get; set; }
     [BindProperty] public string? NameEn { get; set; }
     [BindProperty] public string? Area { get; set; }
+    [BindProperty] public string? Phone { get; set; }
     [BindProperty] public string? Password { get; set; }
 
     public async Task OnGetAsync(string? added)
@@ -26,9 +27,10 @@ public class CharitiesModel(AppDb db, Lang L) : PageModel
     public async Task<IActionResult> OnPostAsync()
     {
         Errors = Orgs.Check(L, Name, Area, Password);
+        if (!Pieces.IsPhone(Phone)) Errors.Add(L.T("اكتب رقم هاتف الجمعية ليتواصل معها المتبرعون.", "Type the charity's phone number so donors can reach it."));
         if (Errors.Any()) { await OnGetAsync(null); return Page(); }
         var code = Orgs.NextCode("C", await db.Charities.Select(c => c.Code).ToListAsync());
-        db.Charities.Add(new Kiswa.Data.Charity { Code = code, Name = Name!.Trim(), NameEn = string.IsNullOrWhiteSpace(NameEn) ? null : NameEn.Trim(), Area = Area!.Trim(), PasswordHash = Security.HashPin(Password!) });
+        db.Charities.Add(new Kiswa.Data.Charity { Code = code, Name = Name!.Trim(), NameEn = string.IsNullOrWhiteSpace(NameEn) ? null : NameEn.Trim(), Area = Area!.Trim(), Phone = Phone!.Trim(), PasswordHash = Security.HashPin(Password!) });
         await db.SaveChangesAsync();
         return RedirectToPage(new { added = code });
     }

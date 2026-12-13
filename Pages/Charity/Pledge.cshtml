@@ -18,7 +18,13 @@
     <div class="col-md-6"><div class="card p-3 h-100">
         <div class="small text-muted">@L.T("المتبرع (لا يظهر لأحد غير الجمعية والمتجر المختار)", "Donor (seen only by the charity and the chosen store)")</div>
         <div class="fw-bold">@L.Content(p.DonorName)</div>
-        <div dir="ltr" class="text-end text-md-start">@p.DonorPhone</div>
+        <div class="d-flex flex-wrap gap-2 align-items-center mt-1" id="donor-contact">
+            <a class="btn btn-outline-brand btn-sm" href="tel:@p.DonorPhone.Replace(" ", "")"><span class="ms" aria-hidden="true">call</span> <span dir="ltr">@p.DonorPhone</span></a>
+            @if (Reminders.WhatsApp(p.DonorPhone, L.T($"السلام عليكم {p.DonorName}، معك {L.Name(p.Child.Charity)} بخصوص مساهمتك {p.Code} لكسوة الطفل {p.Child.Code}.", $"Hello {p.DonorName}, this is {L.Name(p.Child.Charity)} about your pledge {p.Code} for child {p.Child.Code}.")) is { } wa)
+            {
+                <a class="btn btn-outline-success btn-sm" href="@wa" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">chat</span> @L.T("واتساب", "WhatsApp")</a>
+            }
+        </div>
         @if (p.Store is not null) { <div class="mt-2">🏬 @L.Name(p.Store) · @L.Content(p.Store.Area) @if (p.StoreSentAt is not null) { <span class="badge text-bg-info">@L.T("أرسل", "Sent") @Labels.Time(p.StoreSentAt)</span> }</div> }
         @if (p.InvoiceFile is not null || p.InvoiceTotal is not null)
         {

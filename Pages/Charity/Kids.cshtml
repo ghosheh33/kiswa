@@ -18,7 +18,22 @@
             <div class="col-6 col-md-4"><label class="small">@L.T("العمر", "Age")</label>
                 <select class="form-select" name="age">@foreach (var a in Labels.AgeBands) { <option value="@a">@a</option> }</select></div>
             <div class="col-12 col-md-4"><label class="small">@L.T("الحملة", "Campaign")</label>
-                <select class="form-select" name="campaign">@foreach (var c in Enum.GetValues<Campaign>()) { <option value="@c">@L.Campaign(c)</option> }</select></div>
+                @if (Model.Drives.Count == 0)
+                {
+                    <div class="small text-danger pt-2">@L.T("لا حملة مفتوحة أو قادمة.", "No open or coming campaign.") <a asp-page="/Charity/Campaigns">@L.T("أضف حملة", "Add a campaign")</a></div>
+                }
+                else
+                {
+                    <select class="form-select" name="driveId">@foreach (var d in Model.Drives) { <option value="@d.Id" selected="@(f?["driveId"].ToString() == d.Id.ToString())">@L.Drive(d)</option> }</select>
+                }</div>
+        </div>
+        <div class="row g-2 mb-2">
+            <div class="col-6 col-md-2"><label class="small" for="height">@L.T("الطول (سم)", "Height (cm)")</label>
+                <input class="form-control" type="number" name="height" id="height" min="40" max="220" dir="ltr" value="@f?["height"]" /></div>
+            <div class="col-6 col-md-2"><label class="small" for="weight">@L.T("الوزن (كغ)", "Weight (kg)")</label>
+                <input class="form-control" type="number" name="weight" id="weight" min="3" max="200" step="0.1" dir="ltr" value="@f?["weight"]" /></div>
+            <div class="col-12 col-md-8"><label class="small" for="publicNote">@L.T("ملاحظات للمتبرعين (بلا اسم أو ما يعرّف الطفل)", "Notes for donors (no name or anything that identifies the child)")</label>
+                <input class="form-control" name="publicNote" id="publicNote" maxlength="200" value="@f?["publicNote"]" placeholder="@L.T("مثل: يحب اللون الأزرق، قدمه عريضة", "e.g. likes blue, wide feet")" /></div>
         </div>
         <div class="small mb-1">@L.T("القطع المطلوبة، واكتب مقاس كل قطعة تختارها:", "Pieces needed, with a size for each piece you pick:")</div>
         <div class="piece-grid mb-2">
@@ -51,9 +66,9 @@
     {
         <tr>
             <td><a class="fw-bold" asp-page="/Charity/Kid" asp-route-id="@k.Id">@k.Code</a></td>
-            <td>@L.Gender(k.Gender) · @k.AgeBand</td>
-            <td>@L.Campaign(k.Campaign)</td>
-            <td style="min-width:9rem">@if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت", "Complete")</span> } else { <div class="progress"><div class="progress-bar" style="width:@k.Percent%"></div></div><div class="muted-meta">@L.T($"{k.AcceptedCount} من {k.Items.Count}", $"{k.AcceptedCount} of {k.Items.Count}")</div> }</td>
+            <td>@L.Gender(k.Gender) · @k.AgeBand@if (k.HeightCm is not null || k.WeightKg is not null) { <div class="muted-meta" dir="ltr">@(k.HeightCm is null ? "" : $"{k.HeightCm} cm ")@(k.WeightKg is null ? "" : $"{k.WeightKg.Value:0.#} kg")</div> }</td>
+            <td>@L.Campaign(k.Campaign)@if (k.Drive is not null) { <div class="muted-meta" dir="ltr">@Labels.Date(k.Drive.StartsOn) – @Labels.Date(k.Drive.EndsOn)</div> }</td>
+            <td style="min-width:9rem">@if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت", "Complete")</span> } else { <div class="progress"><div class="progress-bar" style="width:@k.Percent%"></div></div><div class="muted-meta">@L.T($"{k.AcceptedCount} من {k.Current.Count}", $"{k.AcceptedCount} of {k.Current.Count}")</div> }</td>
             <td class="small">@L.Content(k.PrivateNote)</td>
         </tr>
     }

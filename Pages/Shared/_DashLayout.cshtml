@@ -13,6 +13,7 @@
         : User.IsInRole(Accounts.Charity) ? new[] {
             ("/Charity", "space_dashboard", "لوحة الجمعية", "Dashboard", Is("/Charity")),
             ("/Charity/Kids", "child_care", "الأطفال والاحتياجات", "Children and needs", Starts("/Charity/Kid")),
+            ("/Charity/Campaigns", "event", "الحملات", "Campaigns", Starts("/Charity/Campaigns")),
             ("/Charity/Pledges", "fact_check", "المساهمات والفحص", "Pledges and checks", Starts("/Charity/Pledge")),
             ("/Charity/Inventory", "inventory_2", "الجرد مع المتاجر", "Inventory with stores", Starts("/Charity/Inventory")) }
         : new[] {

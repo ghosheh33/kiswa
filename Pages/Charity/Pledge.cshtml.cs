@@ -15,6 +15,7 @@ public class PledgeModel(AppDb db, Lang L, Invoices invoices) : PageModel
     Task<Pledge?> Load(int id) => db.Pledges
         .Include(p => p.Items).Include(p => p.Store).Include(p => p.Inspections).ThenInclude(x => x.NeedItem)
         .Include(p => p.Child).ThenInclude(c => c.Items)
+        .Include(p => p.Child).ThenInclude(c => c.Charity)
         .FirstOrDefaultAsync(p => p.Id == id && p.Child.CharityId == User.Org());
 
     /// <summary>
