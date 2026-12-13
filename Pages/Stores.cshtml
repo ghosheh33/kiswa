@@ -4,14 +4,20 @@
     ViewData["Title"] = L.T("المتاجر المشاركة", "Partner stores");
     var stores = Db.Stores.Where(s => s.Active).OrderBy(s => s.Code).ToList();
 }
-<h1 class="h3 fw-bold">@L.T("المتاجر المشاركة", "Partner stores")</h1>
-<p class="text-muted">@L.T("متاجر ملابس تجهّز القطع بالمقاسات المطلوبة وترسلها للجمعية مع الفاتورة، فلا يحمل المتبرع شيئاً.",
-    "Clothing stores that prepare pieces in the sizes needed and send them to the charity with the invoice, so the donor carries nothing.")</p>
+<div class="page-head reveal">
+    <div>
+        <span class="kicker">@L.T("المتاجر", "Stores")</span>
+        <h1>@L.T("المتاجر المشاركة", "Partner stores")</h1>
+        <p>@L.T("متاجر ملابس تجهّز القطع بالمقاسات المطلوبة وترسلها للجمعية مع الفاتورة، فلا يحمل المتبرع شيئاً.",
+            "Clothing stores that prepare pieces in the sizes needed and send them to the charity with the invoice, so the donor carries nothing.")</p>
+    </div>
+</div>
 <div class="row g-3">
 @foreach (var s in stores)
 {
-    <div class="col-md-4"><div class="card p-3 h-100">
-        <h2 class="h6 fw-bold">@L.Name(s)</h2>
+    <div class="col-md-4 reveal"><div class="card card-lift p-4 h-100">
+        <span class="icon-tile ochre mb-3"><span class="ms" aria-hidden="true">storefront</span></span>
+        <h2 class="h5 fw-bold mb-1">@L.Name(s)</h2>
         <div class="muted-meta mb-2"><span class="ms" aria-hidden="true">location_on</span> @L.Content(s.Area)</div>
         <div class="d-flex flex-wrap gap-1">@foreach (var t in s.Sells.Split(',', StringSplitOptions.RemoveEmptyEntries)) { <span class="size-chip">@(t == Labels.Other && s.SellsOther is not null ? s.SellsOther : L.Category(t))</span> }</div>
     </div></div>

@@ -1,18 +1,22 @@
 @page
 @model Kiswa.Pages.StoreArea.IndexModel
 @{ ViewData["Title"] = L.T("طلبات المتجر", "Store orders"); }
-<form method="post" asp-page-handler="Find" class="d-flex gap-2 mb-3" style="max-width:26rem">
-    <input class="form-control" name="code" placeholder="@L.T("رمز المساهمة، مثل KS-AB12C", "Pledge code, like KS-AB12C")" dir="ltr" required />
-    <button class="btn btn-brand text-nowrap">@L.T("ابحث", "Find")</button>
-</form>
+<div class="dash-hello">
+    <div>
+        <h1 class="h3 mb-1">@L.T("طلبات بانتظار التجهيز", "Orders to prepare")</h1>
+        <div class="date" style="max-width:38rem">@L.T("تواصل مع المتبرع لترتيب الدفع، ثم جهّز القطع بالمقاسات المذكورة وأرسلها إلى الجمعية مع الفاتورة.",
+            "Contact the donor to arrange payment, then prepare the pieces in the sizes shown and send them to the charity with the invoice.")</div>
+    </div>
+    <form method="post" asp-page-handler="Find" class="d-flex gap-2" style="max-width:26rem">
+        <input class="form-control" name="code" placeholder="@L.T("رمز المساهمة، مثل KS-AB12C", "Pledge code, like KS-AB12C")" dir="ltr" required />
+        <button class="btn btn-brand text-nowrap"><span class="ms" aria-hidden="true">search</span>@L.T("ابحث", "Find")</button>
+    </form>
+</div>
 @if (Model.FindError is not null) { <div class="alert alert-warning">@Model.FindError</div> }
 
-<h1 class="h5 fw-bold">@L.T("طلبات بانتظار التجهيز", "Orders to prepare")</h1>
-<p class="small text-muted">@L.T("تواصل مع المتبرع لترتيب الدفع، ثم جهّز القطع بالمقاسات المذكورة وأرسلها إلى الجمعية مع الفاتورة.",
-    "Contact the donor to arrange payment, then prepare the pieces in the sizes shown and send them to the charity with the invoice.")</p>
 @foreach (var p in Model.Open)
 {
-    <div class="card p-3 mb-2">
+    <div class="card card-lift p-3 p-md-4 mb-3">
         <div class="d-flex flex-wrap justify-content-between gap-2">
             <div><a class="fw-bold" dir="ltr" asp-page="/Store/Order" asp-route-id="@p.Id">@p.Code</a> · @p.Child.Code · @L.Gender(p.Child.Gender) @p.Child.AgeBand
                 <div class="muted-meta">@L.T("التسليم إلى", "Deliver to") @L.Name(p.Child.Charity) · @L.Content(p.Child.Charity.Area)</div></div>

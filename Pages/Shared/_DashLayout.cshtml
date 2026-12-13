@@ -37,8 +37,11 @@
             </span>
         </a>
         <div class="dash-org mb-3">
-            <div class="muted-meta">@role</div>
-            <div class="fw-semibold">@orgName</div>
+            <span class="dash-avatar" aria-hidden="true">@(string.IsNullOrEmpty(orgName) ? "K" : orgName.Substring(0, 1))</span>
+            <span class="d-flex flex-column" style="min-width:0">
+                <span class="muted-meta">@role</span>
+                <span class="fw-semibold text-truncate">@orgName</span>
+            </span>
         </div>
         <nav class="d-flex flex-column gap-1" aria-label="@L.T("لوحة التحكم", "Control panel")">
             @foreach (var i in items)

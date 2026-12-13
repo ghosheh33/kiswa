@@ -40,10 +40,34 @@
     @RenderBody()
 </main>
 <footer class="site-footer no-print">
-    <div class="container py-3 d-flex gap-2 align-items-start">
-        <span class="ms text-primary" aria-hidden="true">shield_person</span>
-        <span>@L.T("كسوة لا تعرض اسم أي طفل أو صورته أو عنوانه. يظهر للمتبرعين والمتاجر رمز الطفل ومقاساته فقط.",
-            "Kiswa never shows a child's name, photo or address. Donors and stores see only the child's code and sizes.")</span>
+    <div class="container py-4 py-md-5">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <a class="brand mb-3" asp-page="/Index">
+                    <span class="brand-tile"><span class="ms" aria-hidden="true">checkroom</span></span>
+                    <span class="brand-name">@L.T("كِسوة", "Kiswa")</span>
+                </a>
+                <p class="d-flex gap-2 align-items-start mb-0" style="max-width:30rem">
+                    <span class="ms text-primary" aria-hidden="true">shield_person</span>
+                    <span>@L.T("كسوة لا تعرض اسم أي طفل أو صورته أو عنوانه. يظهر للمتبرعين والمتاجر رمز الطفل ومقاساته فقط.",
+                        "Kiswa never shows a child's name, photo or address. Donors and stores see only the child's code and sizes.")</span>
+                </p>
+            </div>
+            <div class="col-6 col-md-3">
+                <h2>@L.T("للمتبرعين", "For donors")</h2>
+                <div class="foot-links">
+                    <a asp-page="/Children">@L.T("اكسُ طفلاً", "Clothe a child")</a>
+                    <a href="/#how">@L.T("كيف تعمل كسوة", "How Kiswa works")</a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <h2>@L.T("للجمعيات والمتاجر", "For charities and stores")</h2>
+                <div class="foot-links">
+                    <a asp-page="/Stores">@L.T("المتاجر المشاركة", "Partner stores")</a>
+                    <a asp-page="/Login">@L.T("الدخول", "Sign in")</a>
+                </div>
+            </div>
+        </div>
     </div>
 </footer>
 <nav class="bottom-nav d-md-none no-print" aria-label="@L.T("التنقل الرئيسي", "Main navigation")">

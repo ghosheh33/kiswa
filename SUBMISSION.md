@@ -36,7 +36,7 @@ A working web app (ASP.NET Core 8, EF Core with SQLite, QRCoder, Bootstrap) with
 Open the live link: https://kiswa-o30y.onrender.com (the free server sleeps when idle, so the first visit can take about a minute). Donor pages need no account. To see the charity and store sides, press **Sign in** and use code **C1** (a charity) or **S3** (a partner store), password **kiswa2026**. These are demo accounts with demo data only.
 
 ## Tools we used
-ASP.NET Core 8 (Razor Pages), Entity Framework Core with SQLite, QRCoder and Bootstrap, hosted on Render (free web service, Docker). Built with help from Claude, an AI assistant, for code, tests and writing.
+ASP.NET Core 8 (Razor Pages), Entity Framework Core with SQLite, QRCoder and Bootstrap, hosted on Render (free web service, Docker). Fonts from Google Fonts (Readex Pro, IBM Plex Sans Arabic, Plus Jakarta Sans, Inter) and Material Symbols icons. The look takes ideas from Magic UI, Aceternity UI, React Bits and HeroUI (scroll fade-in, counting numbers, spotlight cards, a moving strip and a dot background), rewritten in plain CSS and a small script, with no React. Built with help from Claude, an AI assistant, for code, tests and writing.
 
 ## Privacy and trust
 - No child names, photos or personal data anywhere; a private note stays inside the charity.

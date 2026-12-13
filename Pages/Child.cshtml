@@ -16,6 +16,7 @@
     var tel = k.Charity.Phone;
     var wa = tel is null ? null : Reminders.WhatsApp(tel, L.T($"السلام عليكم، أسأل عن كسوة الطفل {k.Code} في موقع كسوة.", $"Hello, I'm asking about clothing for child {k.Code} on Kiswa."));
 }
+<a class="back-link mb-3" asp-page="/Children"><span class="ms" aria-hidden="true">@(L.En ? "arrow_back" : "arrow_forward")</span>@L.T("كل الأطفال", "All children")</a>
 <div class="row g-4">
     <div class="col-lg-5">
         <div class="card p-4 mb-3">
@@ -85,7 +86,7 @@
     }
     else
     {
-        <form method="post" class="card p-4">
+        <form method="post" class="card p-4 p-md-5 give-form">
             <h1 class="h5 fw-bold mb-3">@L.T($"اكسُ الطفل {k.Code}", $"Clothe {k.Code}")</h1>
             <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
 
@@ -117,6 +118,7 @@
                 @foreach (var m in Enum.GetValues<Method>())
                 {
                     <div class="col-md-4"><label class="method-option d-block">
+                        <span class="ms method-icon" aria-hidden="true">@(m switch { Method.Money => "payments", Method.Store => "storefront", _ => "shopping_bag" })</span>
                         <input class="form-check-input me-1" type="radio" name="Method" value="@m" checked="@(Model.Method == m)" onchange="pick()" />
                         <b>@L.Method(m)</b>
                         <div class="muted-meta">@(m switch

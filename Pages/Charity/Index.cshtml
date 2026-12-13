@@ -2,11 +2,18 @@
 @model Kiswa.Pages.CharityArea.IndexModel
 @{ ViewData["Title"] = L.T("لوحة الجمعية", "Charity dashboard"); }
 
-<div class="row g-3 mb-4 text-center">
-    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.Complete / @Model.Kids</div><div>@L.T("طفل اكتملت كسوته", "children fully clothed")</div></div></div>
-    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.Needed</div><div>@L.T("قطعة بلا متبرع", "pieces with no donor yet")</div></div></div>
-    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.Held</div><div>@L.T("قطعة في الطريق", "pieces on their way")</div></div></div>
-    <div class="col-6 col-md-3"><div class="card p-3"><div class="stat">@Model.ToCheck.Count</div><div>@L.T("مساهمة تنتظر الفحص", "pledges to check")</div></div></div>
+<div class="dash-hello">
+    <div>
+        <h1 class="h3 mb-1">@L.T("أهلاً بكم", "Welcome back")</h1>
+        <div class="date">@L.T("هذا ما يحتاج انتباهكم اليوم.", "Here's what needs you today.")</div>
+    </div>
+    <a class="btn btn-brand" asp-page="/Charity/Kids"><span class="ms" aria-hidden="true">person_add</span>@L.T("سجّل طفلاً", "Register a child")</a>
+</div>
+<div class="stats mb-4">
+    <div class="metric"><div class="num ok" dir="ltr">@Model.Complete / @Model.Kids</div><div class="lbl">@L.T("طفل اكتملت كسوته", "children fully clothed")</div></div>
+    <div class="metric"><div class="num wait" data-count="@Model.Needed">@Model.Needed</div><div class="lbl">@L.T("قطعة بلا متبرع", "pieces with no donor yet")</div></div>
+    <div class="metric"><div class="num" data-count="@Model.Held">@Model.Held</div><div class="lbl">@L.T("قطعة في الطريق", "pieces on their way")</div></div>
+    <div class="metric"><div class="num warm" data-count="@Model.ToCheck.Count">@Model.ToCheck.Count</div><div class="lbl">@L.T("مساهمة تنتظر الفحص", "pledges to check")</div></div>
 </div>
 
 @if (Model.OpenDrive is { } od)

@@ -2,13 +2,13 @@
 @model Kiswa.Pages.AdminArea.IndexModel
 @{ ViewData["Title"] = L.T("لوحة الإدارة", "Admin dashboard"); }
 
-<div class="section-title">
+<div class="dash-hello mb-1">
     <h1 class="h3 mb-0">@L.T("لوحة إدارة المنصة", "Platform admin dashboard")</h1>
     </div>
 <p class="text-muted small">@L.T("نظرة واحدة على كل الجمعيات والمتاجر والمساهمات. أضف الجمعيات والمتاجر من هنا، وكل جمعية تفحص القطع وتعتمدها من لوحتها.",
     "One view of every charity, store and pledge. Add charities and stores from here; each charity checks and accepts pieces from its own panel.")</p>
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4 mt-1">
     <div class="col-6 col-md-3"><div class="metric"><div class="num ok" dir="ltr">@Model.Complete / @Model.Kids</div><div class="lbl">@L.T("طفل اكتملت كسوته", "children fully clothed")</div></div></div>
     <div class="col-6 col-md-3"><div class="metric"><div class="num" dir="ltr">@Model.Accepted / @Model.Pieces</div><div class="lbl">@L.T("قطعة وصلت وفُحصت", "pieces received and checked")</div></div></div>
     <div class="col-6 col-md-3"><div class="metric"><div class="num warm">@Model.ActivePledges</div><div class="lbl">@L.T("مساهمة قائمة", "active pledges")</div></div></div>

@@ -2,11 +2,18 @@
 @model ChildrenModel
 @{ ViewData["Title"] = L.T("اكسُ طفلاً", "Clothe a child"); }
 
-<h1 class="h3 fw-bold">@L.T("اختر طفلاً واكسُه", "Choose a child to clothe")</h1>
-<div class="privacy-note mb-3"><span class="ms">shield_person</span><span>@L.T("يظهر رمز الطفل وعمره التقريبي ومقاساته فقط. الأطفال الأبعد عن اكتمال كسوتهم يظهرون أولاً.",
-    "You see only the child's code, age range and sizes. Children furthest from being fully clothed come first.")</span></div>
+<div class="page-head reveal">
+    <div>
+        <span class="kicker">@L.T("اكسُ طفلاً", "Clothe a child")</span>
+        <h1>@L.T("اختر طفلاً واكسُه", "Choose a child to clothe")</h1>
+        <p>@L.T("الأطفال الأبعد عن اكتمال كسوتهم يظهرون أولاً. اختر الكسوة كاملة أو قطعة واحدة.", "Children furthest from being fully clothed come first. Pick the whole outfit or a single piece.")</p>
+    </div>
+    <span class="count-pill"><span class="ms" aria-hidden="true">child_care</span>@L.T($"عدد الأطفال: {Model.Kids.Count}", Model.Kids.Count == 1 ? "1 child" : $"{Model.Kids.Count} children")</span>
+</div>
+<div class="privacy-note mb-3"><span class="ms">shield_person</span><span>@L.T("يظهر رمز الطفل وعمره التقريبي ومقاساته فقط، دون اسم أو صورة أو عنوان.",
+    "You see only the child's code, age range and sizes, never a name, photo or address.")</span></div>
 
-<form method="get" class="row g-2 mb-3">
+<form method="get" class="filter-bar row g-2 mx-0 mb-4">
     <div class="col-6 col-md-3">
         <select class="form-select" name="campaign" onchange="this.form.submit()">
             <option value="">@L.T("كل الحملات", "All campaigns")</option>
@@ -44,7 +51,7 @@
 @foreach (var k in Model.Kids)
 {
     var girl = k.Gender == Gender.Girl;
-    <div class="col-md-6 col-lg-4">
+    <div class="col-md-6 col-lg-4 reveal">
         <div class="card child-card h-100 @(k.Complete ? "complete" : "")">
             <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
