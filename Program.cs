@@ -13,6 +13,7 @@ builder.Services.AddDbContext<AppDb>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=kiswa.db"));
 builder.Services.AddSingleton<QrService>();
 builder.Services.AddSingleton<Invoices>();
+builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<Lang>();
 // Write Arabic as text, not as HTML character codes.

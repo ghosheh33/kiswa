@@ -45,7 +45,7 @@ public class ChildModel(AppDb db, Lang L) : PageModel
             ModelState.AddModelError("", L.T("اختر قطعة واحدة على الأقل.", "Choose at least one piece."));
         if (string.IsNullOrWhiteSpace(DonorName) || DonorName.Trim().Length > 60)
             ModelState.AddModelError(nameof(DonorName), L.T("اكتب اسمك، أو «فاعل خير» إن أردت.", "Write your name, or \"anonymous donor\" if you prefer."));
-        if (string.IsNullOrWhiteSpace(DonorPhone) || !Regex.IsMatch(DonorPhone.Trim(), @"^[0-9+\s-]{7,20}$"))
+        if (!Pieces.IsPhone(DonorPhone))
             ModelState.AddModelError(nameof(DonorPhone), L.T("اكتب رقم هاتف صحيحاً لتتواصل معك الجمعية.", "Write a valid phone number so the charity can reach you."));
 
         Kiswa.Data.Store? store = null;

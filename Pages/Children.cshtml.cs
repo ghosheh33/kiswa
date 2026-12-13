@@ -29,7 +29,7 @@ public class ChildrenModel(AppDb db) : PageModel
         if (!string.IsNullOrEmpty(age)) q = q.Where(c => c.AgeBand == age);
         if (charity is not null) q = q.Where(c => c.CharityId == charity);
         var all = await q.ToListAsync();
-        Kids = all.Where(k => complete || !k.Complete)
+        Kids = all.Where(k => k.Current.Count > 0 && (complete || !k.Complete))
             // Children with the most still needed first, so help goes where it's missing.
             .OrderBy(k => k.Complete).ThenBy(k => k.Percent).ThenBy(k => k.Code).ToList();
     }

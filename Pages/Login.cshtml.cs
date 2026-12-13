@@ -10,11 +10,13 @@ using Microsoft.EntityFrameworkCore;
 namespace Kiswa.Pages;
 
 /// <summary>Charities and stores sign in with their account code (C1, S1 ...) and password; the platform admin with ADMIN.</summary>
-public class LoginModel(AppDb db, IConfiguration config) : PageModel
+public class LoginModel(AppDb db, IConfiguration config, LoginThrottle throttle) : PageModel
 {
     public bool Error { get; set; }
     /// <summary>The code and password were right, but the admin stopped the account.</summary>
     public bool Stopped { get; set; }
+    /// <summary>Too many wrong passwords for this code: try again later.</summary>
+    public bool Locked { get; set; }
     public string? ReturnUrl { get; set; }
 
     public void OnGet(string? returnUrl) => ReturnUrl = returnUrl;
@@ -25,6 +27,11 @@ public class LoginModel(AppDb db, IConfiguration config) : PageModel
         code = (code ?? "").Trim().ToUpperInvariant();
         password ??= "";
         string? role = null, name = null, nameEn = null; int id = 0;
+        if (!throttle.TryAttempt(code))
+        {
+            Locked = true;
+            return Page();
+        }
 
         // The admin password comes from AdminPassword, or the demo password when that isn't set.
         var adminPw = config["AdminPassword"] ?? config["DemoPassword"];
@@ -41,7 +48,7 @@ public class LoginModel(AppDb db, IConfiguration config) : PageModel
         {
             if (store.Active) (role, id, name, nameEn) = (Accounts.Store, store.Id, store.Name, store.NameEn); else Stopped = true;
         }
-        if (Stopped) return Page();
+        if (Stopped) { throttle.Succeeded(code); return Page(); }
 
         if (role is null)
         {
@@ -49,6 +56,7 @@ public class LoginModel(AppDb db, IConfiguration config) : PageModel
             Error = true;
             return Page();
         }
+        throttle.Succeeded(code);
         var stamp = Accounts.StampOf(role == Accounts.Charity ? charity!.PasswordHash : role == Accounts.Store ? store!.PasswordHash : null);
         var identity = new ClaimsIdentity(new[]
         {

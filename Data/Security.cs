@@ -4,7 +4,6 @@ namespace Kiswa.Data;
 
 public static class Security
 {
-    public const int MaxPinAttempts = 5;
     /// <summary>Short code that a donor shows at a store or at the charity, e.g. KS-7Q4M2.</summary>
     public static string NewPledgeCode()
     {
@@ -32,7 +31,8 @@ public static class Security
         if (parts.Length != 2) return false;
         var salt = Convert.FromBase64String(parts[0]);
         var expected = Convert.FromBase64String(parts[1]);
-        var actual = Rfc2898DeriveBytes.Pbkdf2(pin.Trim(), salt, 100_000, HashAlgorithmName.SHA256, 32);
+        // Exactly as typed, the same way HashPin stored it: trimming here locked out passwords ending in a space.
+        var actual = Rfc2898DeriveBytes.Pbkdf2(pin, salt, 100_000, HashAlgorithmName.SHA256, 32);
         return CryptographicOperations.FixedTimeEquals(expected, actual);
     }
 }

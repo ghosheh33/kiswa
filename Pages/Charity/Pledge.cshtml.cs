@@ -16,6 +16,7 @@ public class PledgeModel(AppDb db, Lang L, Invoices invoices) : PageModel
         .Include(p => p.Items).Include(p => p.Store).Include(p => p.Inspections).ThenInclude(x => x.NeedItem)
         .Include(p => p.Child).ThenInclude(c => c.Items)
         .Include(p => p.Child).ThenInclude(c => c.Charity)
+        .Include(p => p.Child).ThenInclude(c => c.Drive)
         .FirstOrDefaultAsync(p => p.Id == id && p.Child.CharityId == User.Org());
 
     /// <summary>
@@ -35,6 +36,8 @@ public class PledgeModel(AppDb db, Lang L, Invoices invoices) : PageModel
             Accepted = passed, Reason = passed ? null : Cut(reason!)
         });
         item.Status = passed ? ItemStatus.Accepted : ItemStatus.Rejected;
+        // The donor (or the store) gets a fresh hold to exchange it; if nothing comes, it goes back to donors.
+        if (!passed) Pledge.ExpiresAt = Pledges.HoldUntil(Pledge.Child.Drive);
         item.AcceptedAt = passed ? DateTime.UtcNow : null;
         item.RejectReason = passed ? null : Cut(reason!);
     }
@@ -76,12 +79,24 @@ public class PledgeModel(AppDb db, Lang L, Invoices invoices) : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnGetAsync(int id) { Pledge = await Load(id); return Pledge is null ? NotFound() : Page(); }
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        await Pledges.ReleaseExpiredAsync(db);
+        Pledge = await Load(id);
+        return Pledge is null ? NotFound() : Page();
+    }
 
     public async Task<IActionResult> OnPostMoneyAsync(int id)
     {
         Pledge = await Load(id);
         if (Pledge is null) return NotFound();
+        if (Pledge.Method == Method.Money && Pledge.MoneyReceivedAt is null && Pledge.CancelledAt is null && !Pledge.Items.Any(i => i.Status == ItemStatus.Reserved))
+        {
+            // The hold ran out and the pieces went back to donors: this pledge has nothing left to pay for.
+            Error = L.T("انتهى حجز هذه المساهمة وعادت قطعها متاحة، فلا شيء فيها يُدفع ثمنه. لا تستلم المبلغ؛ يمكن للمتبرع أن يختار القطع من جديد.",
+                "This pledge's hold ran out and its pieces went back to donors, so there's nothing to pay for. Don't take the money; the donor can choose pieces again.");
+            return Page();
+        }
         if (Pledge.Method == Method.Money && Pledge.MoneyReceivedAt is null && Pledge.CancelledAt is null)
         {
             Pledge.MoneyReceivedAt = DateTime.UtcNow;
