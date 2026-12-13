@@ -4,17 +4,17 @@
 Kiswa (كسوة), "a new set of clothes", the outfit given to a child for Eid or a new season.
 
 ## One-line pitch
-Kiswa turns orphan clothing drives into an organised, checked process: charities list each child's sizes by code, donors take on a full outfit or one piece, and a piece only counts once the charity confirms it is new, the right size and comes with an invoice.
+Kiswa turns orphan clothing drives into an organised, checked process: charities list each child's sizes by code, donors take on a full outfit or one piece, and a piece only counts once the charity confirms it arrived new, in the right size and with an invoice.
 
 ## The problem
-Before every Eid, winter and new school year, orphan charities in Jordan run clothing drives with paper lists, phone calls and WhatsApp groups. Donors who want to help don't know what each child still needs or in which size. Some children receive two jackets while others get nothing, pieces arrive in the wrong size or used, and staff spend days matching bags to children. Donors rarely learn whether what they gave reached a child, and children's privacy is at risk when names and photos are shared to raise support.
+Before every Eid, winter and new school year, orphan charities run clothing drives with paper lists, phone calls and WhatsApp groups. Donors who want to help don't know what each child still needs or in which size. Some children receive two jackets while others get nothing, pieces arrive in the wrong size or used, and staff spend days matching bags to children. Donors rarely learn whether what they gave reached a child, and children's privacy is at risk when names and photos are shared to raise support.
 
 ## Our solution
 1. **Children listed by code only.** The charity registers each child as a code such as K-0009, with gender, age range, height and weight, campaign (Eid, winter, back to school, each with dates that never overlap), sizes and the pieces needed. No name, photo or personal data.
 2. **Full or partial sponsorship.** A donor takes on the whole outfit or one piece or more. The other pieces stay open for other donors.
 3. **Three ways to give.** Give the money to the charity, buy from a partner store that delivers to the charity, or buy the pieces and deliver them yourself.
 4. **No duplicates.** Chosen pieces are held for that donor for 7 days, and two donors can never take the same piece.
-5. **Checked on arrival.** The charity checks every piece: new, matching size, invoice attached. A piece that fails gets a reason the donor sees, so it can be exchanged.
+5. **Checked on arrival.** A partner store's order arrives new, in size and with its invoice, so the charity confirms receipt or reports a problem with a reason. Pieces a donor buys themselves are checked: new, matching size, invoice attached. A piece that fails gets a reason the donor sees, so it can be exchanged.
 6. **"Fully clothed".** When every piece has passed, the child is marked complete, and each donor's tracking page shows it.
 
 ## What we built during build week
@@ -24,10 +24,11 @@ A working web app (ASP.NET Core 8, EF Core with SQLite, QRCoder, Bootstrap) with
 - Child page with full or partial sponsorship, three ways to give, and a check that the chosen store sells each piece.
 - Pledge code and QR (KS-XXXXX) with a private tracking page showing each piece's status and any rejection reason. Donors who buy themselves upload their invoice there, and can cancel to release pieces.
 - Charity dashboard: counts, pieces waiting to be checked, money to collect, pieces to exchange, and a search by pledge code at the door.
-- Charity tools: register children and needs, add or release pieces, confirm money received, check each piece with the three conditions, attach purchase invoices, and a full check history.
+- Charity tools: dated campaigns, register children with height, weight and a size for every piece (including an "Other" piece they name), copy a child to the next campaign one size up, confirm money received, confirm store deliveries, check donor-bought pieces, a campaign report that prints or exports to Excel, and WhatsApp reminders to donors whose hold is ending.
 - Store dashboard: orders with sizes, donor contact and delivery charity, marked sent with an invoice photo or PDF and total.
+- Inventory pages between each store and charity: pieces ordered, sent, received and with a problem, with values and invoice totals.
+- Platform admin: adds charities and stores, edits, stops or restarts accounts, and resets passwords.
 - Multiple charities and stores, each seeing only their own children and orders.
-- Public impact page: children fully clothed, pieces delivered, pass rate, average days to complete, results by campaign and by way of giving.
 - Demo data so judges can try every path in a few minutes, shown in English when the interface is in English.
 - 185 automated end-to-end checks in both languages.
 
@@ -44,11 +45,11 @@ ASP.NET Core 8 (Razor Pages), Entity Framework Core with SQLite, QRCoder and Boo
 - Charity and store accounts only see their own data. Passwords are stored as salted hashes, and failed sign-ins are slowed down.
 
 ## Demo (3 minutes)
-1. Press **English** in the top bar. Open **Clothe a child** and pick a child. Take on two pieces and choose "Buy from a partner store", picking Beit Al-Tifl.
+1. Press **English** in the top bar. Open **Clothe a child** and pick a child. Take on two pieces and choose "Buy from a partner store", picking The Kids' House.
 2. Try the same pieces in a second browser window: they are already held, so nobody can duplicate them.
 3. Sign in as store **S3** (password `kiswa2026`). Open the order, attach any PNG or PDF as the invoice with a total, and mark it sent.
-4. Sign in as the child's charity (**C1** or **C2**). Open the pledge, accept one piece and leave "Right size" unticked on the other. Back on the donor's tracking page, the reason shows.
-5. Accept the exchanged piece. When every piece passes, the child shows **Fully clothed** and appears on the impact page.
+4. Sign in as the child's charity (**C1** or **C2**). Open the pledge and press **Received** on one piece, and open **Something wrong with it?** on the other to report it with a reason. Back on the donor's tracking page, the reason shows.
+5. Receive the exchanged piece. When every piece is in, the child shows **Fully clothed** on the donor's page and in the charity's campaign report.
 
 ## Social impact
 - Every child gets the right size, new, for the season, without duplicates or gaps.
@@ -65,4 +66,4 @@ Children fully clothed per campaign, average days to complete an outfit, share o
 ---
 
 ## ملخص بالعربية
-**كسوة** منصة لتنظيم كسوة الأيتام. تسجّل الجمعية كل طفل برمز فقط مع مقاساته والقطع التي يحتاجها، ويختار المتبرع التكفل بالكسوة كاملة أو بقطعة أو أكثر، عبر دفع المبلغ للجمعية أو الشراء من متجر شريك أو الشراء والتسليم بنفسه. تُحجز القطع للمتبرع سبعة أيام حتى لا تتكرر، وتفحص الجمعية كل قطعة عند الاستلام (جديدة، بالمقاس المطلوب، ومعها فاتورة). وعندما تُقبل كل القطع يظهر الطفل "اكتملت الكسوة". التطبيق يعمل بالعربية والإنجليزية، ويحفظ خصوصية الأطفال والمتبرعين، ويعرض أثر الحملات للجميع.
+**كسوة** منصة لتنظيم كسوة الأيتام. تسجّل الجمعية كل طفل برمز فقط مع مقاساته والقطع التي يحتاجها، ويختار المتبرع التكفل بالكسوة كاملة أو بقطعة أو أكثر، عبر دفع المبلغ للجمعية أو الشراء من متجر شريك أو الشراء والتسليم بنفسه. تُحجز القطع للمتبرع سبعة أيام حتى لا تتكرر، وتفحص الجمعية كل قطعة عند الاستلام (جديدة، بالمقاس المطلوب، ومعها فاتورة). وعندما تُقبل كل القطع يظهر الطفل "اكتملت الكسوة". التطبيق يعمل بالعربية والإنجليزية، ويحفظ خصوصية الأطفال والمتبرعين، ويعطي الجمعية تقارير للحملات وجرداً مع المتاجر.
