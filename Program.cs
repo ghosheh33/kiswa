@@ -2,6 +2,7 @@ using Kiswa.Data;
 using Kiswa.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.WebEncoders;
 using System.Text.Encodings.Web;
@@ -16,6 +17,15 @@ builder.Services.AddSingleton<Invoices>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<Lang>();
+builder.Services.AddSingleton<Seo>();
+// Compress only files with no secrets in them. Pages carry form tokens, so they are sent as they are.
+builder.Services.AddResponseCompression(o =>
+{
+    o.EnableForHttps = true;
+    o.Providers.Add<BrotliCompressionProvider>();
+    o.Providers.Add<GzipCompressionProvider>();
+    o.MimeTypes = ["text/css", "text/javascript", "application/javascript", "image/svg+xml", "application/xml", "text/plain"];
+});
 // Write Arabic as text, not as HTML character codes.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 
@@ -69,12 +79,22 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error");
 }
 
-app.UseStaticFiles();
+// A missing page answers 404 with a page that points back to the main sections.
+app.UseStatusCodePagesWithReExecute("/Error");
+app.UseResponseCompression();
+// A file linked with its version (?v=) never changes, so browsers may keep it for a year.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = f => f.Context.Response.Headers.CacheControl =
+        f.Context.Request.Query.ContainsKey("v") ? "public,max-age=31536000,immutable" : "public,max-age=86400"
+});
 app.Use(Lang.Middleware);
+app.Use(Seo.Middleware);
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
+app.MapSeo();
 
 // Language switch: sets the cookie and goes back to the same page.
 app.MapGet("/lang/{code}", (string code, string? back, HttpContext ctx) =>

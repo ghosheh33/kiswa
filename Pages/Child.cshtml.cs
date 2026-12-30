@@ -24,6 +24,7 @@ public class ChildModel(AppDb db, Lang L) : PageModel
         await Pledges.ReleaseExpiredAsync(db);
         Kid = await db.Children.Include(c => c.Items).Include(c => c.Charity).Include(c => c.Drive)
             .FirstOrDefaultAsync(c => c.Code == code && c.Charity.Active);
+        if (Kid is null) Response.StatusCode = StatusCodes.Status404NotFound;
         Stores = await db.Stores.Where(s => s.Active).OrderBy(s => s.Code).ToListAsync();
     }
 

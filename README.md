@@ -37,6 +37,16 @@ Create a free Web Service from this public repository. Render finds the `Dockerf
 
 The deployed app recreates its demo data on each start, with the demo password `kiswa2026`.
 
+## Search engines
+
+Once the site has its real address, set `PublicBaseUrl` to it (for example `https://kiswa.example.org`, as an environment variable `PublicBaseUrl` or in `appsettings.json`). Canonical links, `sitemap.xml`, `robots.txt`, `llms.txt` and sharing previews use it; until it is set they use the address of each request.
+
+- Indexed: the home page, the children list and the partner stores, in Arabic (`/Children`) and English (`/Children?lang=en`).
+- Kept out of search: each child's page (it can still be shared), pledge links, sign-in and the dashboards.
+- Icons: the browser loads only the icons listed in `Services/IconFont.cs`. Add a new icon there, or it shows as its name.
+
+After going live, add the site to Google Search Console and Bing Webmaster Tools and submit `/sitemap.xml`.
+
 ## Demo accounts (Development only)
 
 Sign in at `/Login` with password `kiswa2026`:

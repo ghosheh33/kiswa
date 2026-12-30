@@ -27,6 +27,7 @@ public class PModel(AppDb db, Lang L, Invoices invoices) : PageModel
         await Pledges.ReleaseExpiredAsync(db);
         (Fresh, Missed) = (fresh, missed);
         Pledge = await Load(token);
+        if (Pledge is null) Response.StatusCode = StatusCodes.Status404NotFound;
     }
 
     public async Task<IActionResult> OnPostInvoiceAsync(string token, IFormFile? file, decimal? total)

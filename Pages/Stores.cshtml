@@ -1,10 +1,11 @@
 @page
 @inject AppDb Db
 @{
-    ViewData["Title"] = L.T("المتاجر المشاركة", "Partner stores");
+    ViewData["Title"] = L.T("المتاجر المشاركة: اشترِ كسوة الطفل بمقاسه", "Partner stores: buy a child's clothes in their size");
+    ViewData["Description"] = L.T("متاجر ملابس الأطفال المشاركة في كسوة. اشترِ منها قطع الطفل بالمقاس المطلوب، فيجهّزها المتجر ويرسلها إلى الجمعية مع الفاتورة، وتفحصها الجمعية قبل أن تُحسب.", "Children's clothing stores that work with Kiswa. Buy a child's pieces in the right size; the store prepares them and sends them to the charity with the invoice.");
     var stores = Db.Stores.Where(s => s.Active).OrderBy(s => s.Code).ToList();
 }
-<div class="page-head reveal">
+<div class="page-head">
     <div>
         <span class="kicker">@L.T("المتاجر", "Stores")</span>
         <h1>@L.T("المتاجر المشاركة", "Partner stores")</h1>

@@ -1,19 +1,71 @@
+@inject Seo Seo
+@{
+    var title = $"{ViewData["Title"]} · {L.T("كسوة", "Kiswa")}";
+    var description = ViewData["Description"] as string;
+    var robots = Seo.Robots(Context.Request.Path);
+    var page = ViewContext.RouteData.Values["page"] as string;
+    // The page's own address in the language being shown, in its usual casing and without filters.
+    var path = (page is null ? null : Url.Page(page)) ?? Context.Request.Path.Value ?? "/";
+    var here = Seo.Url(Context.Request, path, L.En);
+}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#FAF6EF" />
-    <title>@ViewData["Title"] · @L.T("كسوة", "Kiswa")</title>
-    @if (L.En)
+    <title>@title</title>
+    @if (description is not null) { <meta name="description" content="@description" /> }
+    @if (robots is not null)
     {
-        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+        <meta name="robots" content="@robots" />
     }
     else
     {
-        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+        <link rel="canonical" href="@here" />
+        @foreach (var (lang, href) in Seo.Alternates(Context.Request, path))
+        {
+            <link rel="alternate" hreflang="@lang" href="@href" />
+        }
+    }
+    @if (description is not null)
+    {
+        var image = $"{Seo.BaseUrl(Context.Request)}/img/og-{L.Code}.png";
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="@L.T("كسوة", "Kiswa")" />
+        <meta property="og:locale" content="@(L.En ? "en_US" : "ar_AR")" />
+        <meta property="og:locale:alternate" content="@(L.En ? "ar_AR" : "en_US")" />
+        <meta property="og:title" content="@title" />
+        <meta property="og:description" content="@description" />
+        <meta property="og:url" content="@here" />
+        <meta property="og:image" content="@image" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="@L.T("شعار كسوة وعبارة: اكسُ يتيماً بكرامة، كسوة كاملة قطعة بقطعة", "Kiswa's logo and the words: Clothe an orphan with dignity. A full outfit, one piece at a time")" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="@title" />
+        <meta name="twitter:description" content="@description" />
+        <meta name="twitter:image" content="@image" />
+    }
+    @if (ViewData["JsonLd"] is IEnumerable<object> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            <!script type="application/ld+json">@Html.Raw(SchemaOrg.Serialize(node))</!script>
+        }
+    }
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" asp-append-version="true" />
+    <link rel="icon" href="~/img/icon-192.png" sizes="192x192" type="image/png" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/img/apple-touch-icon.png" asp-append-version="true" />
+    @if (L.En)
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" asp-append-version="true" />
     }
     <script>document.documentElement.classList.add('js')</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0..1&display=block" />
+    <link rel="stylesheet" href="@IconFont.Href" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <script src="~/js/ui.js" asp-append-version="true" defer></script>

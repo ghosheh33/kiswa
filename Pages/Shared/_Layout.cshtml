@@ -8,7 +8,8 @@
     var dashboard = User.IsInRole(Accounts.Admin) ? "/Admin/Index" : User.IsInRole(Accounts.Charity) ? "/Charity/Index" : User.IsInRole(Accounts.Store) ? "/Store/Index" : null;
     var path = Context.Request.Path.Value ?? "/";
     string Here(string prefix) => (prefix == "/" ? path == "/" || path.Equals("/Index", StringComparison.OrdinalIgnoreCase) : path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
-    var langHref = $"/lang/{(L.En ? "ar" : "en")}?back={Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString)}";
+    // The same page in the other language, at its own address so search engines can follow it too.
+    var langHref = Seo.Switch(Context.Request, toEnglish: !L.En);
 }
 <a class="skip-link" href="#main">@L.T("تخطَّ إلى المحتوى", "Skip to content")</a>
 <header class="app-header no-print">
@@ -25,7 +26,7 @@
             <a class="top-link @Here("/Stores")" asp-page="/Stores">@L.T("المتاجر المشاركة", "Partner stores")</a>
         </nav>
         <div class="d-flex align-items-center gap-2">
-            <a class="lang-switch" href="@langHref" lang="@(L.En ? "ar" : "en")">@(L.En ? "العربية" : "English")</a>
+            <a class="lang-switch" href="@langHref" hreflang="@(L.En ? "ar" : "en")" lang="@(L.En ? "ar" : "en")">@(L.En ? "العربية" : "English")</a>
             @if (dashboard is not null)
             {
                 <a class="btn btn-brand btn-sm" href="@dashboard"><span class="ms">dashboard</span><span class="d-none d-sm-inline">@L.T("لوحة التحكم", "Dashboard")</span></a>

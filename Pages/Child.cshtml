@@ -1,6 +1,24 @@
 @page "{code}"
 @model ChildModel
-@{ ViewData["Title"] = Model.Kid?.Code ?? L.T("طفل", "Child"); }
+@{
+    ViewData["Title"] = Model.Kid is not { } shown ? L.T("طفل", "Child")
+        : shown.Gender == Gender.Girl ? L.T($"طفلة {shown.Code}", $"Child {shown.Code}") : L.T($"طفل {shown.Code}", $"Child {shown.Code}");
+    if (Model.Kid is { } kid)
+    {
+        // A short summary for when the link is shared, e.g. on WhatsApp. The page itself stays out of search.
+        var her = kid.Gender == Gender.Girl;
+        var left = kid.Current.Count(i => i.Status == ItemStatus.Available);
+        ViewData["Description"] = !Pledges.Open(kid)
+            ? L.T("حملة هذا الطفل ليست مفتوحة الآن. تصفّح الأطفال الذين ينتظرون كسوتهم على كسوة.", "This child's campaign isn't open now. Browse the children who are waiting on Kiswa.")
+            : left == 0
+            ? L.T("تكفّل متبرعون بكل قطع كسوة هذا الطفل. اختر طفلاً آخر ينتظر كسوته على كسوة.", "Donors have taken on every piece for this child. Choose another child who is waiting on Kiswa.")
+            : L.T($"{(her ? "طفلة" : "طفل")} برمز {kid.Code}، {(her ? "عمرها" : "عمره")} {kid.AgeBand} سنوات، في حملة {L.Campaign(kid.Campaign)}. "
+                  + (left == 1 ? $"ما زالت قطعة واحدة من {(her ? "كسوتها" : "كسوته")} تنتظر متبرعاً." : $"ما زالت {left} من قطع {(her ? "كسوتها" : "كسوته")} تنتظر متبرعاً.")
+                  + " اختر قطعة أو الكسوة كاملة.",
+                  $"Child {kid.Code}, aged {kid.AgeBand}, in the {L.Campaign(kid.Campaign)} campaign. "
+                  + (left == 1 ? "1 piece still needs a donor." : $"{left} pieces still need a donor.") + " Choose one piece or the full outfit.");
+    }
+}
 
 @if (Model.Kid is null)
 {

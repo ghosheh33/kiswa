@@ -3,6 +3,7 @@ B = sys.argv[1]
 # Optional: the app's database file, for checks that need a hold to run out (they move its end into the past).
 DB = sys.argv[2] if len(sys.argv) > 2 else None
 fails = 0
+seen = []  # every page the checks load, for the icon check at the end
 def check(name, cond):
     global fails
     print(("PASS " if cond else "FAIL ") + name); fails += 0 if cond else 1
@@ -16,7 +17,7 @@ class Client:
         self.op = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(self.cj))
     def get(self, p):
         try:
-            r = self.op.open(B + p); return r.status, r.geturl(), r.read().decode(errors="replace")
+            r = self.op.open(B + p); h = r.read().decode(errors="replace"); seen.append(h); return r.status, r.geturl(), h
         except urllib.error.HTTPError as e: return e.code, p, ""
     def token(self, p):
         _, _, h = self.get(p)
@@ -35,7 +36,7 @@ class Client:
         else:
             req = urllib.request.Request(B + p, urllib.parse.urlencode(data, doseq=True).encode())
         try:
-            r = self.op.open(req); return r.status, r.geturl(), r.read().decode(errors="replace")
+            r = self.op.open(req); h = r.read().decode(errors="replace"); seen.append(h); return r.status, r.geturl(), h
         except urllib.error.HTTPError as e: return e.code, p, ""
     def login(self, code, pw="kiswa2026"):
         return self.post("/Login", {"code": code, "password": pw, "returnUrl": ""})
@@ -431,6 +432,28 @@ with concurrent.futures.ThreadPoolExecutor(20) as ex: list(ex.map(lambda i: Clie
 s, u, h = Client().login("S5", "spaced123 ")
 check("many guesses at once lock the account", "/Store" not in u and 'id="account-locked"' in h)
 
+# ---------- Search engines ----------
+se = Client()
+s, _, h = se.get("/robots.txt"); check("robots.txt points to the sitemap", s == 200 and f"Sitemap: {B}/sitemap.xml" in h)
+s, _, h = se.get("/sitemap.xml")
+check("sitemap lists the public pages in both languages", s == 200 and all(f"<loc>{B}{p}</loc>" in h and f"<loc>{B}{p}?lang=en</loc>" in h for p in ["/", "/Children", "/Stores"]))
+check("sitemap leaves out private pages", not re.search(r"/(Charity|Store|Admin|Child|p)/|/Login|/Password", h))
+s, _, h = se.get("/Children?campaign=Winter")
+check("a public page has one canonical address, without filters", h.count('rel="canonical"') == 1 and f'<link rel="canonical" href="{B}/Children" />' in h)
+check("a public page links its other language", f'<link rel="alternate" hreflang="en" href="{B}/Children?lang=en" />' in h and 'hreflang="x-default"' in h)
+check("a public page has a description and sharing tags", '<meta name="description"' in h and 'property="og:image"' in h and 'name="twitter:card"' in h)
+s, _, h = se.get("/Children?lang=en"); check("the English page's own address is ?lang=en", f'<link rel="canonical" href="{B}/Children?lang=en" />' in h)
+s, _, h = se.get("/?lang=ar"); check("home has its structured data", '"@type":"Organization"' in h and '"@type":"WebSite"' in h)
+check("home title says what Kiswa does", re.search(r"<title>[^<]*اكسُ", h) is not None)
+check("the language switch links the page's English address", 'href="/?lang=en" hreflang="en"' in h)
+s, _, h = se.get("/Login"); check("the sign-in page is kept out of search", '<meta name="robots" content="noindex, nofollow" />' in h)
+s, _, h = se.get("/Child/K-0004")
+check("a child's page is kept out of search but can be shared", '<meta name="robots" content="noindex" />' in h and 'property="og:description"' in h and 'rel="canonical"' not in h)
+s, _, _ = se.get("/Child/K-9999"); check("an unknown child is a real 404", s == 404)
+s, _, _ = se.get("/p/no-such-pledge"); check("an unknown pledge link is a real 404", s == 404)
+s, _, _ = se.get("/no-such-page"); check("an unknown address is a real 404", s == 404)
+s, _, h = ck.get("/Charity/Index"); check("dashboards are kept out of search", '<meta name="robots" content="noindex, nofollow" />' in h)
+
 if DB:
     import sqlite3
     db = sqlite3.connect(DB)
@@ -452,4 +475,9 @@ if DB:
     check("a rejected piece nobody exchanged goes back to donors", db.execute("SELECT Status FROM Items WHERE Id = ?", (rj[0],)).fetchone()[0] == 0)
 else:
     print("SKIP hold run-out checks (pass the database file as a second argument)")
+m = next((re.search(r"icon_names=([a-z0-9_,]+)", h) for h in seen if "icon_names=" in h), None)
+listed = set(m.group(1).split(",")) if m else set()
+shown = {i for h in seen for i in re.findall(r'class="ms(?: [^"]*)?"[^>]*>\s*([a-z0-9_]+)\s*<', h)}
+check("every icon on the pages is in the icon font", bool(listed) and not shown - listed)
+if shown - listed: print("   missing icons:", ", ".join(sorted(shown - listed)))
 print("FAILS", fails)

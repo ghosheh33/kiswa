@@ -1,8 +1,11 @@
 @page
 @model ChildrenModel
-@{ ViewData["Title"] = L.T("اكسُ طفلاً", "Clothe a child"); }
+@{
+    ViewData["Title"] = L.T("أطفال ينتظرون كسوتهم: اختر طفلاً واكسُه", "Children waiting for clothes: choose one to clothe");
+    ViewData["Description"] = L.T("أطفال أيتام ما زالت قطع كسوتهم تنتظر متبرعاً، يظهر كل منهم برمزه وعمره ومقاساته فقط. اختر طفلاً واكسُه كاملاً أو تكفّل بقطعة، ونحجزها لك حتى لا يكررها غيرك.", "Orphaned children whose clothes still need a donor, shown by code, age and sizes only. Clothe a child fully or take one piece; we hold it so nobody repeats it.");
+}
 
-<div class="page-head reveal">
+<div class="page-head">
     <div>
         <span class="kicker">@L.T("اكسُ طفلاً", "Clothe a child")</span>
         <h1>@L.T("اختر طفلاً واكسُه", "Choose a child to clothe")</h1>
@@ -15,25 +18,25 @@
 
 <form method="get" class="filter-bar row g-2 mx-0 mb-4">
     <div class="col-6 col-md-3">
-        <select class="form-select" name="campaign" onchange="this.form.submit()">
+        <select class="form-select" name="campaign" aria-label="@L.T("الحملة", "Campaign")" onchange="this.form.submit()">
             <option value="">@L.T("كل الحملات", "All campaigns")</option>
             @foreach (var c in Enum.GetValues<Campaign>()) { <option value="@c" selected="@(Model.Campaign == c)">@L.Campaign(c)</option> }
         </select>
     </div>
     <div class="col-6 col-md-2">
-        <select class="form-select" name="gender" onchange="this.form.submit()">
+        <select class="form-select" name="gender" aria-label="@L.T("ولد أو بنت", "Boy or girl")" onchange="this.form.submit()">
             <option value="">@L.T("ولد أو بنت", "Boy or girl")</option>
             @foreach (var g in Enum.GetValues<Gender>()) { <option value="@g" selected="@(Model.Gender == g)">@L.Gender(g)</option> }
         </select>
     </div>
     <div class="col-6 col-md-2">
-        <select class="form-select" name="age" onchange="this.form.submit()">
+        <select class="form-select" name="age" aria-label="@L.T("العمر", "Age")" onchange="this.form.submit()">
             <option value="">@L.T("كل الأعمار", "All ages")</option>
             @foreach (var a in Labels.AgeBands) { <option value="@a" selected="@(Model.Age == a)">@a @L.T("سنوات", "years")</option> }
         </select>
     </div>
     <div class="col-6 col-md-3">
-        <select class="form-select" name="charity" onchange="this.form.submit()">
+        <select class="form-select" name="charity" aria-label="@L.T("الجمعية", "Charity")" onchange="this.form.submit()">
             <option value="">@L.T("كل الجمعيات", "All charities")</option>
             @foreach (var c in Model.Charities) { <option value="@c.Id" selected="@(Model.CharityId == c.Id)">@L.Name(c)</option> }
         </select>

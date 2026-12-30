@@ -1,14 +1,24 @@
 @page
 @model IndexModel
+@inject Seo Seo
 @{
-    ViewData["Title"] = L.T("الرئيسية", "Home");
+    ViewData["Title"] = L.T("اكسُ يتيماً بكرامة، كسوة كاملة قطعة بقطعة", "Clothe an orphan with dignity, one piece at a time");
+    ViewData["Description"] = L.T("كسوة منصة تربط المتبرعين بجمعيات الأيتام والمتاجر. تسجّل الجمعية مقاسات كل طفل برمز بدل اسمه، فتختار كسوته كاملة أو قطعة واحدة، وتتابعها حتى تصل جديدة وبالمقاس.", "Kiswa connects donors with orphan charities and stores. Each child is listed by code and sizes, never by name. Give a full outfit or one piece, and follow it.");
+    var site = Seo.BaseUrl(HttpContext.Request);
+    // Who runs the site and what it is called, for search results.
+    ViewData["JsonLd"] = new object[]
+    {
+        SchemaOrg.Node("Organization", ("name", L.T("كسوة", "Kiswa")), ("alternateName", L.T("Kiswa", "كسوة")), ("url", site + "/"),
+            ("logo", site + "/img/logo-512.png"), ("description", ViewData["Description"])),
+        SchemaOrg.Node("WebSite", ("name", L.T("كسوة", "Kiswa")), ("alternateName", L.T("Kiswa", "كسوة")), ("url", site + "/"), ("inLanguage", L.Code))
+    };
     var fwd = L.En ? "arrow_forward" : "arrow_back";
     // The hero's example: how a child shows on Kiswa, with one piece received, one held and two still needed.
     var example = new[] { ("trousers", "done"), ("jacket", "held"), ("shoes", "need"), ("pyjamas", "need") };
 }
 
 <section class="hero mb-4">
-    <div class="reveal">
+    <div>
         <span class="eyebrow"><span class="ms" aria-hidden="true">event</span>@L.T("حملات رمضان والعيد والشتاء والمدرسة", "Ramadan, Eid, winter and school drives")</span>
         <h1>@L.T("اكسُ يتيماً بكرامة", "Clothe an orphan, with dignity") <span class="accent">@L.T("كسوة كاملة، قطعة بقطعة", "a full outfit, piece by piece")</span></h1>
         <p class="lead mb-4">@L.T(
@@ -24,7 +34,7 @@
             <span><span class="ms" aria-hidden="true">check_circle</span>@L.T("بلا حساب للمتبرع", "No donor account needed")</span>
         </div>
     </div>
-    <div class="hero-art reveal" style="--d:120ms" role="img"
+    <div class="hero-art" role="img"
          aria-label="@L.T("مثال لطفل على كسوة: الرمز K-0007، قطعة وصلت وقطعة محجوزة وقطعتان مطلوبتان", "An example child on Kiswa: code K-0007, one piece received, one held and two needed")">
         <span class="caption">@L.T("هكذا يظهر الطفل على كسوة", "How a child shows on Kiswa")</span>
         <div class="tag-card seam">
