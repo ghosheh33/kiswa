@@ -18,7 +18,7 @@
         <h1 class="h4 fw-bold mb-0">@k.Code</h1>
         <div class="muted-meta">@L.Gender(k.Gender) · @k.AgeBand · @(k.Drive is null ? L.Campaign(k.Campaign) : L.Drive(k.Drive))</div>
         @if (k.Drive is not null && k.Drive.Ended(today)) { <div class="small text-danger">@L.T("انتهت هذه الحملة، فلا يراه المتبرعون. ابدأ كسوة حملة جديدة من الأسفل.", "This campaign has ended, so donors don't see the child. Start a new campaign's clothing below.")</div> }
-        @if (k.PrivateNote is not null) { <div class="small">🔒 @L.Content(k.PrivateNote)</div> }
+        @if (k.PrivateNote is not null) { <div class="small"><span class="ms" aria-hidden="true">lock</span> @L.Content(k.PrivateNote)</div> }
     </div>
     <a class="btn btn-outline-brand btn-sm" asp-page="/Child" asp-route-code="@k.Code" target="_blank">@L.T("كما يراه المتبرع", "As donors see it")</a>
 </div>
@@ -113,7 +113,7 @@
         </form>
     </div>
 </div>
-<form method="post" asp-page-handler="AddItem" class="card p-3 row g-2 flex-row align-items-end" id="add-piece">
+<form method="post" asp-page-handler="AddItem" class="card p-3 mx-0 row g-2 flex-row align-items-end" id="add-piece">
     <h2 class="h6 fw-bold">@L.T("أضف قطعة", "Add a piece")</h2>
     @if (Model.Error is not null && !string.IsNullOrEmpty(postedType)) { <div class="alert alert-danger py-2 small mb-1">@Model.Error</div> }
     <div class="col-md-3"><label class="small" for="piece-type">@L.T("النوع", "Type")</label>

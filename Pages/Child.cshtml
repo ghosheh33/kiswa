@@ -15,59 +15,67 @@
     var holdUntil = Pledges.HoldUntil(k.Drive);
     var tel = k.Charity.Phone;
     var wa = tel is null ? null : Reminders.WhatsApp(tel, L.T($"السلام عليكم، أسأل عن كسوة الطفل {k.Code} في موقع كسوة.", $"Hello, I'm asking about clothing for child {k.Code} on Kiswa."));
+    var girl = k.Gender == Gender.Girl;
+    var today = Labels.Today();
 }
 <a class="back-link mb-3" asp-page="/Children"><span class="ms" aria-hidden="true">@(L.En ? "arrow_back" : "arrow_forward")</span>@L.T("كل الأطفال", "All children")</a>
 <div class="row g-4">
     <div class="col-lg-5">
-        <div class="card p-4 mb-3">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="pledge-code">@k.Code</div>
-                    <div class="muted-meta">@L.Gender(k.Gender) · @k.AgeBand @L.T("سنوات", "years") · @L.Campaign(k.Campaign)</div>
-                    <div class="muted-meta"><span class="ms" aria-hidden="true">home_work</span> @L.Name(k.Charity) · @L.Content(k.Charity.Area)</div>
-                    @if (k.Drive is not null)
-                    {
-                        <div class="muted-meta"><span class="ms" aria-hidden="true">event</span> @L.T("الحملة من", "Campaign from") <span dir="ltr">@Labels.Date(k.Drive.StartsOn)</span> @L.T("إلى", "to") <span dir="ltr">@Labels.Date(k.Drive.EndsOn)</span></div>
-                    }
-                </div>
-                @if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت الكسوة", "Fully clothed")</span> }
+        <div class="card seam p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <h1 class="child-title">@(girl ? L.T("طفلة", "Child") : L.T("طفل", "Child")) <span class="child-code" dir="ltr">@k.Code</span></h1>
+                @if (k.Complete) { <span class="done-ribbon"><span class="ms ms-fill" aria-hidden="true">check_circle</span> @L.T("اكتملت الكسوة", "Fully clothed")</span> }
             </div>
-            <div class="progress mt-3 mb-1"><div class="progress-bar" style="width:@k.Percent%"></div></div>
-            <div class="muted-meta">@L.T($"اكتملت {k.Percent}٪ من الكسوة", $"{k.Percent}% clothed")</div>
+            <div class="muted-meta mt-1">@L.Gender(k.Gender) · <span dir="ltr">@k.AgeBand</span> @L.T("سنوات", "years") · <span class="chip chip-campaign">@L.Campaign(k.Campaign)</span></div>
+            <div class="muted-meta"><span class="ms" aria-hidden="true">home_work</span> @L.Name(k.Charity) · @L.Content(k.Charity.Area)</div>
+            @if (k.Drive is not null)
+            {
+                var upcoming = today < k.Drive.StartsOn;
+                <div class="deadline mt-3"><span class="ms" aria-hidden="true">event</span>
+                    <span>@(upcoming ? L.T("تبدأ الحملة في", "The campaign starts on") : k.Drive.Ended(today) ? L.T("انتهت الحملة في", "The campaign ended on") : L.T("آخر يوم في الحملة", "Last day of the campaign"))
+                        <span class="mono" dir="ltr">@Labels.Date(upcoming ? k.Drive.StartsOn : k.Drive.EndsOn)</span></span></div>
+            }
+            <div class="mt-3"><partial name="_Stitches" model="k.Current" /></div>
             @if (k.HeightCm is not null || k.WeightKg is not null || k.PublicNote is not null)
             {
-                <div class="child-facts mt-3" id="child-facts">
+                <div class="child-facts mt-3 d-flex flex-wrap gap-2 align-items-center" id="child-facts">
                     @if (k.HeightCm is not null) { <span class="size-chip"><span class="ms" aria-hidden="true">height</span> @L.T("الطول", "Height") <span dir="ltr">@k.HeightCm cm</span></span> }
                     @if (k.WeightKg is not null) { <span class="size-chip"><span class="ms" aria-hidden="true">monitor_weight</span> @L.T("الوزن", "Weight") <span dir="ltr">@k.WeightKg.Value.ToString("0.#") kg</span></span> }
-                    @if (k.PublicNote is not null) { <div class="small mt-2"><span class="ms" aria-hidden="true">sticky_note_2</span> @L.Content(k.PublicNote)</div> }
+                    @if (k.PublicNote is not null) { <div class="small w-100"><span class="ms" aria-hidden="true">sticky_note_2</span> @L.Content(k.PublicNote)</div> }
                 </div>
             }
             @if (tel is not null)
             {
-                <div class="charity-contact mt-3 pt-3 border-top" id="charity-contact">
-                    <div class="muted-meta mb-1">@L.T("للتواصل مع الجمعية", "Contact the charity")</div>
-                    <div class="d-flex flex-wrap gap-2 align-items-center">
-                        <a class="btn btn-outline-brand btn-sm" href="tel:@tel.Replace(" ", "")"><span class="ms" aria-hidden="true">call</span> <span dir="ltr">@tel</span></a>
+                <div class="charity-contact seam-line mt-3 pt-3" id="charity-contact">
+                    <div class="muted-meta mb-2">@L.T("للتواصل مع الجمعية", "Contact the charity")</div>
+                    <div class="contact-row">
+                        <a class="btn btn-outline-brand btn-sm" href="tel:@tel.Replace(" ", "")"><span class="ms" aria-hidden="true">call</span> <span class="mono" dir="ltr">@tel</span></a>
                         @if (wa is not null) { <a class="btn btn-outline-success btn-sm" href="@wa" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">chat</span> @L.T("واتساب", "WhatsApp")</a> }
                     </div>
                 </div>
             }
         </div>
 
-        <div class="card p-0">
-            <table class="table mb-0">
-                <thead><tr><th>@L.T("القطعة", "Piece")</th><th>@L.T("المقاس", "Size")</th><th>@L.T("الحالة", "Status")</th></tr></thead>
-                <tbody>
-                @foreach (var i in k.Current)
-                {
-                    <tr>
-                        <td>@L.Item(i)@if (i.Notes is not null) { <div class="muted-meta">@L.Content(i.Notes)</div> }</td>
-                        <td dir="ltr" class="text-center">@L.Content(i.Size)</td>
-                        <td><span class="badge @Labels.StatusClass(i.Status)">@L.Status(i.Status)</span></td>
-                    </tr>
-                }
-                </tbody>
-            </table>
+        <div class="card p-3 p-md-4">
+            <h2 class="h6 mb-3">@L.T(girl ? "قطع كسوتها" : "قطع كسوته", "Pieces in this outfit")</h2>
+            <div class="item-list">
+            @foreach (var i in k.Current)
+            {
+                <div class="item-row @Labels.RowClass(i.Status)">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="ms" aria-hidden="true">@Labels.TypeIcon(i.Type)</span>
+                        <div>
+                            <div class="name">@L.Item(i)</div>
+                            @if (i.Notes is not null) { <div class="sub">@L.Content(i.Notes)</div> }
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+                        <span class="size-chip" dir="ltr">@L.Content(i.Size)</span>
+                        <span class="badge @Labels.StatusClass(i.Status)">@L.Status(i.Status)</span>
+                    </div>
+                </div>
+            }
+            </div>
         </div>
     </div>
 
@@ -87,10 +95,11 @@
     else
     {
         <form method="post" class="card p-4 p-md-5 give-form">
-            <h1 class="h5 fw-bold mb-3">@L.T($"اكسُ الطفل {k.Code}", $"Clothe {k.Code}")</h1>
-            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+            <h2 class="h5 fw-bold mb-1">@L.T($"اكسُ الطفل {k.Code}", $"Clothe {k.Code}")</h2>
+            <p class="muted-meta mb-0">@L.T("اختر ما تقدر عليه، والباقي يبقى متاحاً لغيرك.", "Choose what you can; the rest stays open for others.")</p>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mt-3 mb-0" role="alert"></div>
 
-            <h2 class="h6 fw-bold">@L.T("١. حجم مساهمتك", "1. How much you'll give")</h2>
+            <h3 class="h6 fw-bold"><span class="n" aria-hidden="true">1</span>@L.T("حجم مساهمتك", "How much you'll give")</h3>
             <div class="row g-2 mb-2">
                 <div class="col-sm-6"><label class="method-option d-block">
                     <input class="form-check-input me-1" type="radio" name="Scope" value="all" checked="@(Model.Scope == "all")" onchange="pick()" />
@@ -103,17 +112,17 @@
                     <div class="muted-meta">@L.T("والباقي يبقى متاحاً لغيرك", "The rest stays open for others")</div>
                 </label></div>
             </div>
-            <div id="pieces" class="mb-3 ps-2" style="display:none">
+            <div id="pieces" class="pick-list mb-3" style="display:none">
                 @foreach (var i in open)
                 {
-                    <label class="form-check">
+                    <label class="pick-row">
                         <input class="form-check-input" type="checkbox" name="ItemIds" value="@i.Id" checked="@Model.ItemIds.Contains(i.Id)" />
-                        @L.Item(i) · <span dir="ltr">@L.Content(i.Size)</span> <span class="muted-meta">(@L.T($"نحو {i.Price} دولار", $"about ${i.Price}"))</span>
+                        @L.Item(i) <span class="pick-meta"><span class="size-chip" dir="ltr">@L.Content(i.Size)</span><span class="price">@L.T($"نحو {i.Price} دولار", $"about ${i.Price}")</span></span>
                     </label>
                 }
             </div>
 
-            <h2 class="h6 fw-bold mt-2">@L.T("٢. طريقة التوفير", "2. How you'll provide it")</h2>
+            <h3 class="h6 fw-bold mt-2"><span class="n" aria-hidden="true">2</span>@L.T("طريقة التوفير", "How you'll provide it")</h3>
             <div class="row g-2 mb-2">
                 @foreach (var m in Enum.GetValues<Method>())
                 {
@@ -142,27 +151,26 @@
                 <span class="text-danger small" asp-validation-for="StoreId"></span>
             </div>
 
-            <h2 class="h6 fw-bold mt-2">@L.T("٣. للتواصل معك", "3. So the charity can reach you")</h2>
+            <h3 class="h6 fw-bold mt-2"><span class="n" aria-hidden="true">3</span>@L.T("للتواصل معك", "So the charity can reach you")</h3>
             <div class="row g-2 mb-3">
                 <div class="col-sm-6">
                     <label class="form-label small" for="DonorName">@L.T("اسمك", "Your name")</label>
-                    <input class="form-control" name="DonorName" id="DonorName" value="@Model.DonorName" maxlength="60" required />
+                    <input class="form-control" name="DonorName" id="DonorName" value="@Model.DonorName" maxlength="60" autocomplete="name" required />
                     <span class="text-danger small" asp-validation-for="DonorName"></span>
                 </div>
                 <div class="col-sm-6">
                     <label class="form-label small" for="DonorPhone">@L.T("رقم هاتفك", "Your phone number")</label>
-                    <input class="form-control" name="DonorPhone" id="DonorPhone" value="@Model.DonorPhone" type="tel" maxlength="20" dir="ltr" required />
+                    <input class="form-control mono" name="DonorPhone" id="DonorPhone" value="@Model.DonorPhone" type="tel" maxlength="20" dir="ltr" autocomplete="tel" required />
                     <span class="text-danger small" asp-validation-for="DonorPhone"></span>
                 </div>
             </div>
-            <p class="small text-muted">@L.T("لا يرى اسمك ورقمك إلا الجمعية، والمتجر إن اخترت الشراء منه، للتواصل معك بشأن هذه المساهمة.",
-                "Only the charity, and the store if you choose to buy from one, see your name and number, to contact you about this pledge.")</p>
-            <div class="alert alert-light small mb-3" id="hold-note">@L.T($"نحجز القطع لك حتى {Labels.Time(holdUntil)} حتى لا يكررها غيرك. سلّمها قبل هذا الموعد، وإلا عادت متاحة للآخرين.",
-                $"We hold the pieces for you until {Labels.Time(holdUntil)} so nobody duplicates them. Deliver them before then, or they open up again.")
+            <p class="small text-muted d-flex gap-2"><span class="ms text-primary" aria-hidden="true">shield_person</span><span>@L.T("لا يرى اسمك ورقمك إلا الجمعية، والمتجر إن اخترت الشراء منه، للتواصل معك بشأن هذه المساهمة.",
+                "Only the charity, and the store if you choose to buy from one, see your name and number, to contact you about this pledge.")</span></p>
+            <div class="alert alert-held small mb-3 d-flex gap-2 align-items-start" id="hold-note"><span class="ms" aria-hidden="true">bookmark_added</span><div>@L.T("نحجز القطع لك حتى", "We hold the pieces for you until") <span class="mono text-nowrap" dir="ltr">@Labels.Time(holdUntil)</span> @L.T("حتى لا يكررها غيرك. سلّمها قبل هذا الموعد، وإلا عادت متاحة للآخرين.", "so nobody duplicates them. Deliver them before then, or they open up again.")
                 @if (k.Drive is not null && holdUntil == k.Drive.Deadline)
                 {
-                    <div class="fw-semibold mt-1">@L.T($"الحملة تنتهي في {Labels.Date(k.Drive.EndsOn)}، فالمهلة أقصر من {Pledges.HoldFor.Days} أيام.", $"The campaign ends on {Labels.Date(k.Drive.EndsOn)}, so you have less than {Pledges.HoldFor.Days} days.")</div>
-                }</div>
+                    <div class="deadline-text mt-1">@L.T($"الحملة تنتهي في {Labels.Date(k.Drive.EndsOn)}، فالمهلة أقصر من {Pledges.HoldFor.Days} أيام.", $"The campaign ends on {Labels.Date(k.Drive.EndsOn)}, so you have less than {Pledges.HoldFor.Days} days.")</div>
+                }</div></div>
             <button class="btn btn-brand btn-lg w-100">@L.T("أتكفّل بها", "I'll provide them")</button>
         </form>
     }
@@ -175,7 +183,7 @@
     var some = document.querySelector('input[name=Scope]:checked');
     var method = document.querySelector('input[name=Method]:checked');
     var pieces = document.getElementById('pieces'), store = document.getElementById('storePick');
-    if (pieces) pieces.style.display = some && some.value === 'some' ? 'block' : 'none';
+    if (pieces) pieces.style.display = some && some.value === 'some' ? '' : 'none';
     if (store) store.style.display = method && method.value === 'Store' ? 'block' : 'none';
   }
   pick();

@@ -10,10 +10,11 @@
     string Here(string prefix) => (prefix == "/" ? path == "/" || path.Equals("/Index", StringComparison.OrdinalIgnoreCase) : path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
     var langHref = $"/lang/{(L.En ? "ar" : "en")}?back={Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString)}";
 }
+<a class="skip-link" href="#main">@L.T("تخطَّ إلى المحتوى", "Skip to content")</a>
 <header class="app-header no-print">
     <div class="container d-flex align-items-center justify-content-between gap-2">
         <a class="brand" asp-page="/Index">
-            <span class="brand-tile"><span class="ms" aria-hidden="true">checkroom</span></span>
+            <partial name="_Logo" />
             <span class="d-flex flex-column">
                 <span class="brand-name">@L.T("كِسوة", "Kiswa")</span>
                 <span class="brand-sub">Kiswa Platform</span>
@@ -36,7 +37,7 @@
         </div>
     </div>
 </header>
-<main class="container py-3 py-md-4 app-main">
+<main class="container py-3 py-md-4 app-main" id="main">
     @RenderBody()
 </main>
 <footer class="site-footer no-print">
@@ -44,7 +45,7 @@
         <div class="row g-4">
             <div class="col-md-6">
                 <a class="brand mb-3" asp-page="/Index">
-                    <span class="brand-tile"><span class="ms" aria-hidden="true">checkroom</span></span>
+                    <partial name="_Logo" />
                     <span class="brand-name">@L.T("كِسوة", "Kiswa")</span>
                 </a>
                 <p class="d-flex gap-2 align-items-start mb-0" style="max-width:30rem">

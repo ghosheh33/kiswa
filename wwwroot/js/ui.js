@@ -1,11 +1,10 @@
-// Kiswa interface touches, ported from Magic UI, Aceternity and React Bits patterns to plain JavaScript.
-// Every effect is decoration only: the page works the same without this file.
+// Kiswa's small interface touches. Every effect is decoration only: the page works the same without this file.
 (function () {
     var root = document.documentElement;
     root.classList.add('js');
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Blur fade: show sections as they scroll into view.
+    // Fade sections in as they scroll into view.
     function reveal() {
         var items = document.querySelectorAll('.reveal');
         if (still || !('IntersectionObserver' in window)) { items.forEach(function (el) { el.classList.add('in'); }); return; }
@@ -38,17 +37,6 @@
         nums.forEach(function (el) { io.observe(el); });
     }
 
-    // Spotlight: a soft light that follows the pointer over cards.
-    function spotlight() {
-        document.querySelectorAll('.spotlight').forEach(function (el) {
-            el.addEventListener('pointermove', function (ev) {
-                var r = el.getBoundingClientRect();
-                el.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
-                el.style.setProperty('--my', (ev.clientY - r.top) + 'px');
-            });
-        });
-    }
-
     // Header gets a hairline once the page scrolls.
     function header() {
         var h = document.querySelector('.app-header');
@@ -58,6 +46,6 @@
         window.addEventListener('scroll', on, { passive: true });
     }
 
-    var ready = function () { reveal(); count(); spotlight(); header(); };
+    var ready = function () { reveal(); count(); header(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();

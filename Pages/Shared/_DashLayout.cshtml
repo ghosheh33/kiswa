@@ -27,10 +27,11 @@
     <partial name="_Head" />
 </head>
 <body class="dash-body">
+<a class="skip-link" href="#main">@L.T("تخطَّ إلى المحتوى", "Skip to content")</a>
 <div class="dash-shell">
     <aside class="dash-side d-none d-lg-flex no-print">
         <a class="brand mb-4" href="@items[0].Href">
-            <span class="brand-tile"><span class="ms" aria-hidden="true">checkroom</span></span>
+            <partial name="_Logo" />
             <span class="d-flex flex-column">
                 <span class="brand-name">@L.T("كِسوة", "Kiswa")</span>
                 <span class="brand-sub">@L.T("لوحة التحكم", "Control panel")</span>
@@ -62,7 +63,7 @@
     <div class="dash-main">
         <header class="dash-top d-lg-none no-print">
             <a class="brand" href="@items[0].Href">
-                <span class="brand-tile"><span class="ms" aria-hidden="true">checkroom</span></span>
+                <partial name="_Logo" />
                 <span class="d-flex flex-column">
                     <span class="brand-name">@L.T("كِسوة", "Kiswa")</span>
                     <span class="brand-sub">@orgName</span>
@@ -74,7 +75,7 @@
                 <form method="post" asp-page="/Login" asp-page-handler="Logout"><button class="icon-btn" aria-label="@L.T("خروج", "Sign out")"><span class="ms" aria-hidden="true">logout</span></button></form>
             </div>
         </header>
-        <main class="dash-content">
+        <main class="dash-content" id="main">
             @RenderBody()
         </main>
     </div>

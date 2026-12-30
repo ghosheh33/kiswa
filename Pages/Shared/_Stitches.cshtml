@@ -1,0 +1,31 @@
+@* A child's clothing drawn as stitches: one equal segment per piece, the pieces that arrived first, then those held, then those still needed.
+   The bar never stands alone: the line under it says the same in words. *@
+@model IEnumerable<NeedItem>
+@{
+    var items = Model.ToList();
+    var done = items.Count(i => i.Status == ItemStatus.Accepted);
+    var need = items.Count(i => i.Status == ItemStatus.Available);
+    var held = items.Count - done - need;
+}
+<div class="stitches" aria-hidden="true">
+    @for (var n = 0; n < done; n++) { <span class="stitch done"></span> }
+    @for (var n = 0; n < held; n++) { <span class="stitch held"></span> }
+    @for (var n = 0; n < need; n++) { <span class="stitch need"></span> }
+</div>
+<div class="stitch-count">
+@if (items.Count == 0)
+{
+    @L.T("لا قطع بعد", "No pieces yet")
+}
+else if (done == items.Count)
+{
+    @L.T("وصلت كل القطع", "Every piece has been received")
+}
+else
+{
+    var first = true;
+    if (done > 0) { <span><b>@done</b> @L.T("وصلت", "received")</span> first = false; }
+    if (held > 0) { if (!first) { <span aria-hidden="true"> · </span> } <span><b>@held</b> @L.T("محجوزة", "held")</span> first = false; }
+    if (need > 0) { if (!first) { <span aria-hidden="true"> · </span> } <span><b>@need</b> @L.T("مطلوبة", "needed")</span> }
+}
+</div>

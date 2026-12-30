@@ -25,10 +25,10 @@
                 <a class="btn btn-outline-success btn-sm" href="@wa" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">chat</span> @L.T("واتساب", "WhatsApp")</a>
             }
         </div>
-        @if (p.Store is not null) { <div class="mt-2">🏬 @L.Name(p.Store) · @L.Content(p.Store.Area)@if (p.Store.Phone is not null) { <text> · </text><a href="tel:@p.Store.Phone.Replace(" ", "")" dir="ltr">@p.Store.Phone</a> } @if (p.StoreSentAt is not null) { <span class="badge text-bg-info">@L.T("أرسل", "Sent") @Labels.Time(p.StoreSentAt)</span> }</div> }
+        @if (p.Store is not null) { <div class="mt-2"><span class="ms text-primary" aria-hidden="true">storefront</span> @L.Name(p.Store) · @L.Content(p.Store.Area)@if (p.Store.Phone is not null) { <text> · </text><a href="tel:@p.Store.Phone.Replace(" ", "")" dir="ltr">@p.Store.Phone</a> } @if (p.StoreSentAt is not null) { <span class="badge text-bg-info">@L.T("أرسل", "Sent") <span dir="ltr">@Labels.Time(p.StoreSentAt)</span></span> }</div> }
         @if (p.InvoiceFile is not null || p.InvoiceTotal is not null)
         {
-            <div class="mt-2">🧾 @L.T("فاتورة", "Invoice")@(p.InvoiceTotal is null ? "" : $": {L.Money(p.InvoiceTotal.Value)}")
+            <div class="mt-2"><span class="ms text-primary" aria-hidden="true">receipt_long</span> @L.T("فاتورة", "Invoice")@(p.InvoiceTotal is null ? "" : $": {L.Money(p.InvoiceTotal.Value)}")
                 @if (p.InvoiceFile is not null) { <a asp-page-handler="Invoice" asp-route-id="@p.Id" target="_blank">@L.T("افتحها", "Open it")</a> }
                 <span class="muted-meta">(@(p.InvoiceBy switch { "store" => L.T("من المتجر", "from the store"), "donor" => L.T("من المتبرع", "from the donor"), _ => L.T("من الجمعية", "from the charity") }))</span></div>
         }

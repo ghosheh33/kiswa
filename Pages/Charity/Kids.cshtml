@@ -85,7 +85,7 @@
             <td><a class="fw-bold" asp-page="/Charity/Kid" asp-route-id="@k.Id">@k.Code</a></td>
             <td>@L.Gender(k.Gender) · @k.AgeBand@if (k.HeightCm is not null || k.WeightKg is not null) { <div class="muted-meta" dir="ltr">@(k.HeightCm is null ? "" : $"{k.HeightCm} cm ")@(k.WeightKg is null ? "" : $"{k.WeightKg.Value:0.#} kg")</div> }</td>
             <td>@L.Campaign(k.Campaign)@if (k.Drive is not null) { <div class="muted-meta" dir="ltr">@Labels.Date(k.Drive.StartsOn) – @Labels.Date(k.Drive.EndsOn)</div> }</td>
-            <td style="min-width:9rem">@if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت", "Complete")</span> } else { <div class="progress"><div class="progress-bar" style="width:@k.Percent%"></div></div><div class="muted-meta">@L.T($"{k.AcceptedCount} من {k.Current.Count}", $"{k.AcceptedCount} of {k.Current.Count}")</div> }</td>
+            <td style="min-width:10rem">@if (k.Complete) { <span class="done-ribbon">@L.T("اكتملت", "Complete")</span> } else { <div class="stitch-compact"><partial name="_Stitches" model="k.Current" /></div> }</td>
             <td class="small">@L.Content(k.PrivateNote)</td>
         </tr>
     }

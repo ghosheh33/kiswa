@@ -10,7 +10,7 @@
     </div>
     <span class="count-pill"><span class="ms" aria-hidden="true">child_care</span>@L.T($"عدد الأطفال: {Model.Kids.Count}", Model.Kids.Count == 1 ? "1 child" : $"{Model.Kids.Count} children")</span>
 </div>
-<div class="privacy-note mb-3"><span class="ms">shield_person</span><span>@L.T("يظهر رمز الطفل وعمره التقريبي ومقاساته فقط، دون اسم أو صورة أو عنوان.",
+<div class="privacy-note mb-3"><span class="ms" aria-hidden="true">shield_person</span><span>@L.T("يظهر رمز الطفل وعمره التقريبي ومقاساته فقط، دون اسم أو صورة أو عنوان.",
     "You see only the child's code, age range and sizes, never a name, photo or address.")</span></div>
 
 <form method="get" class="filter-bar row g-2 mx-0 mb-4">
@@ -62,20 +62,18 @@
                     {
                         <div class="meta" dir="auto">@(k.HeightCm is null ? "" : $"{k.HeightCm} cm")@(k.HeightCm is not null && k.WeightKg is not null ? " • " : "")@(k.WeightKg is null ? "" : $"{k.WeightKg.Value:0.#} kg")</div>
                     }
-                    @if (k.Drive is not null) { <div class="meta">@L.T("حتى", "Until") <span dir="ltr">@Labels.Date(k.Drive.EndsOn)</span></div> }
+                    @if (k.Drive is not null) { <div class="meta mt-1"><span class="chip chip-deadline"><span class="ms" aria-hidden="true">event</span>@L.T("حتى", "Until") <span dir="ltr">@Labels.Date(k.Drive.EndsOn)</span></span></div> }
                 </div>
-                @if (k.Complete) { <span class="done-ribbon"><span class="ms ms-fill">check_circle</span> @L.T("اكتملت", "Complete")</span> }
+                @if (k.Complete) { <span class="done-ribbon"><span class="ms ms-fill" aria-hidden="true">check_circle</span> @L.T("اكتملت", "Complete")</span> }
                 else { <span class="pct">@k.Percent%</span> }
             </div>
             <div>
-                <div class="progress mb-1" role="progressbar" aria-valuenow="@k.Percent" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:@k.Percent%"></div></div>
-                <div class="meta">@L.T($"{k.AcceptedCount} من {k.Current.Count} قطع وصلت • {k.OpenCount} مطلوبة الآن", $"{k.AcceptedCount} of {k.Current.Count} pieces received • {k.OpenCount} needed now")</div>
+                <partial name="_Stitches" model="k.Current" />
             </div>
             <div class="item-list">
                 @foreach (var i in k.Current)
                 {
-                    var rowClass = i.Status switch { ItemStatus.Reserved => "is-reserved", ItemStatus.Funded or ItemStatus.Sent => "is-pending", ItemStatus.Accepted => "is-accepted", ItemStatus.Rejected => "is-rejected", _ => "" };
-                    <div class="item-row @rowClass">
+                    <div class="item-row @Labels.RowClass(i.Status)">
                         <div class="d-flex align-items-center gap-2">
                             <span class="ms" aria-hidden="true">@Labels.TypeIcon(i.Type)</span>
                             <div>

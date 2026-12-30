@@ -87,6 +87,16 @@ public static class Labels
         _ => "st"
     };
 
+    /// <summary>The look of a piece's row in a child's list: held, on its way, received or refused.</summary>
+    public static string RowClass(ItemStatus s) => s switch
+    {
+        ItemStatus.Reserved => "is-reserved",
+        ItemStatus.Funded or ItemStatus.Sent => "is-pending",
+        ItemStatus.Accepted => "is-accepted",
+        ItemStatus.Rejected => "is-rejected",
+        _ => ""
+    };
+
     /// <summary>Material Symbols icon for each status.</summary>
     public static string StatusIcon(ItemStatus s) => s switch
     {

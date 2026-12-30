@@ -19,7 +19,7 @@
 @if (Model.OpenDrive is { } od)
 {
     var left = od.EndsOn.DayNumber - Labels.Today().DayNumber;
-    <div class="alert @(left <= 7 ? "alert-warning" : "alert-light") d-flex flex-wrap gap-2 align-items-center" id="campaign-left">
+    <div class="alert @(left <= 7 ? "alert-deadline" : "alert-light") d-flex flex-wrap gap-2 align-items-center" id="campaign-left">
         <span class="ms" aria-hidden="true">event</span>
         <span>@L.Drive(od) · <b>@(left == 0 ? L.T("آخر يوم اليوم", "the last day is today") : L.T($"بقي {left} يوماً", $"{left} days left"))</b></span>
         <a class="ms-auto small" asp-page="/Charity/Report" asp-route-drive="@od.Id">@L.T("تقرير الحملة", "Campaign report")</a>
@@ -32,8 +32,8 @@ else
 
 @if (Model.DueSoon.Any())
 {
-    <div class="card p-3 mb-4 border-warning" id="due-soon">
-        <h2 class="h6 fw-bold d-flex align-items-center gap-2"><span class="ms text-warning" aria-hidden="true">schedule</span>
+    <div class="card card-deadline p-3 mb-4" id="due-soon">
+        <h2 class="h6 fw-bold d-flex align-items-center gap-2"><span class="ms" aria-hidden="true">schedule</span>
             @L.T($"اقترب موعد تسليمهم ({Kiswa.Pages.CharityArea.IndexModel.SoonDays} أيام أو أقل)", $"Their deadline is close ({Kiswa.Pages.CharityArea.IndexModel.SoonDays} days or less)")</h2>
         <p class="small text-muted mb-2">@L.T("متبرعون ما زالت قطعهم محجوزة ولم يبدؤوا. ذكّرهم برسالة دافئة قبل أن تعود القطع متاحة.", "Donors whose pieces are still held and not started. Send them a warm reminder before the pieces open up again.")</p>
         @foreach (var p in Model.DueSoon)
@@ -53,10 +53,10 @@ else
     </div>
 }
 
-<form method="post" asp-page-handler="Find" class="card p-3 mb-4 row g-2 flex-row align-items-end">
+<form method="post" asp-page-handler="Find" class="card p-3 mb-4 mx-0 row g-2 flex-row align-items-end">
     <div class="col-sm-8">
         <label class="small fw-bold" for="code">@L.T("وصلتك قطع؟ اكتب رمز المساهمة الذي يحمله المتبرع أو المتجر", "Pieces arrived? Type the pledge code the donor or store brings")</label>
-        <input class="form-control" id="code" name="code" placeholder="KS-7Q4M2" dir="ltr" required />
+        <input class="form-control mono" id="code" name="code" placeholder="KS-7Q4M2" dir="ltr" required />
         @if (Model.FindError is not null) { <div class="text-danger small mt-1">@Model.FindError</div> }
     </div>
     <div class="col-sm-4"><button class="btn btn-brand w-100">@L.T("افتح المساهمة", "Open pledge")</button></div>
@@ -81,7 +81,7 @@ else
         {
             <a class="card p-3 mb-2 text-decoration-none text-body" asp-page="/Charity/Pledge" asp-route-id="@p.Id">
                 <div class="d-flex justify-content-between"><b>@L.Content(p.DonorName)</b><span dir="ltr">@p.DonorPhone</span></div>
-                <div class="muted-meta">@p.Child.Code · @L.Money(p.Items.Sum(i => i.Price)) · @L.T("الحجز حتى", "held until") @Labels.Time(p.ExpiresAt)</div>
+                <div class="muted-meta">@p.Child.Code · @L.Money(p.Items.Sum(i => i.Price)) · @L.T("الحجز حتى", "held until") <span dir="ltr">@Labels.Time(p.ExpiresAt)</span></div>
             </a>
         }
         @if (Model.Rejected.Any())
